@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Info, Flame, Droplet, Ban, ChevronDown, ChevronUp } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
 
 export default function DietSummary({ language = 'ro' }) {
   const [showAllowedCarbs, setShowAllowedCarbs] = useState(false);
@@ -14,7 +13,7 @@ export default function DietSummary({ language = 'ro' }) {
       phases: [
         {
           title: "Prima Etapă (2 zile)",
-          color: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+          color: "bg-sys-orange",
           meals: [
             "Dimineață: Terci de ovăz pe apă cu fruct",
             "Gustare: Fruct",
@@ -26,7 +25,7 @@ export default function DietSummary({ language = 'ro' }) {
         },
         {
           title: "A Doua Etapă (2 zile)",
-          color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+          color: "bg-tint",
           meals: [
             "Toate mesele: Carne + Legume"
           ],
@@ -34,7 +33,7 @@ export default function DietSummary({ language = 'ro' }) {
         },
         {
           title: "A Treia Etapă (3 zile)",
-          color: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+          color: "bg-sys-purple",
           meals: [
             "Toate mesele: Carne + Carbohidrați + Legume + Grăsimi sănătoase și fructe"
           ],
@@ -56,7 +55,7 @@ export default function DietSummary({ language = 'ro' }) {
       phases: [
         {
           title: "Phase 1 (2 days)",
-          color: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+          color: "bg-sys-orange",
           meals: [
             "Morning: Oatmeal with fruit",
             "Snack: Fruit",
@@ -68,7 +67,7 @@ export default function DietSummary({ language = 'ro' }) {
         },
         {
           title: "Phase 2 (2 days)",
-          color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+          color: "bg-tint",
           meals: [
             "All meals: Meat + Vegetables"
           ],
@@ -76,7 +75,7 @@ export default function DietSummary({ language = 'ro' }) {
         },
         {
           title: "Phase 3 (3 days)",
-          color: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+          color: "bg-sys-purple",
           meals: [
             "All meals: Everything allowed + healthy fats"
           ],
@@ -97,57 +96,59 @@ export default function DietSummary({ language = 'ro' }) {
   const t = content[language] || content.ro;
 
   return (
-    <Card className="ios-card border-none shadow-xl mb-6">
+    <Card className="mb-6">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-          <Info className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-          {t.title}
+        <CardTitle className="flex items-start gap-2 text-lg font-semibold text-label min-w-0">
+          <Info className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+          <span className="min-w-0 break-words">{t.title}</span>
         </CardTitle>
-        <p className="text-[rgb(var(--ios-text-secondary))] mt-2">{t.subtitle}</p>
+        <p className="text-sm text-label-2 mt-1">{t.subtitle}</p>
       </CardHeader>
       <CardContent className="space-y-6">
         {/* FAZE */}
         {t.phases.map((phase, index) => (
-          <div key={index} className="space-y-2">
-            <Badge className={`${phase.color} text-base px-4 py-2`}>
-              {phase.title}
-            </Badge>
-            <ul className="space-y-1 ml-4">
+          <div key={index} className="space-y-2 min-w-0">
+            <h3 className="flex items-center gap-2 text-base font-semibold text-label">
+              <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${phase.color}`} aria-hidden="true" />
+              <span className="min-w-0 break-words">{phase.title}</span>
+            </h3>
+            <ul className="space-y-1 pl-[18px]">
               {phase.meals.map((meal, idx) => (
-                <li key={idx} className="text-[rgb(var(--ios-text-primary))] text-sm">
+                <li key={idx} className="text-label text-sm break-words">
                   • {meal}
                 </li>
               ))}
             </ul>
-            <p className="text-sm font-medium text-[rgb(var(--ios-text-secondary))] ml-4 mt-2">
+            <p className="text-sm text-label-2 pl-[18px] break-words">
               {phase.note}
             </p>
           </div>
         ))}
 
         {/* CARBOHIDRAȚI PERMISI - OPTIMIZAT cu Collapse */}
-        <div className="bg-emerald-50 dark:bg-emerald-900/20 rounded-xl border border-emerald-200 dark:border-emerald-800">
-          <Button
-            variant="ghost"
+        <div className="ios-list bg-cell-2">
+          <button
+            type="button"
             onClick={() => setShowAllowedCarbs(!showAllowedCarbs)}
-            className="w-full p-4 flex items-center justify-between hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-xl"
+            aria-expanded={showAllowedCarbs}
+            className="w-full min-h-11 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-fill transition-colors"
           >
-            <div className="flex items-center gap-2">
-              <Flame className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              <h3 className="font-bold text-emerald-800 dark:text-emerald-200">{t.allowedCarbs.title}</h3>
-              <Badge className="bg-emerald-600 text-white">{t.allowedCarbs.items.length}</Badge>
+            <div className="flex items-center gap-2 min-w-0">
+              <Flame className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <h3 className="text-base font-semibold text-label min-w-0 break-words">{t.allowedCarbs.title}</h3>
+              <Badge className="bg-fill text-label-2 shrink-0">{t.allowedCarbs.items.length}</Badge>
             </div>
             {showAllowedCarbs ? (
-              <ChevronUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <ChevronUp className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <ChevronDown className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
-          </Button>
+          </button>
           {showAllowedCarbs && (
-            <div className="px-4 pb-4 flex flex-wrap gap-2">
+            <div className="px-4 py-3 flex flex-wrap gap-2">
               {t.allowedCarbs.items.map((item, idx) => (
-                <Badge key={idx} variant="outline" className="bg-white dark:bg-emerald-950 border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300">
-                  • {item}
+                <Badge key={idx} variant="outline" className="bg-fill border-0 text-label text-sm font-normal">
+                  {item}
                 </Badge>
               ))}
             </div>
@@ -155,38 +156,39 @@ export default function DietSummary({ language = 'ro' }) {
         </div>
 
         {/* PRODUSE INTERZISE - OPTIMIZAT cu Collapse */}
-        <div className="bg-red-50 dark:bg-red-900/20 rounded-xl border border-red-200 dark:border-red-800">
-          <Button
-            variant="ghost"
+        <div className="ios-list bg-cell-2">
+          <button
+            type="button"
             onClick={() => setShowForbidden(!showForbidden)}
-            className="w-full p-4 flex items-center justify-between hover:bg-red-100 dark:hover:bg-red-900/40 rounded-xl"
+            aria-expanded={showForbidden}
+            className="w-full min-h-11 px-4 py-3 flex items-center justify-between gap-3 text-left hover:bg-fill transition-colors"
           >
-            <div className="flex items-center gap-2">
-              <Ban className="w-5 h-5 text-red-600 dark:text-red-400" />
-              <h3 className="font-bold text-red-800 dark:text-red-200">{t.forbidden.title}</h3>
-              <Badge className="bg-red-600 text-white">{t.forbidden.items.length}</Badge>
+            <div className="flex items-center gap-2 min-w-0">
+              <Ban className="w-5 h-5 text-sys-red shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <h3 className="text-base font-semibold text-label min-w-0 break-words">{t.forbidden.title}</h3>
+              <Badge className="bg-fill text-label-2 shrink-0">{t.forbidden.items.length}</Badge>
             </div>
             {showForbidden ? (
-              <ChevronUp className="w-5 h-5 text-red-600 dark:text-red-400" />
+              <ChevronUp className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             ) : (
-              <ChevronDown className="w-5 h-5 text-red-600 dark:text-red-400" />
+              <ChevronDown className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
             )}
-          </Button>
+          </button>
           {showForbidden && (
-            <div className="px-4 pb-4 flex flex-wrap gap-2">
+            <div className="px-4 py-3 flex flex-wrap gap-2">
               {t.forbidden.items.map((item, idx) => (
-                <Badge key={idx} variant="outline" className="bg-white dark:bg-red-950 border-red-300 dark:border-red-700 text-red-700 dark:text-red-300">
-                  • {item}
+                <Badge key={idx} variant="outline" className="bg-fill border-0 text-sys-red text-sm font-normal">
+                  {item}
                 </Badge>
               ))}
             </div>
           )}
         </div>
 
-        <div className="bg-blue-50 dark:bg-blue-900/20 p-4 rounded-xl border border-blue-200 dark:border-blue-800">
-          <p className="text-sm text-blue-800 dark:text-blue-200">
-            <strong className="flex items-center gap-2 mb-2">
-              <Droplet className="w-4 h-4" />
+        <div className="bg-cell-2 p-4 rounded-[14px]">
+          <p className="text-sm text-label">
+            <strong className="flex items-center gap-2 mb-1 font-semibold">
+              <Droplet className="w-5 h-5 text-tint" strokeWidth={1.75} aria-hidden="true" />
               {language === 'ro' ? 'Important:' : 'Important:'}
             </strong>
             {language === 'ro' 
@@ -198,4 +200,3 @@ export default function DietSummary({ language = 'ro' }) {
     </Card>
   );
 }
-

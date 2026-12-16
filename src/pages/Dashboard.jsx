@@ -221,19 +221,19 @@ export default function Dashboard() {
   // Use centralized phase info with localized strings
   const phaseInfo = {
     1: buildPhaseInfo(1, {
-      color: "from-red-400 to-orange-500",
-      bgColor: "bg-orange-50 dark:bg-orange-900/10",
-      textColor: "text-orange-700 dark:text-orange-400"
+      color: "bg-sys-orange",
+      bgColor: "bg-fill",
+      textColor: "text-sys-orange"
     }),
     2: buildPhaseInfo(2, {
-      color: "from-emerald-400 to-green-600",
-      bgColor: "bg-emerald-50 dark:bg-emerald-900/10",
-      textColor: "text-emerald-700 dark:text-emerald-400"
+      color: "bg-tint",
+      bgColor: "bg-fill",
+      textColor: "text-tint-text"
     }),
     3: buildPhaseInfo(3, {
-      color: "from-purple-400 to-pink-500",
-      bgColor: "bg-purple-50 dark:bg-purple-900/10",
-      textColor: "text-purple-700 dark:text-purple-400"
+      color: "bg-sys-purple",
+      bgColor: "bg-fill",
+      textColor: "text-sys-purple"
     })
   };
 
@@ -274,17 +274,25 @@ export default function Dashboard() {
       weight: entry.weight
     }));
 
+  const chartTick = { fontSize: 12, fill: 'var(--label-2)' };
+  const chartTooltipStyle = {
+    backgroundColor: 'var(--cell)',
+    border: 'none',
+    borderRadius: '12px',
+    boxShadow: '0 4px 16px rgba(0,0,0,0.12)',
+    fontSize: '13px',
+    color: 'var(--label)'
+  };
+
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/20">
-        <div className="text-center">
-          <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl">
-            <Loader2 className="w-10 h-10 text-white animate-spin" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+      <div className="min-h-[60vh] flex items-center justify-center bg-grouped px-4">
+        <div className="text-center" role="status" aria-live="polite">
+          <Loader2 className="w-8 h-8 text-tint animate-spin mx-auto mb-4" strokeWidth={1.75} />
+          <h1 className="text-lg font-semibold text-label mb-1">
             Se încarcă...
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-label-2">
             Verificăm datele tale...
           </p>
         </div>
@@ -293,356 +301,297 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="p-4 md:p-8 min-h-screen max-w-full overflow-x-hidden">
-      <div className="max-w-6xl mx-auto space-y-6">
-        {/* HEADER CARD - MAI MIC, INFO MAI COMPACTĂ */}
-        <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-[24px] p-6 text-white ios-shadow-lg relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -mr-32 -mt-32" />
-          <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full -ml-24 -mb-24" />
-          <div className="relative z-10">
-            <div className="flex items-center justify-between gap-4">
-              {/* STÂNGA: Poză + Nume */}
-              <div className="flex items-center gap-4">
-                {user?.profile_picture ? (
-                  <img 
-                    src={user.profile_picture} 
-                    alt={user.full_name || 'User'}
-                    className="w-16 h-16 rounded-full object-cover border-4 border-white/30 shadow-xl"
-                  />
-                ) : (
-                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center border-4 border-white/30 shadow-xl">
-                    <span className="text-2xl font-bold text-white">
-                      {user?.full_name?.[0]?.toUpperCase() || 'U'}
-                    </span>
-                  </div>
-                )}
-                <div>
-                  <h1 className="text-2xl md:text-3xl font-bold">
-                    {t('welcomeBack')}, {user?.first_name || user?.full_name?.split(' ')[0] || user?.name || 'User'}
-                  </h1>
-                  <p className="text-emerald-100 text-sm md:text-base">
-                    {t('dayOfProgram')} {currentDay} {t('of28Days')}
-                  </p>
-                </div>
-              </div>
-
-              {/* DREAPTA: Progress & kg lost MARI */}
-              <div className="flex gap-3">
-                <div className="bg-white/20 backdrop-blur-sm rounded-[16px] px-4 py-2.5 text-center min-w-[80px]">
-                  <div className="text-emerald-100 text-xs font-medium mb-0.5">{t('progress')}</div>
-                  <div className="text-2xl font-bold">{Math.round((currentDay / 28) * 100)}%</div>
-                </div>
-                <div className="bg-white/20 backdrop-blur-sm rounded-[16px] px-4 py-2.5 text-center min-w-[80px]">
-                  <div className="text-emerald-100 text-xs font-medium mb-0.5">{t('kgLost')}</div>
-                  <div className="text-2xl font-bold">{weightLost} {t('kg')}</div>
-                </div>
-              </div>
+    <div className="min-h-screen bg-grouped max-w-full overflow-x-hidden">
+      <div className="max-w-5xl w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* HEADER */}
+        <header className="flex items-center gap-4 min-w-0">
+          {user?.profile_picture ? (
+            <img
+              src={user.profile_picture}
+              alt={user.full_name || 'User'}
+              className="w-14 h-14 rounded-full object-cover shrink-0"
+            />
+          ) : (
+            <div className="w-14 h-14 bg-tint-soft rounded-full flex items-center justify-center shrink-0" aria-hidden="true">
+              <span className="text-xl font-semibold text-tint-text">
+                {user?.full_name?.[0]?.toUpperCase() || 'U'}
+              </span>
             </div>
+          )}
+          <div className="min-w-0">
+            <h1 className="text-2xl sm:text-3xl font-bold text-label break-words">
+              {t('welcomeBack')}, {user?.first_name || user?.full_name?.split(' ')[0] || user?.name || 'User'}
+            </h1>
+            <p className="text-sm text-label-2">
+              {t('dayOfProgram')} {currentDay} {t('of28Days')}
+            </p>
+          </div>
+        </header>
+
+        {/* PROGRESS + KG LOST */}
+        <div className="grid grid-cols-2 gap-3">
+          <div className="bg-cell rounded-[22px] p-4 min-w-0">
+            <div className="text-footnote text-label-2 truncate">{t('progress')}</div>
+            <div className="text-2xl font-bold text-label mt-0.5">{Math.round((currentDay / 28) * 100)}%</div>
+            <Progress value={(currentDay / 28) * 100} className="mt-3" aria-label={t('progress')} />
+          </div>
+          <div className="bg-cell rounded-[22px] p-4 min-w-0">
+            <div className="text-footnote text-label-2 truncate">{t('kgLost')}</div>
+            <div className="text-2xl font-bold text-label mt-0.5 truncate">{weightLost} {t('kg')}</div>
           </div>
         </div>
 
-        <div className="grid md:grid-cols-4 gap-4">
-          <Card className="ios-card ios-shadow-lg rounded-[20px] overflow-hidden relative border-[rgb(var(--ios-border))]">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-400/20 to-red-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-6 relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-12 h-12 bg-gradient-to-br from-orange-500 to-red-500 rounded-[14px] flex items-center justify-center shadow-lg">
-                  <Flame className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-xs font-bold px-3 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300">
-                  {caloriesRemaining > 0 ? `+${caloriesRemaining}` : Math.abs(caloriesRemaining)}
-                </div>
+        {/* TODAY STATS */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* Calories */}
+          <Card className="p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="metric-icon-bubble">
+                <Flame className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <div className="space-y-2">
-                <div className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">{netCalories}</div>
-                <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                  {language === 'ro' ? 'Calorii nete' : 'Net calories'}
-                </div>
-                <div className="space-y-1 mt-3">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Consumate' : 'Consumed'}</span>
-                    <span className="font-bold text-orange-600 dark:text-orange-400">{caloriesConsumed}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Arse' : 'Burned'}</span>
-                    <span className="font-bold text-purple-600 dark:text-purple-400">{caloriesBurned}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs pt-1 border-t border-[rgb(var(--ios-border))]">
-                    <span className="text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Țintă' : 'Target'}</span>
-                    <span className="font-bold text-[rgb(var(--ios-text-primary))]">{tdee}</span>
-                  </div>
-                </div>
-                <div className="text-xs text-[rgb(var(--ios-text-tertiary))] mt-3">
-                  {caloriesRemaining > 0 
-                    ? (language === 'ro' ? `${caloriesRemaining} cal mai rămân` : `${caloriesRemaining} cal to go`)
-                    : (language === 'ro' ? `${Math.abs(caloriesRemaining)} cal peste limită` : `${Math.abs(caloriesRemaining)} cal over`)
-                  }
-                </div>
+              <div className="text-footnote font-semibold px-2.5 py-1 rounded-full bg-fill text-label-2 truncate min-w-0">
+                {caloriesRemaining > 0 ? `+${caloriesRemaining}` : Math.abs(caloriesRemaining)}
               </div>
-            </CardContent>
+            </div>
+            <div className="text-2xl font-bold text-label">{netCalories}</div>
+            <div className="text-sm text-label-2">
+              {language === 'ro' ? 'Calorii nete' : 'Net calories'}
+            </div>
+            <div className="mt-3 space-y-1.5 text-sm">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-label-2 truncate min-w-0">{language === 'ro' ? 'Consumate' : 'Consumed'}</span>
+                <span className="font-semibold text-label">{caloriesConsumed}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-label-2 truncate min-w-0">{language === 'ro' ? 'Arse' : 'Burned'}</span>
+                <span className="font-semibold text-label">{caloriesBurned}</span>
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-1.5 border-t border-separator">
+                <span className="text-label-2 truncate min-w-0">{language === 'ro' ? 'Țintă' : 'Target'}</span>
+                <span className="font-semibold text-label">{tdee}</span>
+              </div>
+            </div>
+            <div className="text-footnote text-label-2 mt-3">
+              {caloriesRemaining > 0
+                ? (language === 'ro' ? `${caloriesRemaining} cal mai rămân` : `${caloriesRemaining} cal to go`)
+                : (language === 'ro' ? `${Math.abs(caloriesRemaining)} cal peste limită` : `${Math.abs(caloriesRemaining)} cal over`)
+              }
+            </div>
           </Card>
 
-          <Card className="ios-card border-none ios-shadow-lg rounded-[20px] overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-400/20 to-green-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-6 relative z-10">
-              <div className="flex items-center justify-between mb-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-500 rounded-[14px] flex items-center justify-center shadow-lg">
-                  <UtensilsCrossed className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-xs font-bold px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
-                  {Math.round((completedMeals / 5) * 100)}%
-                </div>
+          {/* Meals */}
+          <Card className="p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="metric-icon-bubble">
+                <UtensilsCrossed className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <div className="space-y-2">
-                <div className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">{completedMeals}/5</div>
-                <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                  {language === 'ro' ? 'Mese completate' : 'Meals completed'}
-                </div>
-                <div className="flex gap-1.5 mt-3">
-                  {[...Array(5)].map((_, i) => (
-                    <div
-                      key={i}
-                      className={`flex-1 h-2 rounded-full transition-all duration-300 ${
-                        i < completedMeals
-                          ? 'bg-emerald-500 dark:bg-emerald-400'
-                          : 'bg-gray-200 dark:bg-gray-700'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <div className="text-xs text-[rgb(var(--ios-text-tertiary))] mt-3">
-                  {language === 'ro' ? 'Următoarea masă: ' : 'Next meal: '}
-                  <span className="font-bold text-[rgb(var(--ios-text-secondary))]">
-                    {!checkIn?.breakfast_completed ? t('breakfast') :
-                     !checkIn?.snack1_completed ? t('snack1') :
-                     !checkIn?.lunch_completed ? t('lunch') :
-                     !checkIn?.snack2_completed ? t('snack2') :
-                     !checkIn?.dinner_completed ? t('dinner') :
-                     (language === 'ro' ? 'Toate completate!' : 'All done!')}
-                  </span>
-                </div>
+              <div className="text-footnote font-semibold px-2.5 py-1 rounded-full bg-fill text-label-2">
+                {Math.round((completedMeals / 5) * 100)}%
               </div>
-            </CardContent>
+            </div>
+            <div className="text-2xl font-bold text-label">{completedMeals}/5</div>
+            <div className="text-sm text-label-2">
+              {language === 'ro' ? 'Mese completate' : 'Meals completed'}
+            </div>
+            <div className="flex gap-1.5 mt-3" aria-hidden="true">
+              {[...Array(5)].map((_, i) => (
+                <div
+                  key={i}
+                  className={`flex-1 h-1.5 rounded-full transition-colors duration-300 ${
+                    i < completedMeals ? 'bg-tint' : 'bg-fill-2'
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="text-footnote text-label-2 mt-3 break-words">
+              {language === 'ro' ? 'Următoarea masă: ' : 'Next meal: '}
+              <span className="font-semibold text-label">
+                {!checkIn?.breakfast_completed ? t('breakfast') :
+                 !checkIn?.snack1_completed ? t('snack1') :
+                 !checkIn?.lunch_completed ? t('lunch') :
+                 !checkIn?.snack2_completed ? t('snack2') :
+                 !checkIn?.dinner_completed ? t('dinner') :
+                 (language === 'ro' ? 'Toate completate!' : 'All done!')}
+              </span>
+            </div>
           </Card>
 
-          <Card className="ios-card border-none ios-shadow-lg rounded-[20px] overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-cyan-400/20 to-blue-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-6 relative z-10">
-              <div className="flex items-center justify-between mb-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-[14px] flex items-center justify-center shadow-lg">
-                  <Droplets className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-xs font-bold px-3 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300">
-                  {todayCheckIn?.water_intake || 0}/8
-                </div>
+          {/* Water */}
+          <Card className="p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="metric-icon-bubble">
+                <Droplets className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <div className="space-y-2">
-                <div className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">
-                  {todayCheckIn?.water_intake || 0}
-                </div>
-                <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                  {language === 'ro' ? 'Pahare de apă' : 'Glasses of water'}
-                </div>
-                <div className="grid grid-cols-4 gap-1.5 mt-3">
-                  {[...Array(8)].map((_, i) => (
-                    <div
-                      key={i}
-                      className={`h-8 rounded-lg transition-all duration-300 ${
-                        i < (todayCheckIn?.water_intake || 0)
-                          ? 'bg-gradient-to-br from-cyan-400 to-blue-500 shadow-sm'
-                          : 'bg-gray-200 dark:bg-gray-700'
-                      }`}
-                    />
-                  ))}
-                </div>
-                <div className="text-xs text-[rgb(var(--ios-text-tertiary))] mt-3 flex items-center gap-1">
-                  {(todayCheckIn?.water_intake || 0) >= 8 ? (
-                    <span className="flex items-center gap-1 text-cyan-600 font-medium">
-                      <Sparkles className="w-3.5 h-3.5" />
-                      {language === 'ro' ? 'Obiectiv atins!' : 'Goal reached!'}
-                    </span>
-                  ) : (
-                    <span>{`${8 - (todayCheckIn?.water_intake || 0)} ${language === 'ro' ? 'mai rămân' : 'more to go'}`}</span>
-                  )}
-                </div>
+              <div className="text-footnote font-semibold px-2.5 py-1 rounded-full bg-fill text-label-2">
+                {todayCheckIn?.water_intake || 0}/8
               </div>
-            </CardContent>
+            </div>
+            <div className="text-2xl font-bold text-label">
+              {todayCheckIn?.water_intake || 0}
+            </div>
+            <div className="text-sm text-label-2">
+              {language === 'ro' ? 'Pahare de apă' : 'Glasses of water'}
+            </div>
+            <div className="grid grid-cols-8 gap-1 mt-3" aria-hidden="true">
+              {[...Array(8)].map((_, i) => (
+                <div
+                  key={i}
+                  className={`h-5 rounded-[6px] transition-colors duration-300 ${
+                    i < (todayCheckIn?.water_intake || 0) ? 'bg-tint' : 'bg-fill-2'
+                  }`}
+                />
+              ))}
+            </div>
+            <div className="text-footnote text-label-2 mt-3 flex items-center gap-1">
+              {(todayCheckIn?.water_intake || 0) >= 8 ? (
+                <span className="flex items-center gap-1 text-tint-text font-semibold">
+                  <Sparkles className="w-4 h-4" strokeWidth={1.75} />
+                  {language === 'ro' ? 'Obiectiv atins!' : 'Goal reached!'}
+                </span>
+              ) : (
+                <span>{`${8 - (todayCheckIn?.water_intake || 0)} ${language === 'ro' ? 'mai rămân' : 'more to go'}`}</span>
+              )}
+            </div>
           </Card>
 
-          <Card className="ios-card border-none ios-shadow-lg rounded-[20px] overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-400/20 to-pink-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-6 relative z-10">
-              <div className="flex items-center justify-between mb-3">
-                <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-pink-500 rounded-[14px] flex items-center justify-center shadow-lg">
-                  <Dumbbell className="w-6 h-6 text-white" />
-                </div>
-                <div className={`text-xs font-bold px-3 py-1 rounded-full flex items-center justify-center ${
-                  checkIn?.exercise_completed 
-                    ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
-                }`}>
-                  {checkIn?.exercise_completed ? <Check className="w-3.5 h-3.5" /> : '○'}
-                </div>
+          {/* Exercise */}
+          <Card className="p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div className="metric-icon-bubble">
+                <Dumbbell className="w-5 h-5" strokeWidth={1.75} />
               </div>
-              <div className="space-y-2">
-                {checkIn?.exercise_completed ? (
-                  <>
-                    <div className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">
-                      {checkIn.exercise_duration || 0}
-                    </div>
-                    <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                      {language === 'ro' ? 'Minute active' : 'Active minutes'}
-                    </div>
-                    <div className="flex items-center gap-2 mt-3">
-                      <div className="flex-1 bg-purple-100 dark:bg-purple-900/30 rounded-lg px-3 py-2">
-                        <div className="text-xs text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Tip' : 'Type'}</div>
-                        <div className="text-sm font-bold text-purple-700 dark:text-purple-300 capitalize">
-                          {checkIn.exercise_type?.replace('_', ' ') || 'workout'}
-                        </div>
-                      </div>
-                      <div className="bg-orange-100 dark:bg-orange-900/30 rounded-lg px-3 py-2 flex items-center gap-1.5">
-                        <Flame className="w-4 h-4 text-orange-600" />
-                        <div>
-                          <div className="text-xs text-[rgb(var(--ios-text-secondary))]">kcal</div>
-                          <div className="text-sm font-bold text-orange-700 dark:text-orange-300">
-                            {checkIn.exercise_calories_burned || 0}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-3xl font-bold text-gray-400 dark:text-gray-600">--</div>
-                    <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                      {language === 'ro' ? 'Niciun exercițiu' : 'No exercise yet'}
-                    </div>
-                    <div className="mt-3 p-3 bg-gray-50 dark:bg-gray-800/50 rounded-lg border border-dashed border-gray-300 dark:border-gray-700">
-                      <div className="text-xs text-center text-[rgb(var(--ios-text-tertiary))]">
-                        {language === 'ro' ? 'Înregistrează-ți exercițiul' : 'Log your workout'}
-                      </div>
-                    </div>
-                  </>
-                )}
+              <div className={`w-7 h-7 rounded-full flex items-center justify-center ${
+                checkIn?.exercise_completed ? 'bg-tint-soft text-tint' : 'bg-fill text-label-3'
+              }`}>
+                {checkIn?.exercise_completed ? <Check className="w-4 h-4" strokeWidth={2} /> : <span className="w-2.5 h-2.5 rounded-full border-[1.5px] border-current" />}
               </div>
-            </CardContent>
+            </div>
+            {checkIn?.exercise_completed ? (
+              <>
+                <div className="text-2xl font-bold text-label">
+                  {checkIn.exercise_duration || 0}
+                </div>
+                <div className="text-sm text-label-2">
+                  {language === 'ro' ? 'Minute active' : 'Active minutes'}
+                </div>
+                <div className="flex items-stretch gap-2 mt-3">
+                  <div className="flex-1 min-w-0 bg-fill rounded-[10px] px-3 py-2">
+                    <div className="text-xs text-label-2">{language === 'ro' ? 'Tip' : 'Type'}</div>
+                    <div className="text-sm font-semibold text-label capitalize truncate">
+                      {checkIn.exercise_type?.replace('_', ' ') || 'workout'}
+                    </div>
+                  </div>
+                  <div className="bg-fill rounded-[10px] px-3 py-2 flex items-center gap-1.5">
+                    <Flame className="w-4 h-4 text-tint" strokeWidth={1.75} />
+                    <div>
+                      <div className="text-xs text-label-2">kcal</div>
+                      <div className="text-sm font-semibold text-label">
+                        {checkIn.exercise_calories_burned || 0}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="text-2xl font-bold text-label-2">--</div>
+                <div className="text-sm text-label-2">
+                  {language === 'ro' ? 'Niciun exercițiu' : 'No exercise yet'}
+                </div>
+                <div className="mt-3 px-3 py-2.5 bg-fill rounded-[10px]">
+                  <div className="text-footnote text-center text-label-2">
+                    {language === 'ro' ? 'Înregistrează-ți exercițiul' : 'Log your workout'}
+                  </div>
+                </div>
+              </>
+            )}
           </Card>
         </div>
 
-        <Card className="ios-card ios-shadow-lg rounded-[20px] overflow-hidden border-[rgb(var(--ios-border))]">
-          <CardHeader className={`${phase.bgColor} rounded-t-[20px] border-b border-[rgb(var(--ios-border))]`}>
-            <CardTitle className="flex items-center gap-3">
-              <div className={`w-12 h-12 bg-gradient-to-br ${phase.color} rounded-[14px] flex items-center justify-center shadow-md`}>
-                <Flame className="w-6 h-6 text-white" />
+        {/* CURRENT PHASE */}
+        <Card className="p-4 sm:p-5 min-w-0">
+          <div className="flex items-start gap-3">
+            <span className={`mt-2 w-2.5 h-2.5 rounded-full shrink-0 ${phase.color}`} aria-hidden="true" />
+            <div className="min-w-0">
+              <div className={`text-lg font-semibold break-words ${phase.textColor}`}>
+                {typeof phase.name === 'object' ? (phase.name[language] || phase.name.en) : phase.name}
               </div>
-              <div>
-                <div className={`text-xl font-bold ${phase.textColor}`}>
-                  {typeof phase.name === 'object' ? (phase.name[language] || phase.name.en) : phase.name}
-                </div>
-                <div className="text-sm text-[rgb(var(--ios-text-secondary))] font-normal">
-                  {typeof phase.description === 'object' ? (phase.description[language] || phase.description.en) : phase.description}
-                </div>
+              <div className="text-sm text-label-2 break-words">
+                {typeof phase.description === 'object' ? (phase.description[language] || phase.description.en) : phase.description}
               </div>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="p-6">
-            <div className="space-y-4">
-              {todayCheckIn && (
-                <div className="flex items-center gap-2 text-sm text-[rgb(var(--ios-text-secondary))]">
-                  <Award className="w-4 h-4 text-emerald-500" />
-                  {t('waterConsumed')}: {todayCheckIn.water_intake}/8 {t('glasses')}
-                </div>
-              )}
-              <Link to={createPageUrl("DailyPlan")}>
-                <Button className={`w-full bg-gradient-to-r ${phase.color} hover:opacity-90 text-white shadow-md rounded-[12px] h-12`}>
-                  {t('viewDailyPlan')} <ChevronRight className="w-4 h-4 ml-2" />
-                </Button>
-              </Link>
             </div>
-          </CardContent>
+          </div>
+          <div className="space-y-4 mt-4">
+            {todayCheckIn && (
+              <div className="flex items-center gap-2 text-sm text-label-2">
+                <Award className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                <span className="min-w-0">{t('waterConsumed')}: {todayCheckIn.water_intake}/8 {t('glasses')}</span>
+              </div>
+            )}
+            <Button asChild className="w-full">
+              <Link to={createPageUrl("DailyPlan")}>
+                <span className="truncate">{t('viewDailyPlan')}</span> <ChevronRight className="w-4 h-4" strokeWidth={1.75} />
+              </Link>
+            </Button>
+          </div>
         </Card>
 
-        <div className="grid grid-cols-1 gap-6">
-          {weightChartData.length > 0 && (
-            <Card className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))]">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-                  <TrendingUp className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                  {language === 'ro' ? 'Evoluția greutății' : 'Weight Evolution'}
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <ResponsiveContainer width="100%" height={200}>
-                  <LineChart data={weightChartData}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis 
-                      dataKey="date" 
-                      style={{ fontSize: '12px' }}
-                    />
-                    <YAxis 
-                      style={{ fontSize: '12px' }}
-                      domain={['dataMin - 2', 'dataMax + 2']}
-                    />
-                    <Tooltip 
-                      contentStyle={{
-                        backgroundColor: 'rgb(var(--ios-bg-primary))',
-                        border: '1px solid rgb(var(--ios-border))',
-                        borderRadius: '12px'
-                      }}
-                    />
-                    <Line 
-                      type="monotone" 
-                      dataKey="weight" 
-                      stroke="#3b82f6" 
-                      strokeWidth={3}
-                      dot={{ fill: '#3b82f6', r: 4 }}
-                      name={language === 'ro' ? 'Greutate (kg)' : 'Weight (kg)'}
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
-              </CardContent>
-            </Card>
-          )}
+        {weightChartData.length > 0 && (
+          <Card className="min-w-0">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-lg font-semibold text-label">
+                <TrendingUp className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                <span className="min-w-0">{language === 'ro' ? 'Evoluția greutății' : 'Weight Evolution'}</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <ResponsiveContainer width="100%" height={200}>
+                <LineChart data={weightChartData}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--separator)" vertical={false} />
+                  <XAxis dataKey="date" tick={chartTick} stroke="var(--separator)" />
+                  <YAxis tick={chartTick} stroke="var(--separator)" width={36} domain={['dataMin - 2', 'dataMax + 2']} />
+                  <Tooltip contentStyle={chartTooltipStyle} />
+                  <Line
+                    type="monotone"
+                    dataKey="weight"
+                    stroke="var(--tint)"
+                    strokeWidth={2.5}
+                    dot={{ fill: 'var(--tint)', r: 3 }}
+                    name={language === 'ro' ? 'Greutate (kg)' : 'Weight (kg)'}
+                  />
+                </LineChart>
+              </ResponsiveContainer>
+            </CardContent>
+          </Card>
+        )}
 
-        {/* 3 GRAFICE VERTICAL - unul sub altul */}
-        <div className="grid grid-cols-1 gap-4">
-          {/* Grafic 1: Mese completate */}
-          <Card 
-            className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))] cursor-pointer hover:shadow-2xl transition-shadow"
+        {/* 7-DAY CHARTS */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+          <Card
+            role="button"
+            tabIndex={0}
+            className="cursor-pointer min-w-0 transition-opacity active:opacity-80"
             onClick={() => setExpandedChart('meals')}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedChart('meals'); } }}
           >
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base text-[rgb(var(--ios-text-primary))]">
-                <UtensilsCrossed className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                {language === 'ro' ? 'Mese completate (7 zile)' : 'Meals Completed (7 days)'}
+              <CardTitle className="flex items-center gap-2 text-base text-label">
+                <UtensilsCrossed className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                <span className="min-w-0 flex-1">{language === 'ro' ? 'Mese completate (7 zile)' : 'Meals Completed (7 days)'}</span>
+                <ChevronRight className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={last7Days}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgba(var(--ios-border-rgb), 0.3)" />
-                  <XAxis 
-                    dataKey="date" 
-                    style={{ fontSize: '12px' }}
-                    stroke="rgb(var(--ios-text-tertiary))"
-                  />
-                  <YAxis 
-                    style={{ fontSize: '12px' }}
-                    domain={[0, 5]}
-                    stroke="rgb(var(--ios-text-tertiary))"
-                  />
-                  <Tooltip 
-                    contentStyle={{
-                      backgroundColor: 'rgb(var(--ios-bg-primary))',
-                      border: '1px solid rgb(var(--ios-border))',
-                      borderRadius: '12px',
-                      fontSize: '12px'
-                    }}
-                  />
-                  <Bar 
-                    dataKey="meals" 
-                    fill="#10b981" 
-                    radius={[8, 8, 0, 0]}
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--separator)" vertical={false} />
+                  <XAxis dataKey="date" tick={chartTick} stroke="var(--separator)" />
+                  <YAxis tick={chartTick} stroke="var(--separator)" width={28} domain={[0, 5]} />
+                  <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: 'var(--fill)' }} />
+                  <Bar
+                    dataKey="meals"
+                    fill="var(--tint)"
+                    radius={[6, 6, 0, 0]}
                     name={language === 'ro' ? 'Mese (max 5)' : 'Meals (max 5)'}
                   />
                 </BarChart>
@@ -650,40 +599,36 @@ export default function Dashboard() {
             </CardContent>
           </Card>
 
-          {/* Grafic 2: Calorii consumate vs arse */}
-          <Card 
-            className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))] cursor-pointer hover:shadow-2xl transition-shadow"
+          <Card
+            role="button"
+            tabIndex={0}
+            className="cursor-pointer min-w-0 transition-opacity active:opacity-80"
             onClick={() => setExpandedChart('balance')}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setExpandedChart('balance'); } }}
           >
             <CardHeader className="pb-2">
-              <CardTitle className="flex items-center gap-2 text-base text-[rgb(var(--ios-text-primary))]">
-                <Activity className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-                {language === 'ro' ? 'Calorii consumate vs arse' : 'Calories In vs Out'}
+              <CardTitle className="flex items-center gap-2 text-base text-label">
+                <Activity className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                <span className="min-w-0 flex-1">{language === 'ro' ? 'Calorii consumate vs arse' : 'Calories In vs Out'}</span>
+                <ChevronRight className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               </CardTitle>
             </CardHeader>
             <CardContent>
               <ResponsiveContainer width="100%" height={200}>
                 <BarChart data={last7Days}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="date" style={{ fontSize: '10px' }} />
-                  <YAxis style={{ fontSize: '10px' }} />
-                  <Tooltip 
-                    contentStyle={{
-                      backgroundColor: 'rgb(var(--ios-bg-primary))',
-                      border: '1px solid rgb(var(--ios-border))',
-                      borderRadius: '12px',
-                      fontSize: '12px'
-                    }}
-                  />
-                  <Bar 
-                    dataKey="calories" 
-                    fill="#f97316" 
+                  <CartesianGrid strokeDasharray="3 3" stroke="var(--separator)" vertical={false} />
+                  <XAxis dataKey="date" tick={chartTick} stroke="var(--separator)" />
+                  <YAxis tick={chartTick} stroke="var(--separator)" width={36} />
+                  <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: 'var(--fill)' }} />
+                  <Bar
+                    dataKey="calories"
+                    fill="var(--tint)"
                     radius={[6, 6, 0, 0]}
                     name={language === 'ro' ? 'Consumate' : 'Consumed'}
                   />
-                  <Bar 
-                    dataKey="caloriesBurned" 
-                    fill="#8b5cf6" 
+                  <Bar
+                    dataKey="caloriesBurned"
+                    fill="var(--label-3)"
                     radius={[6, 6, 0, 0]}
                     name={language === 'ro' ? 'Arse' : 'Burned'}
                   />
@@ -702,40 +647,40 @@ export default function Dashboard() {
                 {expandedChart === 'balance' && (language === 'ro' ? 'Calorii consumate vs arse' : 'Calories In vs Out')}
               </DialogTitle>
             </DialogHeader>
-            <div className="mt-4">
+            <div className="mt-4 min-w-0">
               {expandedChart === 'meals' && (
-                <ResponsiveContainer width="100%" height={400}>
+                <ResponsiveContainer width="100%" height={320}>
                   <BarChart data={last7Days}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" style={{ fontSize: '14px' }} />
-                    <YAxis style={{ fontSize: '14px' }} domain={[0, 5]} />
-                    <Tooltip />
-                    <Bar 
-                      dataKey="meals" 
-                      fill="#10b981" 
-                      radius={[8, 8, 0, 0]}
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--separator)" vertical={false} />
+                    <XAxis dataKey="date" tick={chartTick} stroke="var(--separator)" />
+                    <YAxis tick={chartTick} stroke="var(--separator)" width={28} domain={[0, 5]} />
+                    <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: 'var(--fill)' }} />
+                    <Bar
+                      dataKey="meals"
+                      fill="var(--tint)"
+                      radius={[6, 6, 0, 0]}
                       name={language === 'ro' ? 'Mese (max 5)' : 'Meals (max 5)'}
                     />
                   </BarChart>
                 </ResponsiveContainer>
               )}
               {expandedChart === 'balance' && (
-                <ResponsiveContainer width="100%" height={400}>
+                <ResponsiveContainer width="100%" height={320}>
                   <BarChart data={last7Days}>
-                    <CartesianGrid strokeDasharray="3 3" />
-                    <XAxis dataKey="date" style={{ fontSize: '14px' }} />
-                    <YAxis style={{ fontSize: '14px' }} />
-                    <Tooltip />
-                    <Bar 
-                      dataKey="calories" 
-                      fill="#f97316" 
-                      radius={[8, 8, 0, 0]}
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--separator)" vertical={false} />
+                    <XAxis dataKey="date" tick={chartTick} stroke="var(--separator)" />
+                    <YAxis tick={chartTick} stroke="var(--separator)" width={36} />
+                    <Tooltip contentStyle={chartTooltipStyle} cursor={{ fill: 'var(--fill)' }} />
+                    <Bar
+                      dataKey="calories"
+                      fill="var(--tint)"
+                      radius={[6, 6, 0, 0]}
                       name={language === 'ro' ? 'Consumate' : 'Consumed'}
                     />
-                    <Bar 
-                      dataKey="caloriesBurned" 
-                      fill="#8b5cf6" 
-                      radius={[8, 8, 0, 0]}
+                    <Bar
+                      dataKey="caloriesBurned"
+                      fill="var(--label-3)"
+                      radius={[6, 6, 0, 0]}
                       name={language === 'ro' ? 'Arse' : 'Burned'}
                     />
                   </BarChart>
@@ -745,73 +690,67 @@ export default function Dashboard() {
           </DialogContent>
         </Dialog>
 
-        <Card className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))]">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-lg text-[rgb(var(--ios-text-primary))]">
-                <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-[14px] flex items-center justify-center">
-                  <Target className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                </div>
-                {t('weeklyGoals')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
-                <div className="flex items-center gap-3">
-                  <Award className="w-5 h-5 text-emerald-500" />
-                  <span className="text-sm text-[rgb(var(--ios-text-secondary))]">{t('completeAllMeals')}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Award className="w-5 h-5 text-emerald-500" />
-                  <span className="text-sm text-[rgb(var(--ios-text-secondary))]">{t('drink8Glasses')}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Award className="w-5 h-5 text-emerald-500" />
-                  <span className="text-sm text-[rgb(var(--ios-text-secondary))]">{t('recordWeightDaily')}</span>
-                </div>
-                <div className="flex items-center gap-3">
-                  <Calendar className="w-5 h-5 text-[rgb(var(--ios-text-tertiary))]" />
-                  <span className="text-sm text-[rgb(var(--ios-text-secondary))]">{t('doExercises')}</span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        {/* WEEKLY GOALS */}
+        <section className="min-w-0">
+          <h2 className="text-xl font-bold text-label mb-2 flex items-center gap-2">
+            <Target className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+            <span className="min-w-0">{t('weeklyGoals')}</span>
+          </h2>
+          <div className="ios-list">
+            <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+              <Award className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+              <span className="text-base text-label min-w-0 break-words">{t('completeAllMeals')}</span>
+            </div>
+            <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+              <Award className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+              <span className="text-base text-label min-w-0 break-words">{t('drink8Glasses')}</span>
+            </div>
+            <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+              <Award className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+              <span className="text-base text-label min-w-0 break-words">{t('recordWeightDaily')}</span>
+            </div>
+            <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+              <Calendar className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} />
+              <span className="text-base text-label min-w-0 break-words">{t('doExercises')}</span>
+            </div>
+          </div>
+        </section>
 
-        <Card className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))]">
-          <CardHeader>
-            <CardTitle className="text-[rgb(var(--ios-text-primary))]">{t('recentActivity')}</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
+        {/* RECENT ACTIVITY */}
+        <section className="min-w-0">
+          <h2 className="text-xl font-bold text-label mb-2">{t('recentActivity')}</h2>
+          {checkIns.length > 0 ? (
+            <div className="ios-list">
               {checkIns.slice(0, 5).map((checkIn) => (
-                <div key={checkIn.id} className="flex items-center justify-between p-3 bg-[rgb(var(--ios-bg-tertiary))] border border-[rgb(var(--ios-border))] rounded-[14px]">
-                  <div>
-                    <div className="font-medium text-[rgb(var(--ios-text-primary))]">
+                <div key={checkIn.id} className="flex items-center justify-between gap-3 min-h-11 px-4 py-3">
+                  <div className="min-w-0">
+                    <div className="text-base font-medium text-label truncate">
                       {language === 'ro' ? 'Ziua' : 'Day'} {checkIn.day_number} - {getPhaseDisplay(checkIn.phase).name}
                     </div>
-                    <div className="text-sm text-[rgb(var(--ios-text-secondary))]">
+                    <div className="text-footnote text-label-2">
                       {format(new Date(checkIn.date), "d MMMM yyyy", { locale: language === 'ro' ? ro : enUS })}
+                      {checkIn.total_calories > 0 && (
+                        <> · {checkIn.total_calories} {language === 'ro' ? 'calorii' : 'calories'}</>
+                      )}
                     </div>
-                    {checkIn.total_calories > 0 && (
-                      <div className="text-sm text-orange-600 dark:text-orange-400 font-medium mt-1">
-                        {checkIn.total_calories} {language === 'ro' ? 'calorii' : 'calories'}
-                      </div>
-                    )}
                   </div>
-                  <div className={`px-3 py-1 rounded-full text-xs font-medium ${getPhaseDisplay(checkIn.phase).bgColor} ${getPhaseDisplay(checkIn.phase).textColor}`}>
+                  <div className={`flex items-center gap-1.5 shrink-0 text-footnote font-semibold ${getPhaseDisplay(checkIn.phase).textColor}`}>
+                    <span className={`w-2 h-2 rounded-full ${getPhaseDisplay(checkIn.phase).color}`} aria-hidden="true" />
                     {language === 'ro' ? 'Faza' : 'Phase'} {checkIn.phase}
                   </div>
                 </div>
               ))}
-              {checkIns.length === 0 && (
-                <div className="text-center py-8 text-[rgb(var(--ios-text-tertiary))]">
-                  <Calendar className="w-12 h-12 mx-auto mb-3" />
-                  <p>{language === 'ro' ? 'Începe programul tău astăzi!' : 'Start your program today!'}</p>
-                </div>
-              )}
             </div>
-          </CardContent>
-        </Card>
+          ) : (
+            <div className="bg-cell rounded-[22px] text-center px-4 py-8">
+              <Calendar className="w-12 h-12 mx-auto mb-3 text-label-3" strokeWidth={1.5} />
+              <p className="text-lg font-semibold text-label mb-4">{language === 'ro' ? 'Începe programul tău astăzi!' : 'Start your program today!'}</p>
+              <Button asChild>
+                <Link to={createPageUrl("DailyPlan")}>{t('viewDailyPlan')}</Link>
+              </Button>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

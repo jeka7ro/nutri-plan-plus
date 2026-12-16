@@ -4,6 +4,19 @@ module.exports = {
     content: ["./index.html", "./src/**/*.{ts,tsx,js,jsx}"],
   theme: {
   	extend: {
+  		// HIG Dynamic Type scale (Large, default). xs = Caption 1, sm = Subhead, base = Body, lg = Title 3, xl = Title 2, 2xl = Title 1, 3xl = Large Title
+  		fontSize: {
+  			'caption-2': ['11px', '13px'],
+  			xs: ['12px', '16px'],
+  			footnote: ['13px', '18px'],
+  			sm: ['15px', '20px'],
+  			callout: ['16px', '21px'],
+  			base: ['17px', '22px'],
+  			lg: ['20px', '25px'],
+  			xl: ['22px', '28px'],
+  			'2xl': ['28px', '34px'],
+  			'3xl': ['34px', '41px'],
+  		},
   		boxShadow: {
   			xs: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
   		},
@@ -13,6 +26,28 @@ module.exports = {
   			sm: 'calc(var(--radius) - 4px)'
   		},
   		colors: {
+  			// Apple semantic colors (src/index.css)
+  			grouped: 'var(--grouped)',
+  			cell: 'var(--cell)',
+  			'cell-2': 'var(--cell-2)',
+  			label: 'var(--label)',
+  			'label-2': 'var(--label-2)',
+  			'label-3': 'var(--label-3)',
+  			separator: 'var(--separator)',
+  			fill: 'var(--fill)',
+  			'fill-2': 'var(--fill-2)',
+  			tint: {
+  				DEFAULT: 'var(--tint)',
+  				fill: 'var(--tint-fill)',
+  				text: 'var(--tint-text)',
+  				soft: 'var(--tint-soft)'
+  			},
+  			sys: {
+  				red: 'var(--red)',
+  				orange: 'var(--orange)',
+  				purple: 'var(--purple)',
+  				green: 'var(--green)'
+  			},
   			background: 'hsl(var(--background))',
   			foreground: 'hsl(var(--foreground))',
   			card: {

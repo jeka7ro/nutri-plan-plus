@@ -1,7 +1,7 @@
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Crown, Sparkles, Zap, Check } from "lucide-react";
+import { Crown, Zap, Check } from "lucide-react";
 import { useLanguage } from "./LanguageContext";
 import { Link } from "react-router-dom";
 
@@ -9,100 +9,88 @@ export default function Paywall({ title, description, feature }) {
   const { language } = useLanguage();
 
   return (
-    <div className="flex items-center justify-center min-h-[60vh] p-4">
-      <Card className="max-w-2xl w-full border-2 border-yellow-500 bg-gradient-to-br from-yellow-50 via-orange-50 to-red-50 dark:from-yellow-950/20 dark:via-orange-950/20 dark:to-red-950/20 shadow-2xl">
-        <CardContent className="p-8 md:p-12 text-center">
+    <div className="flex items-center justify-center min-h-[60vh] px-4 py-6">
+      <Card className="max-w-lg w-full">
+        <CardContent className="p-6 sm:p-8 text-center">
           {/* Icon */}
-          <div className="flex justify-center mb-6">
-            <div className="w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center shadow-2xl animate-pulse">
-              <Crown className="w-12 h-12 text-white" />
+          <div className="flex justify-center mb-5">
+            <div className="w-16 h-16 bg-tint-soft rounded-full flex items-center justify-center">
+              <Crown className="w-8 h-8 text-tint" strokeWidth={1.75} />
             </div>
           </div>
 
           {/* Title */}
-          <h2 className="text-3xl md:text-4xl font-bold text-[rgb(var(--ios-text-primary))] mb-4 flex items-center justify-center gap-2">
-            <Sparkles className="w-8 h-8 text-yellow-500" />
+          <h2 className="text-2xl font-bold text-label mb-2 break-words">
             {title || (language === 'ro' ? 'Premium Necesar' : 'Premium Required')}
           </h2>
 
           {/* Description */}
-          <p className="text-lg text-[rgb(var(--ios-text-secondary))] mb-8">
+          <p className="text-base text-label-2 mb-6">
             {description || (language === 'ro' 
               ? 'Această funcție este disponibilă doar pentru utilizatorii Premium.' 
               : 'This feature is available only for Premium users.')}
           </p>
 
           {/* Benefits */}
-          <div className="grid md:grid-cols-2 gap-4 mb-8 text-left">
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Check className="w-3.5 h-3.5 text-white" />
-              </div>
-              <div>
-                <p className="font-semibold text-[rgb(var(--ios-text-primary))]">
+          <ul className="ios-list bg-fill mb-6 text-left">
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <p className="text-base text-label">
                   {language === 'ro' ? 'Rețete Nelimitate' : 'Unlimited Recipes'}
                 </p>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
+                <p className="text-sm text-label-2">
                   {language === 'ro' ? 'Creează cât vrei' : 'Create as many as you want'}
                 </p>
               </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Check className="w-3.5 h-3.5 text-white" />
-              </div>
-              <div>
-                <p className="font-semibold text-[rgb(var(--ios-text-primary))]">
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <p className="text-base text-label">
                   {language === 'ro' ? 'Prieteni Nelimitați' : 'Unlimited Friends'}
                 </p>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
+                <p className="text-sm text-label-2">
                   {language === 'ro' ? 'Conectează-te cu toți' : 'Connect with everyone'}
                 </p>
               </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Check className="w-3.5 h-3.5 text-white" />
-              </div>
-              <div>
-                <p className="font-semibold text-[rgb(var(--ios-text-primary))]">
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <p className="text-base text-label">
                   {language === 'ro' ? 'Food Database' : 'Food Database'}
                 </p>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
+                <p className="text-sm text-label-2">
                   {language === 'ro' ? '200+ ingrediente' : '200+ ingredients'}
                 </p>
               </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-6 h-6 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
-                <Check className="w-3.5 h-3.5 text-white" />
-              </div>
-              <div>
-                <p className="font-semibold text-[rgb(var(--ios-text-primary))]">
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <p className="text-base text-label">
                   {language === 'ro' ? 'AI Analyzer' : 'AI Analyzer'}
                 </p>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
+                <p className="text-sm text-label-2">
                   {language === 'ro' ? 'Scor & feedback' : 'Score & feedback'}
                 </p>
               </div>
-            </div>
-          </div>
+            </li>
+          </ul>
 
           {/* Pricing */}
-          <div className="bg-white dark:bg-gray-900 rounded-[20px] p-6 mb-8 border-2 border-yellow-400 shadow-lg">
-            <p className="text-sm text-[rgb(var(--ios-text-tertiary))] mb-2">
+          <div className="mb-6">
+            <p className="ios-section-header !px-0">
               {language === 'ro' ? 'OFERTĂ SPECIALĂ' : 'SPECIAL OFFER'}
             </p>
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <span className="text-4xl font-bold text-yellow-600 dark:text-yellow-400">200 RON</span>
-              <span className="text-lg text-[rgb(var(--ios-text-secondary))]">
+            <div className="flex flex-wrap items-baseline justify-center gap-x-2 mb-1">
+              <span className="text-3xl font-bold text-label">200 RON</span>
+              <span className="text-base text-label-2">
                 {language === 'ro' ? '/ prima lună' : '/ first month'}
               </span>
             </div>
-            <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
+            <p className="text-sm text-label-2">
               {language === 'ro' ? 'Apoi doar 20 RON/lună' : 'Then only 20 RON/month'}
             </p>
           </div>
@@ -110,15 +98,16 @@ export default function Paywall({ title, description, feature }) {
           {/* CTA Button */}
           <Button
             asChild
-            className="w-full h-14 text-lg bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500 hover:from-yellow-600 hover:via-orange-600 hover:to-red-600 text-white font-bold shadow-2xl"
+            size="lg"
+            className="w-full"
           >
-            <Link to="/upgrade" className="flex items-center justify-center gap-2">
-              <Zap className="w-5 h-5" />
+            <Link to="/upgrade">
+              <Zap strokeWidth={1.75} />
               <span>{language === 'ro' ? 'Upgrade la Premium' : 'Upgrade to Premium'}</span>
             </Link>
           </Button>
 
-          <p className="text-xs text-center text-[rgb(var(--ios-text-tertiary))] mt-4">
+          <p className="text-footnote text-center text-label-2 mt-3">
             {language === 'ro' 
               ? 'Activare instant • Anulare oricând • Suport prioritar' 
               : 'Instant activation • Cancel anytime • Priority support'}
@@ -128,4 +117,3 @@ export default function Paywall({ title, description, feature }) {
     </div>
   );
 }
-

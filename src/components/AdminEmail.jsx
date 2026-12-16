@@ -148,109 +148,82 @@ export default function AdminEmail() {
   return (
     <div className="space-y-6">
       {/* Analytics Stats */}
-      <div className="grid grid-cols-1 md:grid-cols-5 gap-4">
-        <Card className="bg-cyan-500/10 border-cyan-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Trimise</p>
-                <p className="text-3xl font-bold text-white">{analytics.sent}</p>
-              </div>
-              <Send className="w-8 h-8 text-cyan-500" />
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <Send className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Trimise</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{analytics.sent}</p>
+        </div>
 
-        <Card className="bg-purple-500/10 border-purple-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Deschise</p>
-                <p className="text-3xl font-bold text-white">{analytics.opened}</p>
-              </div>
-              <Eye className="w-8 h-8 text-purple-500" />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <Eye className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Deschise</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{analytics.opened}</p>
+        </div>
 
-        <Card className="bg-emerald-500/10 border-emerald-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Clicks</p>
-                <p className="text-3xl font-bold text-white">{analytics.clicked}</p>
-              </div>
-              <TrendingUp className="w-8 h-8 text-emerald-500" />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <TrendingUp className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Clicks</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{analytics.clicked}</p>
+        </div>
 
-        <Card className="bg-orange-500/10 border-orange-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Open Rate</p>
-                <p className="text-3xl font-bold text-white">{analytics.openRate}%</p>
-              </div>
-              <Mail className="w-8 h-8 text-orange-500" />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <Mail className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Open Rate</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{analytics.openRate}%</p>
+        </div>
 
-        <Card className="bg-pink-500/10 border-pink-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Click Rate</p>
-                <p className="text-3xl font-bold text-white">{analytics.clickRate}%</p>
-              </div>
-              <Users className="w-8 h-8 text-pink-500" />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <Users className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Click Rate</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{analytics.clickRate}%</p>
+        </div>
       </div>
 
       {/* Sub-tabs: Templates, Campaigns, Analytics */}
       <Tabs value={activeSubTab} onValueChange={setActiveSubTab}>
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="templates">Templates</TabsTrigger>
-          <TabsTrigger value="campaigns">Campanii</TabsTrigger>
-          <TabsTrigger value="analytics">Analytics</TabsTrigger>
+          <TabsTrigger value="templates" className="min-w-0 truncate">Templates</TabsTrigger>
+          <TabsTrigger value="campaigns" className="min-w-0 truncate">Campanii</TabsTrigger>
+          <TabsTrigger value="analytics" className="min-w-0 truncate">Analytics</TabsTrigger>
         </TabsList>
 
         {/* TEMPLATES TAB */}
         <TabsContent value="templates" className="mt-6">
-          <Card className="ios-card border-none ios-shadow-lg">
+          <Card className="border-0 shadow-none bg-cell rounded-[22px]">
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-[rgb(var(--ios-text-primary))]">Email Templates</CardTitle>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <CardTitle className="text-xl font-bold text-label min-w-0 break-words">Email Templates</CardTitle>
                 <Button 
                   size="sm" 
-                  className="bg-cyan-500 hover:bg-cyan-600"
                   onClick={() => setShowNewTemplate(true)}
                 >
-                  <Plus className="w-4 h-4 mr-2" />
+                  <Plus strokeWidth={1.75} aria-hidden="true" />
                   Nou Template
                 </Button>
               </div>
             </CardHeader>
             <CardContent>
               {templates.length === 0 ? (
-                <div className="text-center py-12 text-gray-400">
-                  <Mail className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>Nu există template-uri. Creează primul template!</p>
+                <div className="flex flex-col items-center text-center py-10 gap-2">
+                  <Mail className="w-12 h-12 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+                  <p className="text-lg font-semibold text-label break-words">Nu există template-uri. Creează primul template!</p>
+                  <Button size="sm" className="mt-2" onClick={() => setShowNewTemplate(true)}>
+                    <Plus strokeWidth={1.75} aria-hidden="true" />
+                    Nou Template
+                  </Button>
                 </div>
               ) : (
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {templates.map((template) => (
-                    <Card key={template.id} className="bg-[rgb(var(--ios-bg-tertiary))] border-[rgb(var(--ios-border))]">
+                    <Card key={template.id} className="border-0 shadow-none bg-cell-2 rounded-[14px]">
                       <CardHeader>
-                        <div className="flex items-start justify-between">
-                          <div className="flex-1">
-                            <h3 className="font-bold text-white">{template.name}</h3>
-                            <p className="text-xs text-gray-400 mt-1">{template.subject}</p>
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="flex-1 min-w-0">
+                            <h3 className="text-base font-semibold text-label break-words">{template.name}</h3>
+                            <p className="text-footnote text-label-2 mt-1 break-words">{template.subject}</p>
                           </div>
-                          <Badge variant="outline">{template.category}</Badge>
+                          <Badge className="bg-fill text-label-2 border-0 shadow-none shrink-0">{template.category}</Badge>
                         </div>
                       </CardHeader>
                       <CardContent>
@@ -260,11 +233,11 @@ export default function AdminEmail() {
                             variant="outline"
                             onClick={() => setPreviewTemplate(template)}
                           >
-                            <Eye className="w-4 h-4 mr-2" />
+                            <Eye strokeWidth={1.75} aria-hidden="true" />
                             Preview
                           </Button>
-                          <Button size="sm" variant="ghost">
-                            <Edit className="w-4 h-4" />
+                          <Button size="icon" variant="ghost" className="min-h-11 min-w-11" aria-label="Editează template">
+                            <Edit strokeWidth={1.75} aria-hidden="true" />
                           </Button>
                         </div>
                       </CardContent>
@@ -278,93 +251,94 @@ export default function AdminEmail() {
 
         {/* CAMPAIGNS TAB */}
         <TabsContent value="campaigns" className="mt-6">
-          <Card className="ios-card border-none ios-shadow-lg">
+          <Card className="border-0 shadow-none bg-cell rounded-[22px]">
             <CardHeader>
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-[rgb(var(--ios-text-primary))]">Email Campanii</CardTitle>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <CardTitle className="text-xl font-bold text-label min-w-0 break-words">Email Campanii</CardTitle>
                 <Button 
                   size="sm" 
-                  className="bg-purple-500 hover:bg-purple-600"
                   onClick={() => setShowNewCampaign(true)}
                   disabled={templates.length === 0}
                 >
-                  <Plus className="w-4 h-4 mr-2" />
+                  <Plus strokeWidth={1.75} aria-hidden="true" />
                   Campanie Nouă
                 </Button>
               </div>
             </CardHeader>
-            <CardContent>
+            <CardContent className={campaigns.length === 0 ? undefined : "p-0 pb-2 sm:p-0 sm:pb-2"}>
               {campaigns.length === 0 ? (
-                <div className="text-center py-12 text-gray-400">
-                  <Send className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>Nu există campanii. Creează prima campanie!</p>
+                <div className="flex flex-col items-center text-center py-10 gap-2">
+                  <Send className="w-12 h-12 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+                  <p className="text-lg font-semibold text-label break-words">Nu există campanii. Creează prima campanie!</p>
                   {templates.length === 0 && (
-                    <p className="text-sm text-orange-500 mt-2">Creează mai întâi un template</p>
+                    <p className="text-sm text-sys-orange break-words">Creează mai întâi un template</p>
                   )}
                 </div>
               ) : (
-                <Table>
+                <div className="overflow-x-auto">
+                <Table className="min-w-[720px]">
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Campanie</TableHead>
-                      <TableHead>Template</TableHead>
-                      <TableHead>Audiență</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Programat</TableHead>
-                      <TableHead>Stats</TableHead>
+                    <TableRow className="sticky top-0 bg-cell border-b border-separator hover:bg-transparent">
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Campanie</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Template</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Audiență</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Status</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Programat</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Stats</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {campaigns.map((campaign) => (
-                      <TableRow key={campaign.id}>
-                        <TableCell>
-                          <p className="font-semibold text-white">{campaign.name}</p>
+                      <TableRow key={campaign.id} className="border-b border-separator hover:bg-transparent">
+                        <TableCell className="px-4 py-3 text-sm max-w-[220px]">
+                          <p className="font-semibold text-label truncate">{campaign.name}</p>
                         </TableCell>
-                        <TableCell>
-                          <p className="text-sm text-gray-300">{campaign.template_name}</p>
+                        <TableCell className="px-4 py-3 text-sm max-w-[200px]">
+                          <p className="text-sm text-label truncate">{campaign.template_name}</p>
                         </TableCell>
-                        <TableCell>
-                          <Badge variant="outline">
+                        <TableCell className="px-4 py-3 text-sm">
+                          <Badge className="bg-fill text-label-2 border-0 shadow-none whitespace-nowrap">
                             {campaign.target_audience === 'all' ? 'Toți userii' : 
                              campaign.target_audience === 'premium' ? 'Premium' : 
                              campaign.target_audience === 'free' ? 'Free' : 'Custom'}
                           </Badge>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="px-4 py-3 text-sm">
                           <Badge 
-                            className={
-                              campaign.status === 'sent' ? 'bg-green-500 text-white' :
-                              campaign.status === 'scheduled' ? 'bg-orange-500 text-white' :
-                              campaign.status === 'draft' ? 'bg-gray-500 text-white' : 'bg-red-500 text-white'
-                            }
+                            className={`border-0 shadow-none whitespace-nowrap ${
+                              campaign.status === 'sent' ? 'bg-fill text-sys-green' :
+                              campaign.status === 'scheduled' ? 'bg-fill text-sys-orange' :
+                              campaign.status === 'draft' ? 'bg-fill text-label-2' : 'bg-fill text-sys-red'
+                            }`}
                           >
                             {campaign.status === 'sent' ? 'Trimis' :
                              campaign.status === 'scheduled' ? 'Programat' :
                              campaign.status === 'draft' ? 'Draft' : 'Eșuat'}
                           </Badge>
                         </TableCell>
-                        <TableCell>
-                          <p className="text-xs text-gray-400 flex items-center gap-1">
-                            <Clock className="w-3 h-3" />
+                        <TableCell className="px-4 py-3 text-sm">
+                          <p className="text-footnote text-label-2 flex items-center gap-1 tabular-nums whitespace-nowrap">
+                            <Clock className="w-4 h-4 shrink-0 text-label-3" strokeWidth={1.75} aria-hidden="true" />
                             {campaign.scheduled_at 
                               ? format(new Date(campaign.scheduled_at), 'dd MMM yyyy, HH:mm')
                               : '-'}
                           </p>
                         </TableCell>
-                        <TableCell>
+                        <TableCell className="px-4 py-3 text-sm">
                           {campaign.sent_count > 0 ? (
-                            <div className="text-xs text-gray-300">
+                            <div className="text-footnote text-label tabular-nums whitespace-nowrap">
                               <p>Trimise: {campaign.sent_count}</p>
                               <p>Open: {campaign.open_count}</p>
                             </div>
                           ) : (
-                            <span className="text-gray-500">-</span>
+                            <span className="text-label-2">-</span>
                           )}
                         </TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -372,50 +346,54 @@ export default function AdminEmail() {
 
         {/* ANALYTICS TAB */}
         <TabsContent value="analytics" className="mt-6">
-          <Card className="ios-card border-none ios-shadow-lg">
+          <Card className="border-0 shadow-none bg-cell rounded-[22px]">
             <CardHeader>
-              <CardTitle className="text-[rgb(var(--ios-text-primary))]">Email Analytics History</CardTitle>
+              <CardTitle className="text-xl font-bold text-label min-w-0 break-words">Email Analytics History</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent className={history.length === 0 ? undefined : "p-0 pb-2 sm:p-0 sm:pb-2"}>
               {history.length === 0 ? (
-                <div className="text-center py-12 text-gray-400">
-                  <TrendingUp className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>Nu există istoric. Trimite prima campanie!</p>
+                <div className="flex flex-col items-center text-center py-10 gap-2">
+                  <TrendingUp className="w-12 h-12 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+                  <p className="text-lg font-semibold text-label break-words">Nu există istoric. Trimite prima campanie!</p>
+                  <Button size="sm" className="mt-2" onClick={() => setActiveSubTab('campaigns')}>
+                    Campanii
+                  </Button>
                 </div>
               ) : (
-                <Table>
+                <div className="overflow-x-auto">
+                <Table className="min-w-[720px]">
                   <TableHeader>
-                    <TableRow>
-                      <TableHead>Campanie</TableHead>
-                      <TableHead>Trimis</TableHead>
-                      <TableHead>Deschis</TableHead>
-                      <TableHead>Clicks</TableHead>
-                      <TableHead>Open Rate</TableHead>
-                      <TableHead>Click Rate</TableHead>
-                      <TableHead>Data</TableHead>
+                    <TableRow className="sticky top-0 bg-cell border-b border-separator hover:bg-transparent">
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Campanie</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Trimis</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Deschis</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Clicks</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Open Rate</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Click Rate</TableHead>
+                      <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Data</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
                     {history.map((entry, idx) => (
-                      <TableRow key={idx}>
-                        <TableCell>
-                          <p className="font-semibold text-white">{entry.campaign_name}</p>
+                      <TableRow key={idx} className="border-b border-separator hover:bg-transparent">
+                        <TableCell className="px-4 py-3 text-sm max-w-[220px]">
+                          <p className="font-semibold text-label truncate">{entry.campaign_name}</p>
                         </TableCell>
-                        <TableCell>{entry.sent}</TableCell>
-                        <TableCell>{entry.opened}</TableCell>
-                        <TableCell>{entry.clicked}</TableCell>
-                        <TableCell>
-                          <Badge className="bg-purple-500 text-white">
+                        <TableCell className="px-4 py-3 text-sm tabular-nums text-label">{entry.sent}</TableCell>
+                        <TableCell className="px-4 py-3 text-sm tabular-nums text-label">{entry.opened}</TableCell>
+                        <TableCell className="px-4 py-3 text-sm tabular-nums text-label">{entry.clicked}</TableCell>
+                        <TableCell className="px-4 py-3 text-sm">
+                          <Badge className="bg-fill text-label border-0 shadow-none tabular-nums">
                             {((entry.opened / entry.sent) * 100).toFixed(1)}%
                           </Badge>
                         </TableCell>
-                        <TableCell>
-                          <Badge className="bg-emerald-500 text-white">
+                        <TableCell className="px-4 py-3 text-sm">
+                          <Badge className="bg-tint-soft text-tint-text border-0 shadow-none tabular-nums">
                             {((entry.clicked / entry.sent) * 100).toFixed(1)}%
                           </Badge>
                         </TableCell>
-                        <TableCell>
-                          <p className="text-xs text-gray-400">
+                        <TableCell className="px-4 py-3 text-sm">
+                          <p className="text-footnote text-label-2 tabular-nums whitespace-nowrap">
                             {format(new Date(entry.sent_at), 'dd MMM yyyy')}
                           </p>
                         </TableCell>
@@ -423,6 +401,7 @@ export default function AdminEmail() {
                     ))}
                   </TableBody>
                 </Table>
+                </div>
               )}
             </CardContent>
           </Card>
@@ -436,8 +415,8 @@ export default function AdminEmail() {
             <DialogTitle>Creează Template Email</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2 min-w-0">
                 <Label>Nume Template *</Label>
                 <Input
                   value={newTemplate.name}
@@ -446,7 +425,7 @@ export default function AdminEmail() {
                   required
                 />
               </div>
-              <div>
+              <div className="space-y-2 min-w-0">
                 <Label>Categorie</Label>
                 <Select value={newTemplate.category} onValueChange={(v) => setNewTemplate({ ...newTemplate, category: v })}>
                   <SelectTrigger>
@@ -461,7 +440,7 @@ export default function AdminEmail() {
               </div>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>Subject *</Label>
               <Input
                 value={newTemplate.subject}
@@ -471,16 +450,16 @@ export default function AdminEmail() {
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>HTML Body *</Label>
-              <div className="flex gap-2 mb-2">
-                <Button size="sm" variant="outline" onClick={() => insertTag('bold')}>
+              <div className="flex flex-wrap gap-2">
+                <Button size="sm" variant="secondary" onClick={() => insertTag('bold')} aria-label="Bold">
                   <strong>B</strong>
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => insertTag('link')}>
+                <Button size="sm" variant="secondary" onClick={() => insertTag('link')}>
                   Link
                 </Button>
-                <Button size="sm" variant="outline" onClick={() => insertTag('button')}>
+                <Button size="sm" variant="secondary" onClick={() => insertTag('button')}>
                   Button
                 </Button>
               </div>
@@ -493,7 +472,7 @@ export default function AdminEmail() {
                 className="font-mono"
                 required
               />
-              <p className="text-xs text-gray-400 mt-2">
+              <p className="text-footnote text-label-2 break-words">
                 Variabile disponibile: {'{'}{'{'} first_name {'}'}{'}'}, {'{'}{'{'} last_name {'}'}{'}'}, {'{'}{'{'} email {'}'}{'}'}
               </p>
             </div>
@@ -501,7 +480,7 @@ export default function AdminEmail() {
             <Button
               onClick={() => createTemplateMutation.mutate(newTemplate)}
               disabled={!newTemplate.name || !newTemplate.subject || !newTemplate.body_html || createTemplateMutation.isLoading}
-              className="w-full bg-cyan-500 hover:bg-cyan-600"
+              className="w-full"
             >
               {createTemplateMutation.isLoading ? 'Se salvează...' : 'Creează Template'}
             </Button>
@@ -516,7 +495,7 @@ export default function AdminEmail() {
             <DialogTitle>Creează Campanie Email</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div>
+            <div className="space-y-2">
               <Label>Nume Campanie *</Label>
               <Input
                 value={newCampaign.name}
@@ -526,7 +505,7 @@ export default function AdminEmail() {
               />
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>Template *</Label>
               <Select value={newCampaign.template_id} onValueChange={(v) => setNewCampaign({ ...newCampaign, template_id: parseInt(v) })}>
                 <SelectTrigger>
@@ -540,7 +519,7 @@ export default function AdminEmail() {
               </Select>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>Audiență</Label>
               <Select value={newCampaign.target_audience} onValueChange={(v) => setNewCampaign({ ...newCampaign, target_audience: v })}>
                 <SelectTrigger>
@@ -554,20 +533,20 @@ export default function AdminEmail() {
               </Select>
             </div>
 
-            <div>
+            <div className="space-y-2">
               <Label>Programează (opțional)</Label>
               <Input
                 type="datetime-local"
                 value={newCampaign.scheduled_at}
                 onChange={(e) => setNewCampaign({ ...newCampaign, scheduled_at: e.target.value })}
               />
-              <p className="text-xs text-gray-400 mt-1">Lasă gol pentru trimitere imediată</p>
+              <p className="text-footnote text-label-2 break-words">Lasă gol pentru trimitere imediată</p>
             </div>
 
             <Button
               onClick={() => createCampaignMutation.mutate(newCampaign)}
               disabled={!newCampaign.name || !newCampaign.template_id || createCampaignMutation.isLoading}
-              className="w-full bg-purple-500 hover:bg-purple-600"
+              className="w-full"
             >
               {createCampaignMutation.isLoading ? 'Se creează...' : 'Creează Campanie'}
             </Button>
@@ -580,17 +559,17 @@ export default function AdminEmail() {
         <Dialog open={!!previewTemplate} onOpenChange={() => setPreviewTemplate(null)}>
           <DialogContent className="max-w-3xl">
             <DialogHeader>
-              <DialogTitle>Previzualizare: {previewTemplate.name}</DialogTitle>
+              <DialogTitle className="min-w-0 break-words">Previzualizare: {previewTemplate.name}</DialogTitle>
             </DialogHeader>
-            <div className="space-y-4">
-              <div>
+            <div className="space-y-4 min-w-0">
+              <div className="space-y-2">
                 <Label>Subject</Label>
-                <p className="text-white font-semibold">{previewTemplate.subject}</p>
+                <p className="text-base text-label font-semibold break-words">{previewTemplate.subject}</p>
               </div>
-              <div>
+              <div className="space-y-2 min-w-0">
                 <Label>Body (HTML)</Label>
                 <div 
-                  className="bg-white text-black p-6 rounded-lg border" 
+                  className="bg-white text-black p-4 sm:p-6 rounded-[14px] overflow-x-auto break-words" 
                   dangerouslySetInnerHTML={{ __html: previewTemplate.body_html }}
                 />
               </div>

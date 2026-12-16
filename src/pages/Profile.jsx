@@ -4,11 +4,11 @@ import React, { useState, useEffect } from "react";
 import localApi from "@/api/localClient";
 import { api as base44 } from "@/api/apiAdapter";
 import { useMutation } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { User, Target, Calendar, Crown, Check, Upload, Camera, Lock, Key, RotateCcw, Square } from "lucide-react";
+import { User, Check, Upload, Camera, Key, RotateCcw, Square } from "lucide-react";
 import { format, differenceInYears } from "date-fns";
 import { ro } from "date-fns/locale";
 import { Badge } from "@/components/ui/badge";
@@ -214,275 +214,262 @@ export default function Profile() {
 
   const bmi = calculateBMI();
   const subscriptionTypes = {
-    trial: { label: "Perioadă de probă", color: "bg-gray-100 dark:bg-gray-900/50 text-gray-700 dark:text-gray-300" },
-    monthly: { label: "Abonament lunar", color: "bg-blue-100 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300" },
-    yearly: { label: "Abonament anual", color: "bg-purple-100 dark:bg-purple-900/50 text-purple-700 dark:text-purple-300" }
+    trial: { label: "Perioadă de probă", color: "border-transparent bg-fill text-label-2" },
+    monthly: { label: "Abonament lunar", color: "border-transparent bg-tint-soft text-tint-text" },
+    yearly: { label: "Abonament anual", color: "border-transparent bg-tint-soft text-tint-text" }
   };
 
+  // Rânduri tip iOS Settings: etichetă în stânga, câmp/valoare în dreapta
+  const rowCls = "flex items-center gap-3 min-h-11 px-4 py-1.5 focus-within:ring-2 focus-within:ring-inset focus-within:ring-tint";
+  const rowLabelCls = "w-[42%] shrink-0 min-w-0 break-words text-base text-label";
+  const fieldCls = "flex-1 bg-transparent px-0 text-right rounded-none focus-visible:ring-0";
+
   return (
-    <div className="p-4 md:p-8 min-h-screen">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <div>
-          <h1 className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">Profilul Meu</h1>
-          <p className="text-[rgb(var(--ios-text-secondary))] mt-1">Gestionează informațiile și abonamentul</p>
+    <div className="px-4 sm:px-6 lg:px-8 py-6 min-h-screen">
+      <div className="max-w-5xl w-full space-y-6">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold text-label break-words">Profilul Meu</h1>
+          <p className="text-sm text-label-2 mt-1">Gestionează informațiile și abonamentul</p>
         </div>
 
         {/* User Info Card with Photo */}
-        <Card className="ios-card border-none shadow-xl">
-          <CardContent className="p-8">
-            <div className="flex flex-col md:flex-row items-center gap-6">
-              <div className="relative">
-                {user?.profile_picture ? (
-                  <img 
-                    src={user.profile_picture} 
-                    alt={user.full_name}
-                    className="w-24 h-24 rounded-full object-cover border-4 border-emerald-500 shadow-lg"
-                  />
-                ) : (
-                  <div className="w-24 h-24 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center shadow-lg">
-                    <User className="w-12 h-12 text-white" />
-                  </div>
-                )}
-                <label 
-                  htmlFor="photo-upload"
-                  className="absolute bottom-0 right-0 w-8 h-8 bg-white dark:bg-[rgb(var(--ios-bg-tertiary))] border-2 border-emerald-500 rounded-full flex items-center justify-center cursor-pointer hover:bg-emerald-50 dark:hover:bg-emerald-900/30 transition-colors shadow-md"
-                >
-                  <Camera className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                  <input
-                    id="photo-upload"
-                    type="file"
-                    accept="image/*"
-                    className="hidden"
-                    onChange={handlePhotoUpload}
-                    disabled={uploadingPhoto}
-                  />
-                </label>
-              </div>
-              <div className="flex-1 text-center md:text-left">
-                <h2 className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">{user?.full_name}</h2>
-                <p className="text-[rgb(var(--ios-text-secondary))]">{user?.email}</p>
-                <div className="flex gap-2 mt-3 justify-center md:justify-start flex-wrap">
-                  <Badge className={subscriptionTypes[user?.subscription_type || 'trial'].color}>
-                    <Crown className="w-3 h-3 mr-1" />
-                    {subscriptionTypes[user?.subscription_type || 'trial'].label}
-                  </Badge>
-                  {user?.subscription_expires && (
-                    <Badge variant="outline" className="border-[rgb(var(--ios-border))] text-[rgb(var(--ios-text-secondary))]">
-                      Până la {format(new Date(user.subscription_expires), "d MMM yyyy", { locale: ro })}
-                    </Badge>
-                  )}
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Stats Grid */}
-        <div className="grid md:grid-cols-3 gap-6">
-          <Card className="ios-card border-none shadow-lg">
-            <CardContent className="p-6">
-              <div className="text-sm text-[rgb(var(--ios-text-secondary))] mb-1">Greutate curentă</div>
-              <div className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">
-                {currentWeight || '-'} kg
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="ios-card border-none shadow-lg">
-            <CardContent className="p-6">
-              <div className="text-sm text-[rgb(var(--ios-text-secondary))] mb-1">Greutate țintă</div>
-              <div className="text-3xl font-bold text-emerald-600 dark:text-emerald-400">
-                {targetWeight || '-'} kg
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="ios-card border-none shadow-lg">
-            <CardContent className="p-6">
-              <div className="text-sm text-[rgb(var(--ios-text-secondary))] mb-1">IMC</div>
-              <div className="text-3xl font-bold text-purple-600 dark:text-purple-400">
-                {bmi || '-'}
-              </div>
-              {bmi && (
-                <div className="text-xs text-[rgb(var(--ios-text-secondary))] mt-1">
-                  {bmi < 18.5 && 'Subponderal'}
-                  {bmi >= 18.5 && bmi < 25 && 'Normal'}
-                  {bmi >= 25 && bmi < 30 && 'Supraponderal'}
-                  {bmi >= 30 && 'Obezitate'}
+        <Card className="p-6">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div className="relative">
+              {user?.profile_picture ? (
+                <img 
+                  src={user.profile_picture} 
+                  alt={user.full_name}
+                  className="w-24 h-24 rounded-full object-cover"
+                />
+              ) : (
+                <div className="w-24 h-24 bg-tint-soft rounded-full flex items-center justify-center">
+                  <User className="w-12 h-12 text-tint" strokeWidth={1.75} />
                 </div>
               )}
-            </CardContent>
-          </Card>
-        </div>
+              <label 
+                htmlFor="photo-upload"
+                className={`absolute -bottom-1 -right-1 w-11 h-11 flex items-center justify-center cursor-pointer ${uploadingPhoto ? 'opacity-50' : ''}`}
+              >
+                <input
+                  id="photo-upload"
+                  type="file"
+                  accept="image/*"
+                  className="peer sr-only"
+                  onChange={handlePhotoUpload}
+                  disabled={uploadingPhoto}
+                  aria-label="Schimbă poza de profil"
+                />
+                <span className="w-8 h-8 rounded-full bg-tint-fill text-white flex items-center justify-center ring-[3px] ring-cell peer-focus-visible:ring-tint">
+                  <Camera className="w-4 h-4" strokeWidth={2} />
+                </span>
+              </label>
+            </div>
+            <div className="min-w-0 w-full">
+              <h2 className="text-xl font-bold text-label break-words">{user?.full_name}</h2>
+              <p className="text-sm text-label-2 break-words">{user?.email}</p>
+              <div className="flex gap-2 mt-3 justify-center flex-wrap">
+                <Badge className={subscriptionTypes[user?.subscription_type || 'trial'].color}>
+                  {subscriptionTypes[user?.subscription_type || 'trial'].label}
+                </Badge>
+                {user?.subscription_expires && (
+                  <Badge variant="outline" className="border-transparent bg-fill text-label-2 font-normal">
+                    Până la {format(new Date(user.subscription_expires), "d MMM yyyy", { locale: ro })}
+                  </Badge>
+                )}
+              </div>
+            </div>
+          </div>
+        </Card>
+
+        {/* Stats */}
+        <section>
+          <ul className="ios-list">
+            <li className="flex items-center justify-between gap-3 min-h-11 px-4 py-3">
+              <span className="min-w-0 text-base text-label">Greutate curentă</span>
+              <span className="shrink-0 text-base text-label-2">{currentWeight || '-'} kg</span>
+            </li>
+            <li className="flex items-center justify-between gap-3 min-h-11 px-4 py-3">
+              <span className="min-w-0 text-base text-label">Greutate țintă</span>
+              <span className="shrink-0 text-base font-semibold text-tint-text">{targetWeight || '-'} kg</span>
+            </li>
+            <li className="flex items-center justify-between gap-3 min-h-11 px-4 py-3">
+              <span className="min-w-0 text-base text-label">IMC</span>
+              <span className="shrink-0 text-right">
+                <span className="text-base text-label-2">{bmi || '-'}</span>
+                {bmi && (
+                  <span className="block text-footnote text-label-2">
+                    {bmi < 18.5 && 'Subponderal'}
+                    {bmi >= 18.5 && bmi < 25 && 'Normal'}
+                    {bmi >= 25 && bmi < 30 && 'Supraponderal'}
+                    {bmi >= 30 && 'Obezitate'}
+                  </span>
+                )}
+              </span>
+            </li>
+          </ul>
+        </section>
 
         {/* Edit Profile Form */}
-        <Card className="ios-card border-none shadow-xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-              <Target className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-              Actualizează datele tale
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="firstName" className="text-[rgb(var(--ios-text-primary))]">Prenume *</Label>
-                  <Input
-                    id="firstName"
-                    type="text"
-                    value={firstName}
-                    onChange={(e) => setFirstName(e.target.value)}
-                    placeholder="Ex: Ion"
-                    className="border-[rgb(var(--ios-border))]"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="lastName" className="text-[rgb(var(--ios-text-primary))]">Nume *</Label>
-                  <Input
-                    id="lastName"
-                    type="text"
-                    value={lastName}
-                    onChange={(e) => setLastName(e.target.value)}
-                    placeholder="Ex: Popescu"
-                    className="border-[rgb(var(--ios-border))]"
-                  />
-                </div>
+        <section>
+          <h2 className="ios-section-header">Actualizează datele tale</h2>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="ios-list">
+              <div className={rowCls}>
+                <Label htmlFor="firstName" className={rowLabelCls}>Prenume *</Label>
+                <Input
+                  id="firstName"
+                  type="text"
+                  value={firstName}
+                  onChange={(e) => setFirstName(e.target.value)}
+                  placeholder="Ex: Ion"
+                  className={fieldCls}
+                />
               </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-[rgb(var(--ios-text-primary))]">Telefon</Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="Ex: +40 123 456 789"
-                    className="border-[rgb(var(--ios-border))]"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="birthDate" className="text-[rgb(var(--ios-text-primary))]">Data nașterii *</Label>
-                  <Input
-                    id="birthDate"
-                    type="date"
-                    value={birthDate}
-                    onChange={(e) => {
-                      setBirthDate(e.target.value);
-                      // Calculează automat vârsta când se schimbă data nașterii
-                      if (e.target.value) {
-                        const ageCalculated = differenceInYears(new Date(), new Date(e.target.value));
-                        setAge(ageCalculated.toString());
-                      }
-                    }}
-                    max={new Date().toISOString().split('T')[0]}
-                    className="border-[rgb(var(--ios-border))]"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="gender">Sexul</Label>
-                  <Select value={gender} onValueChange={setGender}>
-                    <SelectTrigger className="border-[rgb(var(--ios-border))]">
-                      <SelectValue placeholder="Selectează" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="female">Feminin</SelectItem>
-                      <SelectItem value="male">Masculin</SelectItem>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div className={rowCls}>
+                <Label htmlFor="lastName" className={rowLabelCls}>Nume *</Label>
+                <Input
+                  id="lastName"
+                  type="text"
+                  value={lastName}
+                  onChange={(e) => setLastName(e.target.value)}
+                  placeholder="Ex: Popescu"
+                  className={fieldCls}
+                />
               </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="country" className="text-[rgb(var(--ios-text-primary))]">Țara</Label>
-                  <Input
-                    id="country"
-                    name="country"
-                    type="text"
-                    value={country}
-                    onChange={(e) => {
-                      console.log('Country changed:', e.target.value);
-                      setCountry(e.target.value);
-                    }}
-                    onInput={(e) => {
-                      console.log('Country onInput:', e.target.value);
-                      setCountry(e.target.value);
-                    }}
-                    placeholder="Ex: România"
-                    className="border-[rgb(var(--ios-border))]"
-                    autoComplete="off"
-                    inputMode="text"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="city" className="text-[rgb(var(--ios-text-primary))]">Orașul</Label>
-                  <Input
-                    id="city"
-                    name="city"
-                    type="text"
-                    value={city}
-                    onChange={(e) => {
-                      console.log('City changed:', e.target.value);
-                      setCity(e.target.value);
-                    }}
-                    onInput={(e) => {
-                      console.log('City onInput:', e.target.value);
-                      setCity(e.target.value);
-                    }}
-                    placeholder="Ex: București"
-                    className="border-[rgb(var(--ios-border))]"
-                    autoComplete="off"
-                    inputMode="text"
-                  />
-                </div>
+              <div className={rowCls}>
+                <Label htmlFor="phone" className={rowLabelCls}>Telefon</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  placeholder="Ex: +40 123 456 789"
+                  className={fieldCls}
+                />
               </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="currentWeight" className="text-[rgb(var(--ios-text-primary))]">Greutate inițială (kg)</Label>
-                  <Input
-                    id="currentWeight"
-                    type="number"
-                    step="0.1"
-                    value={currentWeight}
-                    onChange={(e) => setCurrentWeight(e.target.value)}
-                    placeholder="Ex: 80"
-                    className="border-[rgb(var(--ios-border))]"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="targetWeight" className="text-[rgb(var(--ios-text-primary))]">Greutate țintă (kg)</Label>
-                  <Input
-                    id="targetWeight"
-                    type="number"
-                    step="0.1"
-                    value={targetWeight}
-                    onChange={(e) => setTargetWeight(e.target.value)}
-                    placeholder="Ex: 70"
-                    className="border-[rgb(var(--ios-border))]"
-                  />
-                </div>
+              <div className={rowCls}>
+                <Label htmlFor="birthDate" className={rowLabelCls}>Data nașterii *</Label>
+                <Input
+                  id="birthDate"
+                  type="date"
+                  value={birthDate}
+                  onChange={(e) => {
+                    setBirthDate(e.target.value);
+                    // Calculează automat vârsta când se schimbă data nașterii
+                    if (e.target.value) {
+                      const ageCalculated = differenceInYears(new Date(), new Date(e.target.value));
+                      setAge(ageCalculated.toString());
+                    }
+                  }}
+                  max={new Date().toISOString().split('T')[0]}
+                  className={fieldCls}
+                />
               </div>
+              <div className={rowCls}>
+                <Label htmlFor="gender" className={rowLabelCls}>Sexul</Label>
+                <Select value={gender} onValueChange={setGender}>
+                  <SelectTrigger id="gender" className="flex-1 justify-end bg-transparent px-0 rounded-none text-label-2 focus:ring-0">
+                    <SelectValue placeholder="Selectează" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="female">Feminin</SelectItem>
+                    <SelectItem value="male">Masculin</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
 
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="height" className="text-[rgb(var(--ios-text-primary))]">Înălțime (cm)</Label>
-                  <Input
-                    id="height"
-                    type="number"
-                    value={height}
-                    onChange={(e) => setHeight(e.target.value)}
-                    placeholder="Ex: 170"
-                    className="border-[rgb(var(--ios-border))]"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <Label htmlFor="startDate" className="text-[rgb(var(--ios-text-primary))]">Data începerii programului</Label>
+            <div className="ios-list">
+              <div className={rowCls}>
+                <Label htmlFor="country" className={rowLabelCls}>Țara</Label>
+                <Input
+                  id="country"
+                  name="country"
+                  type="text"
+                  value={country}
+                  onChange={(e) => {
+                    console.log('Country changed:', e.target.value);
+                    setCountry(e.target.value);
+                  }}
+                  onInput={(e) => {
+                    console.log('Country onInput:', e.target.value);
+                    setCountry(e.target.value);
+                  }}
+                  placeholder="Ex: România"
+                  className={fieldCls}
+                  autoComplete="off"
+                  inputMode="text"
+                />
+              </div>
+              <div className={rowCls}>
+                <Label htmlFor="city" className={rowLabelCls}>Orașul</Label>
+                <Input
+                  id="city"
+                  name="city"
+                  type="text"
+                  value={city}
+                  onChange={(e) => {
+                    console.log('City changed:', e.target.value);
+                    setCity(e.target.value);
+                  }}
+                  onInput={(e) => {
+                    console.log('City onInput:', e.target.value);
+                    setCity(e.target.value);
+                  }}
+                  placeholder="Ex: București"
+                  className={fieldCls}
+                  autoComplete="off"
+                  inputMode="text"
+                />
+              </div>
+            </div>
+
+            <div className="ios-list">
+              <div className={rowCls}>
+                <Label htmlFor="currentWeight" className={rowLabelCls}>Greutate inițială (kg)</Label>
+                <Input
+                  id="currentWeight"
+                  type="number"
+                  step="0.1"
+                  value={currentWeight}
+                  onChange={(e) => setCurrentWeight(e.target.value)}
+                  placeholder="Ex: 80"
+                  className={fieldCls}
+                />
+              </div>
+              <div className={rowCls}>
+                <Label htmlFor="targetWeight" className={rowLabelCls}>Greutate țintă (kg)</Label>
+                <Input
+                  id="targetWeight"
+                  type="number"
+                  step="0.1"
+                  value={targetWeight}
+                  onChange={(e) => setTargetWeight(e.target.value)}
+                  placeholder="Ex: 70"
+                  className={fieldCls}
+                />
+              </div>
+              <div className={rowCls}>
+                <Label htmlFor="height" className={rowLabelCls}>Înălțime (cm)</Label>
+                <Input
+                  id="height"
+                  type="number"
+                  value={height}
+                  onChange={(e) => setHeight(e.target.value)}
+                  placeholder="Ex: 170"
+                  className={fieldCls}
+                />
+              </div>
+            </div>
+
+            <div>
+              <div className="ios-list">
+                <div className={rowCls}>
+                  <div className={rowLabelCls}>
+                    <Label htmlFor="startDate" className="text-base text-label">Data începerii programului</Label>
                     {user?.program_status === 'abandoned' && (
-                      <Badge variant="outline" className="text-[10px] bg-red-500/10 text-red-600 border-red-500/30">
+                      <Badge variant="outline" className="mt-1 border-transparent bg-fill text-sys-red font-semibold">
                         Program abandonat
                       </Badge>
                     )}
@@ -492,234 +479,209 @@ export default function Profile() {
                     type="date"
                     value={startDate}
                     onChange={(e) => setStartDate(e.target.value)}
-                    className="border-[rgb(var(--ios-border))]"
+                    className={fieldCls}
                   />
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setStartDate(format(new Date(), 'yyyy-MM-dd'))}
-                      className="rounded-full text-xs h-7 px-3 border-[rgb(var(--ios-border))] text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/30"
-                    >
-                      <RotateCcw className="w-3 h-3 mr-1" />
-                      Setează azi
-                    </Button>
-                    {user?.start_date && user?.program_status !== 'abandoned' && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={async () => {
-                          if (confirm('Ești sigur că vrei să abandonezi/închei programul curent așa cum a rămas?')) {
-                            try {
-                              const res = await localApi.program.abandon(false);
-                              setUser(res.user);
-                              toast({ title: 'Program abandonat', description: 'Ciclul curent a fost arhivat ca neterminat.' });
-                            } catch (err) {
-                              toast({ title: 'Eroare', description: err.message, variant: 'destructive' });
-                            }
-                          }
-                        }}
-                        className="rounded-full text-xs h-7 px-3 border-red-200 text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
-                      >
-                        <Square className="w-3 h-3 mr-1" />
-                        Abandonează programul
-                      </Button>
-                    )}
-                  </div>
                 </div>
-              </div>
-
-              <Button 
-                type="submit" 
-                className="w-full bg-gradient-to-r from-emerald-500 to-emerald-600 rounded-[12px]"
-                disabled={updateProfileMutation.isPending}
-              >
-                {updateProfileMutation.isPending ? (
-                  'Se salvează...'
-                ) : (
-                  <>
-                    <Check className="w-4 h-4 mr-2" />
-                    Salvează modificările
-                  </>
+                <button
+                  type="button"
+                  onClick={() => setStartDate(format(new Date(), 'yyyy-MM-dd'))}
+                  className="flex w-full items-center gap-3 min-h-11 px-4 py-3 text-left text-base text-tint-text active:bg-fill"
+                >
+                  <RotateCcw className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+                  <span className="min-w-0">Setează azi</span>
+                </button>
+                {user?.start_date && user?.program_status !== 'abandoned' && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (confirm('Ești sigur că vrei să abandonezi/închei programul curent așa cum a rămas?')) {
+                        try {
+                          const res = await localApi.program.abandon(false);
+                          setUser(res.user);
+                          toast({ title: 'Program abandonat', description: 'Ciclul curent a fost arhivat ca neterminat.' });
+                        } catch (err) {
+                          toast({ title: 'Eroare', description: err.message, variant: 'destructive' });
+                        }
+                      }
+                    }}
+                    className="flex w-full items-center gap-3 min-h-11 px-4 py-3 text-left text-base text-sys-red active:bg-fill"
+                  >
+                    <Square className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+                    <span className="min-w-0">Abandonează programul</span>
+                  </button>
                 )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+              </div>
+            </div>
+
+            <Button 
+              type="submit" 
+              size="lg"
+              className="w-full"
+              disabled={updateProfileMutation.isPending}
+            >
+              {updateProfileMutation.isPending ? (
+                'Se salvează...'
+              ) : (
+                <>
+                  <Check strokeWidth={2} />
+                  Salvează modificările
+                </>
+              )}
+            </Button>
+          </form>
+        </section>
 
         {/* Change Password */}
-        <Card className="ios-card border-none shadow-xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-              <Lock className="w-5 h-5 text-red-600 dark:text-red-400" />
-              Schimbă Parola
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handlePasswordChange} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="currentPassword" className="text-[rgb(var(--ios-text-primary))]">Parola actuală *</Label>
+        <section>
+          <h2 className="ios-section-header">Schimbă Parola</h2>
+          <form onSubmit={handlePasswordChange} className="space-y-4">
+            <div className="ios-list">
+              <div className={rowCls}>
+                <Label htmlFor="currentPassword" className={rowLabelCls}>Parola actuală *</Label>
                 <Input
                   id="currentPassword"
                   type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
                   placeholder="Introdu parola actuală"
-                  className="border-[rgb(var(--ios-border))]"
+                  className={fieldCls}
                   required
                 />
               </div>
-
-              <div className="grid md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="newPassword" className="text-[rgb(var(--ios-text-primary))]">Parola nouă *</Label>
-                  <Input
-                    id="newPassword"
-                    type="password"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    placeholder="Minim 6 caractere"
-                    className="border-[rgb(var(--ios-border))]"
-                    required
-                    minLength={6}
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="confirmPassword" className="text-[rgb(var(--ios-text-primary))]">Confirmă parola *</Label>
-                  <Input
-                    id="confirmPassword"
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="Reintroduces parola nouă"
-                    className="border-[rgb(var(--ios-border))]"
-                    required
-                    minLength={6}
-                  />
-                </div>
+              <div className={rowCls}>
+                <Label htmlFor="newPassword" className={rowLabelCls}>Parola nouă *</Label>
+                <Input
+                  id="newPassword"
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Minim 6 caractere"
+                  className={fieldCls}
+                  required
+                  minLength={6}
+                />
               </div>
+              <div className={rowCls}>
+                <Label htmlFor="confirmPassword" className={rowLabelCls}>Confirmă parola *</Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Reintroduces parola nouă"
+                  className={fieldCls}
+                  required
+                  minLength={6}
+                />
+              </div>
+            </div>
 
-              <Button 
-                type="submit" 
-                className="w-full bg-gradient-to-r from-red-500 to-red-600 hover:from-red-600 hover:to-red-700 rounded-[12px]"
-                disabled={changePasswordMutation.isPending}
-              >
-                {changePasswordMutation.isPending ? (
-                  'Se schimbă...'
-                ) : (
-                  <>
-                    <Key className="w-4 h-4 mr-2" />
-                    Schimbă Parola
-                  </>
-                )}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            <Button 
+              type="submit" 
+              variant="outline"
+              size="lg"
+              className="w-full"
+              disabled={changePasswordMutation.isPending}
+            >
+              {changePasswordMutation.isPending ? (
+                'Se schimbă...'
+              ) : (
+                <>
+                  <Key strokeWidth={1.75} />
+                  Schimbă Parola
+                </>
+              )}
+            </Button>
+          </form>
+        </section>
 
         {/* Program Info */}
-        <Card className="ios-card border-none shadow-lg">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-              <Calendar className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              Despre program
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            <div className="flex items-start gap-2">
-              <Check className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="font-medium text-[rgb(var(--ios-text-primary))]">Program de 28 de zile</div>
-                <div className="text-sm text-[rgb(var(--ios-text-secondary))]">4 săptămâni complete cu meniuri detaliate</div>
+        <section>
+          <h2 className="ios-section-header">Despre program</h2>
+          <ul className="ios-list">
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <div className="text-base text-label">Program de 28 de zile</div>
+                <div className="text-sm text-label-2">4 săptămâni complete cu meniuri detaliate</div>
               </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <Check className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="font-medium text-[rgb(var(--ios-text-primary))]">3 faze distincte</div>
-                <div className="text-sm text-[rgb(var(--ios-text-secondary))]">Fiecare fază cu rol specific în metabolism</div>
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <div className="text-base text-label">3 faze distincte</div>
+                <div className="text-sm text-label-2">Fiecare fază cu rol specific în metabolism</div>
               </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <Check className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="font-medium text-[rgb(var(--ios-text-primary))]">Tracking complet</div>
-                <div className="text-sm text-[rgb(var(--ios-text-secondary))]">Monitorizare greutate și progres zilnic</div>
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <div className="text-base text-label">Tracking complet</div>
+                <div className="text-sm text-label-2">Monitorizare greutate și progres zilnic</div>
               </div>
-            </div>
-            <div className="flex items-start gap-2">
-              <Check className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
-              <div>
-                <div className="font-medium text-[rgb(var(--ios-text-primary))]">Rețete delicioase</div>
-                <div className="text-sm text-[rgb(var(--ios-text-secondary))]">Peste 50 de rețete adaptate pe faze</div>
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <div className="min-w-0">
+                <div className="text-base text-label">Rețete delicioase</div>
+                <div className="text-sm text-label-2">Peste 50 de rețete adaptate pe faze</div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </li>
+          </ul>
+        </section>
 
-        {/* Subscription Card */}
-        <Card className="ios-card border-none shadow-xl">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-              <Crown className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              Abonament
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="p-4 bg-[rgb(var(--ios-bg-tertiary))] rounded-xl border border-[rgb(var(--ios-border))]">
-              <div className="flex items-center justify-between mb-2">
-                <span className="font-semibold text-[rgb(var(--ios-text-primary))]">Status actual</span>
-                <Badge className={subscriptionTypes[user?.subscription_type || 'trial'].color}>
-                  {subscriptionTypes[user?.subscription_type || 'trial'].label}
-                </Badge>
-              </div>
-              {user?.subscription_expires && (
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
-                  Abonamentul expiră pe {format(new Date(user.subscription_expires), "d MMMM yyyy", { locale: ro })}
-                </p>
-              )}
+        {/* Subscription */}
+        <section className="space-y-3">
+          <h2 className="ios-section-header !pb-0">Abonament</h2>
+          <div className="ios-list">
+            <div className="flex items-center justify-between gap-3 min-h-11 px-4 py-3">
+              <span className="min-w-0 text-base text-label">Status actual</span>
+              <Badge className={`shrink-0 ${subscriptionTypes[user?.subscription_type || 'trial'].color}`}>
+                {subscriptionTypes[user?.subscription_type || 'trial'].label}
+              </Badge>
             </div>
-            
-            <div className="space-y-3">
-              <div className="p-4 border-2 border-blue-200 dark:border-blue-800 rounded-xl bg-blue-50 dark:bg-blue-900/20">
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <div className="font-bold text-lg text-blue-900 dark:text-blue-100">Abonament Lunar</div>
-                    <div className="text-sm text-blue-700 dark:text-blue-300">Acces complet la toate funcțiile</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-blue-900 dark:text-blue-100">99 RON</div>
-                    <div className="text-xs text-blue-700 dark:text-blue-300">pe lună</div>
-                  </div>
-                </div>
-                <Button className="w-full mt-3 bg-blue-600 hover:bg-blue-700 rounded-[12px]">
-                  Alege lunar
-                </Button>
-              </div>
+            {user?.subscription_expires && (
+              <p className="px-4 py-3 text-sm text-label-2">
+                Abonamentul expiră pe {format(new Date(user.subscription_expires), "d MMMM yyyy", { locale: ro })}
+              </p>
+            )}
+          </div>
 
-              <div className="p-4 border-2 border-purple-200 dark:border-purple-800 rounded-xl bg-purple-50 dark:bg-purple-900/20 relative overflow-hidden">
-                <div className="absolute top-2 right-2">
-                  <Badge className="bg-purple-600 text-white">Cea mai populară</Badge>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <Card className="p-5 flex flex-col gap-4">
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-lg font-semibold text-label break-words">Abonament Lunar</div>
+                  <div className="text-sm text-label-2">Acces complet la toate funcțiile</div>
                 </div>
-                <div className="flex items-center justify-between mb-2">
-                  <div>
-                    <div className="font-bold text-lg text-purple-900 dark:text-purple-100">Abonament Anual</div>
-                    <div className="text-sm text-purple-700 dark:text-purple-300">Economisești 40%!</div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-2xl font-bold text-purple-900 dark:text-purple-100">699 RON</div>
-                    <div className="text-xs text-purple-700 dark:text-purple-300">pe an (~58 RON/lună)</div>
-                  </div>
+                <div className="text-right shrink-0">
+                  <div className="text-xl font-bold text-label">99 RON</div>
+                  <div className="text-footnote text-label-2">pe lună</div>
                 </div>
-                <Button className="w-full mt-3 bg-purple-600 hover:bg-purple-700 rounded-[12px]">
-                  Alege anual
-                </Button>
               </div>
-            </div>
-          </CardContent>
-        </Card>
+              <Button variant="outline" className="w-full mt-auto">
+                Alege lunar
+              </Button>
+            </Card>
+
+            <Card className="p-5 flex flex-col gap-4">
+              <Badge className="self-start border-transparent bg-tint-soft text-tint-text">Cea mai populară</Badge>
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <div className="text-lg font-semibold text-label break-words">Abonament Anual</div>
+                  <div className="text-sm text-label-2">Economisești 40%!</div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-xl font-bold text-label">699 RON</div>
+                  <div className="text-footnote text-label-2">pe an (~58 RON/lună)</div>
+                </div>
+              </div>
+              <Button className="w-full mt-auto">
+                Alege anual
+              </Button>
+            </Card>
+          </div>
+        </section>
       </div>
     </div>
   );

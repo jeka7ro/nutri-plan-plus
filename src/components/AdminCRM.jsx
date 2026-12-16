@@ -106,11 +106,11 @@ export default function AdminCRM() {
   });
 
   const stageColors = {
-    new: 'bg-blue-500',
-    contacted: 'bg-cyan-500',
-    qualified: 'bg-purple-500',
-    converted: 'bg-green-500',
-    lost: 'bg-gray-500'
+    new: 'bg-tint-soft text-tint-text',
+    contacted: 'bg-fill text-sys-orange',
+    qualified: 'bg-fill text-sys-purple',
+    converted: 'bg-fill text-sys-green',
+    lost: 'bg-fill text-label-2'
   };
 
   const stageLabels = {
@@ -124,84 +124,60 @@ export default function AdminCRM() {
   return (
     <div className="space-y-6">
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="bg-emerald-500/10 border-emerald-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Total Leads</p>
-                <p className="text-3xl font-bold text-white">{pipelineStats.total}</p>
-              </div>
-              <Users className="w-8 h-8 text-emerald-500" />
-            </div>
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <Users className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Total Leads</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{pipelineStats.total}</p>
+        </div>
 
-        <Card className="bg-orange-500/10 border-orange-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Calificați</p>
-                <p className="text-3xl font-bold text-white">{pipelineStats.qualified}</p>
-              </div>
-              <TrendingUp className="w-8 h-8 text-orange-500" />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <TrendingUp className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Calificați</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{pipelineStats.qualified}</p>
+        </div>
 
-        <Card className="bg-purple-500/10 border-purple-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Convertiți</p>
-                <p className="text-3xl font-bold text-white">{pipelineStats.converted}</p>
-              </div>
-              <CheckCircle className="w-8 h-8 text-purple-500" />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <CheckCircle className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Convertiți</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{pipelineStats.converted}</p>
+        </div>
 
-        <Card className="bg-cyan-500/10 border-cyan-500/20 backdrop-blur-sm">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-gray-400">Conversion Rate</p>
-                <p className="text-3xl font-bold text-white">{pipelineStats.conversionRate}%</p>
-              </div>
-              <Activity className="w-8 h-8 text-cyan-500" />
-            </div>
-          </CardContent>
-        </Card>
+        <div className="bg-cell rounded-[22px] p-4 min-w-0 flex flex-col gap-2">
+          <Activity className="w-6 h-6 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          <p className="text-footnote text-label-2 break-words">Conversion Rate</p>
+          <p className="text-2xl font-bold tabular-nums text-label truncate">{pipelineStats.conversionRate}%</p>
+        </div>
       </div>
 
       {/* Leads Table */}
-      <Card className="ios-card border-none ios-shadow-lg">
-        <CardHeader>
-          <div className="flex items-center justify-between mb-4">
-            <CardTitle className="text-[rgb(var(--ios-text-primary))]">CRM Leads</CardTitle>
+      <Card className="border-0 shadow-none bg-cell rounded-[22px]">
+        <CardHeader className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <CardTitle className="text-xl font-bold text-label min-w-0 break-words">CRM Leads</CardTitle>
             <Button 
               size="sm" 
-              className="bg-emerald-500 hover:bg-emerald-600"
               onClick={() => setShowAddLead(true)}
             >
-              <Plus className="w-4 h-4 mr-2" />
+              <Plus strokeWidth={1.75} aria-hidden="true" />
               Add Lead
             </Button>
           </div>
 
           {/* Filters */}
-          <div className="flex gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1 min-w-0">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-label-3 pointer-events-none" strokeWidth={1.75} aria-hidden="true" />
               <Input
                 placeholder="Caută email, nume..."
                 value={filters.search}
                 onChange={(e) => setFilters({ ...filters, search: e.target.value })}
                 className="pl-10"
+                aria-label="Caută email, nume"
               />
             </div>
             <Select value={filters.stage} onValueChange={(v) => setFilters({ ...filters, stage: v })}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-full sm:w-40" aria-label="Stage">
                 <SelectValue placeholder="Toate stages" />
               </SelectTrigger>
               <SelectContent>
@@ -214,7 +190,7 @@ export default function AdminCRM() {
               </SelectContent>
             </Select>
             <Select value={filters.source} onValueChange={(v) => setFilters({ ...filters, source: v })}>
-              <SelectTrigger className="w-40">
+              <SelectTrigger className="w-full sm:w-40" aria-label="Source">
                 <SelectValue placeholder="Toate surse" />
               </SelectTrigger>
               <SelectContent>
@@ -228,78 +204,86 @@ export default function AdminCRM() {
             </Select>
           </div>
         </CardHeader>
-        <CardContent>
+        <CardContent className={leads.length === 0 ? undefined : "p-0 pb-2 sm:p-0 sm:pb-2"}>
           {leads.length === 0 ? (
-            <div className="text-center py-12 text-gray-400">
-              <Users className="w-12 h-12 mx-auto mb-4 opacity-50" />
-              <p>Nu există leads încă. Adaugă primul lead!</p>
+            <div className="flex flex-col items-center text-center py-10 gap-2">
+              <Users className="w-12 h-12 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+              <p className="text-lg font-semibold text-label break-words">Nu există leads încă. Adaugă primul lead!</p>
+              <Button size="sm" className="mt-2" onClick={() => setShowAddLead(true)}>
+                <Plus strokeWidth={1.75} aria-hidden="true" />
+                Add Lead
+              </Button>
             </div>
           ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Lead</TableHead>
-                  <TableHead>Contact</TableHead>
-                  <TableHead>Stage</TableHead>
-                  <TableHead>Score</TableHead>
-                  <TableHead>Source</TableHead>
-                  <TableHead>Data</TableHead>
-                  <TableHead>Acțiuni</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {leads.map((lead) => (
-                  <TableRow key={lead.id} className="cursor-pointer hover:bg-[rgb(var(--ios-bg-tertiary))]">
-                    <TableCell onClick={() => setSelectedLead(lead)}>
-                      <div>
-                        <p className="font-semibold text-white">
-                          {lead.first_name} {lead.last_name}
-                        </p>
-                        <p className="text-xs text-gray-400">{lead.email}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <p className="text-sm text-gray-300">{lead.phone || '-'}</p>
-                    </TableCell>
-                    <TableCell>
-                      <Badge className={`${stageColors[lead.stage]} text-white`}>
-                        {stageLabels[lead.stage]}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex items-center gap-2">
-                        <div className="w-16 bg-gray-700 rounded-full h-2">
-                          <div 
-                            className="bg-emerald-500 h-2 rounded-full" 
-                            style={{ width: `${lead.score}%` }}
-                          />
-                        </div>
-                        <span className="text-xs text-gray-400">{lead.score}</span>
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{lead.source}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <p className="text-xs text-gray-400">
-                        {format(new Date(lead.created_at), 'dd MMM yyyy')}
-                      </p>
-                    </TableCell>
-                    <TableCell>
-                      <div className="flex gap-2">
-                        <Button 
-                          size="sm" 
-                          variant="ghost"
-                          onClick={() => setSelectedLead(lead)}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </TableCell>
+            <div className="overflow-x-auto">
+              <Table className="min-w-[760px]">
+                <TableHeader>
+                  <TableRow className="sticky top-0 bg-cell border-b border-separator hover:bg-transparent">
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Lead</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Contact</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Stage</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Score</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Source</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Data</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Acțiuni</TableHead>
                   </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+                </TableHeader>
+                <TableBody>
+                  {leads.map((lead) => (
+                    <TableRow key={lead.id} className="border-b border-separator hover:bg-transparent">
+                      <TableCell className="px-4 py-3 text-sm cursor-pointer max-w-[240px]" onClick={() => setSelectedLead(lead)}>
+                        <div className="min-w-0">
+                          <p className="font-semibold text-label truncate">
+                            {lead.first_name} {lead.last_name}
+                          </p>
+                          <p className="text-footnote text-label-2 truncate">{lead.email}</p>
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <p className="text-sm text-label tabular-nums whitespace-nowrap">{lead.phone || '-'}</p>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <Badge className={`${stageColors[lead.stage]} border-0 shadow-none whitespace-nowrap`}>
+                          {stageLabels[lead.stage]}
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <div className="flex items-center gap-2">
+                          <div className="w-16 bg-fill rounded-full h-2 overflow-hidden">
+                            <div 
+                              className="bg-tint h-2 rounded-full" 
+                              style={{ width: `${lead.score}%` }}
+                            />
+                          </div>
+                          <span className="text-footnote text-label-2 tabular-nums">{lead.score}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <Badge className="bg-fill text-label-2 border-0 shadow-none">{lead.source}</Badge>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <p className="text-footnote text-label-2 tabular-nums whitespace-nowrap">
+                          {format(new Date(lead.created_at), 'dd MMM yyyy')}
+                        </p>
+                      </TableCell>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <div className="flex gap-2">
+                          <Button 
+                            size="icon" 
+                            variant="ghost"
+                            className="min-h-11 min-w-11"
+                            onClick={() => setSelectedLead(lead)}
+                            aria-label="Editează lead"
+                          >
+                            <Edit strokeWidth={1.75} aria-hidden="true" />
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -311,8 +295,8 @@ export default function AdminCRM() {
             <DialogTitle>Adaugă Lead Nou</DialogTitle>
           </DialogHeader>
           <div className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-2 min-w-0">
                 <Label>Prenume</Label>
                 <Input
                   value={newLead.first_name}
@@ -320,7 +304,7 @@ export default function AdminCRM() {
                   placeholder="Ion"
                 />
               </div>
-              <div>
+              <div className="space-y-2 min-w-0">
                 <Label>Nume</Label>
                 <Input
                   value={newLead.last_name}
@@ -329,7 +313,7 @@ export default function AdminCRM() {
                 />
               </div>
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>Email *</Label>
               <Input
                 type="email"
@@ -339,7 +323,7 @@ export default function AdminCRM() {
                 required
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>Telefon</Label>
               <Input
                 value={newLead.phone}
@@ -347,7 +331,7 @@ export default function AdminCRM() {
                 placeholder="+40 712 345 678"
               />
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>Sursă</Label>
               <Select value={newLead.source} onValueChange={(v) => setNewLead({ ...newLead, source: v })}>
                 <SelectTrigger>
@@ -362,7 +346,7 @@ export default function AdminCRM() {
                 </SelectContent>
               </Select>
             </div>
-            <div>
+            <div className="space-y-2">
               <Label>Note</Label>
               <Textarea
                 value={newLead.notes}
@@ -374,7 +358,7 @@ export default function AdminCRM() {
             <Button
               onClick={() => createLeadMutation.mutate(newLead)}
               disabled={!newLead.email || createLeadMutation.isLoading}
-              className="w-full bg-emerald-500 hover:bg-emerald-600"
+              className="w-full"
             >
               {createLeadMutation.isLoading ? 'Se salvează...' : 'Adaugă Lead'}
             </Button>
@@ -387,7 +371,7 @@ export default function AdminCRM() {
         <Dialog open={!!selectedLead} onOpenChange={() => setSelectedLead(null)}>
           <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
             <DialogHeader>
-              <DialogTitle>
+              <DialogTitle className="min-w-0 break-words">
                 {selectedLead.first_name} {selectedLead.last_name}
               </DialogTitle>
             </DialogHeader>
@@ -400,8 +384,8 @@ export default function AdminCRM() {
               </TabsList>
 
               <TabsContent value="details" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-2 min-w-0">
                     <Label>Stage</Label>
                     <Select 
                       value={selectedLead.stage} 
@@ -422,7 +406,7 @@ export default function AdminCRM() {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div>
+                  <div className="space-y-2 min-w-0">
                     <Label>Lead Score (0-100)</Label>
                     <Input
                       type="number"
@@ -438,28 +422,30 @@ export default function AdminCRM() {
                   </div>
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <Label>Email</Label>
-                  <div className="flex items-center gap-2 text-white">
-                    <Mail className="w-4 h-4 text-emerald-500" />
-                    {selectedLead.email}
+                  <div className="flex items-center gap-2 text-base text-label min-w-0">
+                    <Mail className="w-5 h-5 shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="min-w-0 break-all">{selectedLead.email}</span>
                   </div>
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <Label>Telefon</Label>
-                  <div className="flex items-center gap-2 text-white">
-                    <Phone className="w-4 h-4 text-cyan-500" />
-                    {selectedLead.phone || '-'}
+                  <div className="flex items-center gap-2 text-base text-label min-w-0">
+                    <Phone className="w-5 h-5 shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="min-w-0 break-words tabular-nums">{selectedLead.phone || '-'}</span>
                   </div>
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <Label>Sursă</Label>
-                  <Badge variant="outline">{selectedLead.source}</Badge>
+                  <div>
+                    <Badge className="bg-fill text-label-2 border-0 shadow-none">{selectedLead.source}</Badge>
+                  </div>
                 </div>
 
-                <div>
+                <div className="space-y-2">
                   <Label>Note</Label>
                   <Textarea
                     value={selectedLead.notes || ''}
@@ -473,23 +459,23 @@ export default function AdminCRM() {
               </TabsContent>
 
               <TabsContent value="activities">
-                <div className="text-center py-8 text-gray-400">
-                  <MessageSquare className="w-12 h-12 mx-auto mb-4 opacity-50" />
-                  <p>Activități CRM - În dezvoltare...</p>
-                  <p className="text-sm mt-2">Email-uri trimise, apeluri, note, etc.</p>
+                <div className="flex flex-col items-center text-center py-8 gap-2">
+                  <MessageSquare className="w-12 h-12 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+                  <p className="text-lg font-semibold text-label break-words">Activități CRM - În dezvoltare...</p>
+                  <p className="text-sm text-label-2 break-words">Email-uri trimise, apeluri, note, etc.</p>
                 </div>
               </TabsContent>
 
               <TabsContent value="conversion">
                 <div className="space-y-4">
-                  <Card className="bg-purple-500/10 border-purple-500/20">
-                    <CardContent className="p-6">
-                      <h3 className="font-bold text-white mb-2">Conversie în Utilizator</h3>
-                      <p className="text-sm text-gray-400 mb-4">
+                  <Card className="border-0 shadow-none bg-cell-2 rounded-[22px]">
+                    <CardContent className="p-4 sm:p-5">
+                      <h3 className="text-lg font-semibold text-label mb-2 break-words">Conversie în Utilizator</h3>
+                      <p className="text-sm text-label-2 mb-4 break-words">
                         Transformă acest lead într-un utilizator activ al platformei
                       </p>
-                      <Button className="w-full bg-purple-500 hover:bg-purple-600">
-                        <Award className="w-4 h-4 mr-2" />
+                      <Button className="w-full">
+                        <Award strokeWidth={1.75} aria-hidden="true" />
                         Convertește în User
                       </Button>
                     </CardContent>

@@ -1,4 +1,4 @@
-import { Sparkles, Calendar, ChefHat, Star, Flame, Heart, Check, X } from 'lucide-react';
+import { Sparkles, Calendar, ChefHat, Star, Flame, Heart, Check, X, ChevronRight, Loader2 } from 'lucide-react';
 import React, { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -47,10 +47,10 @@ export default function Landing() {
   // Afișează loading în timpul verificării
   if (isCheckingAuth) {
     return (
-      <div className="min-h-screen bg-[#0A0E1A] flex items-center justify-center">
+      <div className="min-h-screen bg-grouped flex items-center justify-center px-4">
         <div className="text-center">
-          <div className="w-16 h-16 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-400">{language === 'ro' ? 'Se încarcă...' : 'Loading...'}</p>
+          <Loader2 className="w-8 h-8 text-tint animate-spin mx-auto mb-3" strokeWidth={1.75} />
+          <p className="text-sm text-label-2">{language === 'ro' ? 'Se încarcă...' : 'Loading...'}</p>
         </div>
       </div>
     );
@@ -115,284 +115,214 @@ export default function Landing() {
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0E1A] text-white">
-      {/* Language Selector - Top Right */}
-      <div className="fixed top-6 right-6 z-50">
+    <div className="min-h-screen bg-grouped text-label">
+      {/* Top Bar: Language + Login */}
+      <header className="flex items-center justify-between gap-2 px-4 sm:px-6 pt-[max(1rem,env(safe-area-inset-top))]">
         <LanguageSelector />
-      </div>
+        <Button asChild variant="ghost" className="px-3">
+          <Link to="/login">
+            {language === 'ro' ? 'Autentificare' : 'Log In'}
+          </Link>
+        </Button>
+      </header>
 
       {/* Hero Section */}
-      <section className="relative px-6 py-20 md:py-32">
+      <section className="px-4 sm:px-6 pt-4 pb-16 md:pb-24">
         <div className="max-w-3xl mx-auto text-center">
-          {/* Logo TĂU - FOARTE MARE */}
-          <div className="mb-0">
-            <img 
-              src="/logodark.png"
-              alt="EatnFit" 
-              className="w-56 h-56 md:w-72 md:h-72 mx-auto object-contain"
-            />
-          </div>
+          {/* Logo */}
+          <img
+            src="/logolight.png"
+            alt="EatnFit"
+            className="w-44 h-44 md:w-56 md:h-56 mx-auto object-contain dark:hidden"
+          />
+          <img
+            src="/logodark.png"
+            alt="EatnFit"
+            className="w-44 h-44 md:w-56 md:h-56 mx-auto object-contain hidden dark:block"
+          />
 
-          {/* Sloganul TĂU - SUPER LIPIT */}
-          <p className="text-xl md:text-2xl font-bold mb-12 text-white -mt-20">
+          {/* Slogan */}
+          <p className="text-lg font-semibold text-label-2 -mt-12 md:-mt-16 mb-10">
             Eat Smart. Stay Fit
           </p>
 
-          {/* Titlu cu gradient */}
-          <h1 className="text-5xl md:text-7xl font-bold mb-6">
-            <span className="text-white">{t.hero.title1} </span>
-            <span className="bg-gradient-to-r from-emerald-500 to-cyan-500 bg-clip-text text-transparent">
-              {t.hero.title2}
-            </span>
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-4 break-words [text-wrap:balance]">
+            <span>{t.hero.title1} </span>
+            <span className="text-tint-text">{t.hero.title2}</span>
           </h1>
 
-          <p className="text-xl text-gray-300 mb-8">
-            {t.hero.subtitle.split('**')[0]}<strong className="text-emerald-500">{t.hero.days28}</strong>{t.hero.subtitle.split('**')[2]}
+          <p className="text-lg text-label-2 max-w-xl mx-auto mb-8 [text-wrap:pretty]">
+            {t.hero.subtitle.split('**')[0]}<strong className="font-semibold text-label">{t.hero.days28}</strong>{t.hero.subtitle.split('**')[2]}
           </p>
 
-          {/* Buton verde cu iconițe */}
-          <Button 
-            asChild
-            size="lg"
-            className="h-14 px-8 text-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl shadow-2xl mb-8"
-          >
-            <Link to="/app" className="flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-emerald-500 inline" />
-              {t.hero.btnDashboard}
-              <span>→</span>
-            </Link>
-          </Button>
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 mb-10">
+            <Button asChild size="lg" className="w-full sm:w-auto">
+              <Link to="/app">
+                {t.hero.btnDashboard}
+                <ChevronRight strokeWidth={1.75} />
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="lg" className="w-full sm:w-auto">
+              <a href="#pricing">
+                {language === 'ro' ? 'Prețuri' : 'Pricing'}
+                <ChevronRight strokeWidth={1.75} />
+              </a>
+            </Button>
+          </div>
 
           {/* Features */}
-          <div className="flex flex-col md:flex-row justify-center gap-8 text-sm text-gray-400">
-            <div className="flex items-center gap-2">
-              <Calendar className="w-4 h-4 text-emerald-500 inline" />
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-label-2">
+            <li className="flex items-center gap-2 min-w-0">
+              <Calendar className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
               {language === 'ro' ? 'Program 28 zile' : '28-day program'}
-            </div>
-            <div className="flex items-center gap-2">
-              <ChefHat className="w-4 h-4 text-emerald-500 inline" />
+            </li>
+            <li className="flex items-center gap-2 min-w-0">
+              <ChefHat className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
               {t.hero.feature2}
-            </div>
-            <div className="flex items-center gap-2">
-              <Star className="w-4 h-4 text-amber-500 inline" />
+            </li>
+            <li className="flex items-center gap-2 min-w-0">
+              <Star className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
               {t.hero.feature3}
-            </div>
-          </div>
+            </li>
+          </ul>
         </div>
       </section>
 
       {/* Programul în Cifre */}
-      <section className="px-6 py-20">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold text-center mb-12">
-            <span className="text-white">{t.programNumbers.title1} </span>
-            <span className="text-emerald-500">{t.programNumbers.title2}</span>
+      <section className="px-4 sm:px-6 pb-16">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-center mb-6 break-words">
+            {t.programNumbers.title1} {t.programNumbers.title2}
           </h2>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Faza 1 - GLASS EFFECT */}
-            <Card className="bg-[#1A1F2E] border-gray-800 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/10 rounded-full -mr-16 -mt-16"></div>
-              <CardContent className="p-8 text-center relative z-10">
-                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-amber-500/10 text-amber-500 flex items-center justify-center"><Flame className="w-8 h-8" /></div>
-                <div className="text-3xl font-bold text-orange-500 mb-2">{t.programNumbers.phase1}</div>
-                <div className="text-white font-semibold mb-2">{t.programNumbers.dailyUpdate}</div>
-                <div className="text-orange-500 text-sm">{t.programNumbers.phase1Desc}</div>
-              </CardContent>
-            </Card>
-
-            {/* Faza 2 - GLASS EFFECT */}
-            <Card className="bg-[#1A1F2E] border-gray-800 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-500/10 rounded-full -mr-16 -mt-16"></div>
-              <CardContent className="p-8 text-center relative z-10">
-                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><Heart className="w-8 h-8" /></div>
-                <div className="text-3xl font-bold text-emerald-500 mb-2">{t.programNumbers.phase2}</div>
-                <div className="text-white font-semibold mb-2">{t.programNumbers.dailyUpdate}</div>
-                <div className="text-emerald-500 text-sm">{t.programNumbers.phase2Desc}</div>
-              </CardContent>
-            </Card>
-
-            {/* Faza 3 - GLASS EFFECT */}
-            <Card className="bg-[#1A1F2E] border-gray-800 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-purple-500/10 rounded-full -mr-16 -mt-16"></div>
-              <CardContent className="p-8 text-center relative z-10">
-                <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-purple-500/10 text-purple-500 flex items-center justify-center"><Sparkles className="w-8 h-8" /></div>
-                <div className="text-3xl font-bold text-purple-500 mb-2">{t.programNumbers.phase3}</div>
-                <div className="text-white font-semibold mb-2">{t.programNumbers.dailyUpdate}</div>
-                <div className="text-purple-500 text-sm">{t.programNumbers.phase3Desc}</div>
-              </CardContent>
-            </Card>
+          <div className="grid md:grid-cols-3 gap-4">
+            {[
+              { Icon: Flame, color: 'text-sys-orange', dot: 'bg-sys-orange', title: t.programNumbers.phase1, desc: t.programNumbers.phase1Desc },
+              { Icon: Heart, color: 'text-tint', dot: 'bg-tint', title: t.programNumbers.phase2, desc: t.programNumbers.phase2Desc },
+              { Icon: Sparkles, color: 'text-sys-purple', dot: 'bg-sys-purple', title: t.programNumbers.phase3, desc: t.programNumbers.phase3Desc },
+            ].map(({ Icon, color, dot, title, desc }) => (
+              <Card key={title} className="bg-cell rounded-[22px] border-0 shadow-none">
+                <CardContent className="p-6 flex items-start gap-4 min-w-0">
+                  <div className={`w-11 h-11 shrink-0 rounded-[12px] bg-fill ${color} flex items-center justify-center`}>
+                    <Icon className="w-6 h-6" strokeWidth={1.75} />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-lg font-semibold text-label break-words">{title}</div>
+                    <div className="text-sm text-label-2">{t.programNumbers.dailyUpdate}</div>
+                    <div className="mt-2 flex items-center gap-2 text-sm text-label-2 min-w-0">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${dot}`} aria-hidden="true" />
+                      <span className="min-w-0 break-words">{desc}</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Rețete Recomandate */}
-      <section className="px-6 py-20">
-        <div className="max-w-6xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold text-center mb-4">
-            <span className="text-white">{t.recipes.title1} </span>
-            <span className="text-emerald-500">{t.recipes.title2}</span>
+      <section className="px-4 sm:px-6 pb-16">
+        <div className="max-w-5xl mx-auto">
+          <h2 className="text-2xl font-bold text-center mb-2 break-words">
+            {t.recipes.title1} {t.recipes.title2}
           </h2>
-          <p className="text-center text-gray-400 mb-12">
+          <p className="text-center text-base text-label-2 max-w-xl mx-auto mb-6">
             {t.recipes.subtitle}
           </p>
 
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Card 1 - Pancakes cu GLASS EFFECT */}
-            <Card className="bg-[#1A1F2E] border-gray-800 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-40 h-40 bg-orange-500/15 rounded-full blur-2xl -mr-20 -mt-20"></div>
-              <div className="relative h-48 overflow-hidden">
-                <img 
-                  src="https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=800&q=80"
-                  alt="Pancakes cu fructe"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-3 right-3">
-                  <span className="bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+          <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
+            {[
+              { img: 'https://images.unsplash.com/photo-1528207776546-365bb710ee93?w=800&q=80', alt: 'Pancakes cu fructe', name: t.recipes.recipe1, kcal: '280 kcal', protein: '10g proteine', veg: true },
+              { img: 'https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=800&q=80', alt: 'Terci cu quinoa', name: t.recipes.recipe2, kcal: '320 kcal', protein: '12g proteine', veg: true },
+              { img: 'https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80', alt: 'Pui la grătar', name: t.recipes.recipe3, kcal: '395 kcal', protein: '35g proteine', veg: false },
+            ].map((r) => (
+              <Card key={r.img} className="bg-cell rounded-[22px] border-0 shadow-none overflow-hidden">
+                <div className="relative h-44 overflow-hidden bg-fill">
+                  <img src={r.img} alt={r.alt} loading="lazy" className="w-full h-full object-cover" />
+                  <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 bg-cell text-label text-footnote font-semibold px-2.5 py-1 rounded-full">
+                    <span className="w-2 h-2 rounded-full bg-sys-orange" aria-hidden="true" />
                     {t.recipes.phase} 1
                   </span>
                 </div>
-              </div>
-              <CardContent className="p-6 relative z-10">
-                <h3 className="text-white font-bold mb-3">{t.recipes.recipe1}</h3>
-                <div className="flex items-center gap-4 text-sm text-gray-400 mb-3">
-                  <span className="flex items-center gap-1">
-                    280 kcal
-                  </span>
-                  <span className="flex items-center gap-1">
-                    10g proteine
-                  </span>
-                </div>
-                <span className="inline-block bg-emerald-500/10 text-emerald-500 text-xs font-semibold px-3 py-1 rounded-full">
-                  {t.recipes.vegetarian}
-                </span>
-              </CardContent>
-            </Card>
-
-            {/* Card 2 - Terci cu GLASS EFFECT */}
-            <Card className="bg-[#1A1F2E] border-gray-800 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-40 h-40 bg-emerald-500/15 rounded-full blur-2xl -mr-20 -mt-20"></div>
-              <div className="relative h-48 overflow-hidden">
-                <img 
-                  src="https://images.unsplash.com/photo-1517673400267-0251440c45dc?w=800&q=80"
-                  alt="Terci cu quinoa"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-3 right-3">
-                  <span className="bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
-                    {t.recipes.phase} 1
-                  </span>
-                </div>
-              </div>
-              <CardContent className="p-6 relative z-10">
-                <h3 className="text-white font-bold mb-3">{t.recipes.recipe2}</h3>
-                <div className="flex items-center gap-4 text-sm text-gray-400 mb-3">
-                  <span className="flex items-center gap-1">
-                    320 kcal
-                  </span>
-                  <span className="flex items-center gap-1">
-                    12g proteine
-                  </span>
-                </div>
-                <span className="inline-block bg-emerald-500/10 text-emerald-500 text-xs font-semibold px-3 py-1 rounded-full">
-                  {t.recipes.vegetarian}
-                </span>
-              </CardContent>
-            </Card>
-
-            {/* Card 3 - Pui cu GLASS EFFECT */}
-            <Card className="bg-[#1A1F2E] border-gray-800 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-40 h-40 bg-cyan-500/15 rounded-full blur-2xl -mr-20 -mt-20"></div>
-              <div className="relative h-48 overflow-hidden">
-                <img 
-                  src="https://images.unsplash.com/photo-1598103442097-8b74394b95c6?w=800&q=80"
-                  alt="Pui la grătar"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute top-3 right-3">
-                  <span className="bg-orange-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
-                    {t.recipes.phase} 1
-                  </span>
-                </div>
-              </div>
-              <CardContent className="p-6 relative z-10">
-                <h3 className="text-white font-bold mb-3">{t.recipes.recipe3}</h3>
-                <div className="flex items-center gap-4 text-sm text-gray-400">
-                  <span className="flex items-center gap-1">
-                    395 kcal
-                  </span>
-                  <span className="flex items-center gap-1">
-                    35g proteine
-                  </span>
-                </div>
-              </CardContent>
-            </Card>
+                <CardContent className="p-5 min-w-0">
+                  <h3 className="text-base font-semibold text-label mb-1 break-words">{r.name}</h3>
+                  <div className="flex flex-wrap items-center gap-x-3 text-sm text-label-2 tabular-nums">
+                    <span>{r.kcal}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{r.protein}</span>
+                  </div>
+                  {r.veg && (
+                    <span className="mt-3 inline-block bg-tint-soft text-tint-text text-footnote font-semibold px-2.5 py-1 rounded-full">
+                      {t.recipes.vegetarian}
+                    </span>
+                  )}
+                </CardContent>
+              </Card>
+            ))}
           </div>
         </div>
       </section>
 
       {/* PREȚURI - ABONAMENTE */}
-      <section className="px-6 py-20 bg-gray-900">
-        <div className="max-w-5xl mx-auto">
-          <h2 className="text-4xl md:text-5xl font-bold text-center mb-4">
-            <span className="text-white">{language === 'ro' ? 'Prețuri' : 'Pricing'} </span>
-            <span className="text-emerald-500">{language === 'ro' ? 'Simple' : 'Simple'}</span>
+      <section id="pricing" className="px-4 sm:px-6 pb-16 scroll-mt-4">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-2xl font-bold text-center mb-2 break-words">
+            {language === 'ro' ? 'Prețuri' : 'Pricing'} {language === 'ro' ? 'Simple' : 'Simple'}
           </h2>
-          <p className="text-center text-gray-400 mb-12 text-lg">
+          <p className="text-center text-base text-label-2 mb-6">
             {language === 'ro' ? 'Începe gratis, upgrade când ești gata' : 'Start free, upgrade when ready'}
           </p>
-          
-          <div className="grid md:grid-cols-2 gap-8">
-            {/* FREE - GLASS EFFECT */}
-            <Card className="bg-[#1A1F2E] border-gray-700 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-gray-600/10 rounded-full blur-2xl -mr-24 -mt-24"></div>
-              <CardContent className="p-10 relative z-10">
-                <div className="inline-block bg-gray-700 text-white text-xs font-bold px-3 py-1 rounded-full mb-6">
+
+          <div className="grid md:grid-cols-2 gap-4">
+            {/* FREE */}
+            <Card className="bg-cell rounded-[22px] border-0 shadow-none">
+              <CardContent className="p-6 sm:p-8 flex flex-col h-full">
+                <span className="self-start bg-fill text-label-2 text-footnote font-semibold px-2.5 py-1 rounded-full mb-4">
                   FREE
+                </span>
+                <div className="mb-6">
+                  <div className="text-3xl font-bold text-label tabular-nums">0 RON</div>
+                  <p className="text-sm text-label-2">{language === 'ro' ? 'Pentru totdeauna' : 'Forever'}</p>
                 </div>
-                <div className="mb-8">
-                  <div className="text-6xl font-bold text-white mb-2">0 RON</div>
-                  <p className="text-gray-400 text-lg">{language === 'ro' ? 'Pentru totdeauna' : 'Forever'}</p>
-                </div>
-                <ul className="space-y-4 mb-8 text-lg">
-                  <li className="text-white flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500 shrink-0" />{language === 'ro' ? 'Plan de bază' : 'Basic plan'}</li>
-                  <li className="text-white flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500 shrink-0" />{language === 'ro' ? '1 rețetă personalizată' : '1 custom recipe'}</li>
-                  <li className="text-muted-foreground flex items-center gap-2"><X className="w-4 h-4 text-muted-foreground shrink-0" />{language === 'ro' ? 'Features limitate' : 'Limited features'}</li>
+                <ul className="space-y-3 mb-8 text-base flex-1">
+                  <li className="text-label flex items-start gap-3"><Check className="w-5 h-5 mt-0.5 text-tint shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? 'Plan de bază' : 'Basic plan'}</span></li>
+                  <li className="text-label flex items-start gap-3"><Check className="w-5 h-5 mt-0.5 text-tint shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? '1 rețetă personalizată' : '1 custom recipe'}</span></li>
+                  <li className="text-label-2 flex items-start gap-3"><X className="w-5 h-5 mt-0.5 text-label-3 shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? 'Features limitate' : 'Limited features'}</span></li>
                 </ul>
-                <Button asChild variant="outline" size="lg" className="w-full h-14 text-lg border-gray-700 hover:bg-gray-800 text-white rounded-xl font-bold">
+                <Button asChild variant="secondary" size="lg" className="w-full">
                   <Link to="/app">{language === 'ro' ? 'Începe Gratuit' : 'Start Free'}</Link>
                 </Button>
               </CardContent>
             </Card>
 
-            {/* PREMIUM - GLASS EFFECT */}
-            <Card className="bg-gradient-to-br from-emerald-600 to-cyan-600 border-emerald-500 rounded-2xl shadow-2xl relative overflow-hidden backdrop-blur-sm">
-              <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full blur-2xl -mr-24 -mt-24"></div>
-              <div className="absolute top-4 right-4 z-10">
-                <span className="bg-white text-emerald-600 text-xs font-bold px-3 py-1 rounded-full shadow-lg">
-                  POPULAR
-                </span>
-              </div>
-              <CardContent className="p-10 relative z-10">
-                <div className="inline-block bg-white text-emerald-600 text-xs font-bold px-3 py-1 rounded-full mb-6">
-                  PREMIUM
+            {/* PREMIUM */}
+            <Card className="bg-cell rounded-[22px] border-0 shadow-none">
+              <CardContent className="p-6 sm:p-8 flex flex-col h-full">
+                <div className="flex items-center justify-between gap-2 mb-4">
+                  <span className="bg-tint-soft text-tint-text text-footnote font-semibold px-2.5 py-1 rounded-full">
+                    PREMIUM
+                  </span>
+                  <span className="bg-fill text-label-2 text-footnote font-semibold px-2.5 py-1 rounded-full">
+                    POPULAR
+                  </span>
                 </div>
-                <div className="mb-8">
-                  <div className="flex items-baseline gap-2 mb-2">
-                    <span className="text-6xl font-bold text-white">200</span>
-                    <span className="text-3xl text-white/90">RON</span>
+                <div className="mb-6">
+                  <div className="flex items-baseline gap-2 tabular-nums">
+                    <span className="text-3xl font-bold text-label">200</span>
+                    <span className="text-xl font-semibold text-label">RON</span>
                   </div>
-                  <p className="text-white/90 text-base mb-1">{language === 'ro' ? 'Prima lună' : 'First month'}</p>
-                  <p className="text-sm text-white/70">{language === 'ro' ? 'Apoi 20 RON/lună' : 'Then 20 RON/month'}</p>
+                  <p className="text-sm text-label-2">{language === 'ro' ? 'Prima lună' : 'First month'}</p>
+                  <p className="text-footnote text-label-2">{language === 'ro' ? 'Apoi 20 RON/lună' : 'Then 20 RON/month'}</p>
                 </div>
-                <ul className="space-y-4 mb-8 text-lg font-semibold text-white">
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500 shrink-0" />{language === 'ro' ? 'Rețete nelimitate' : 'Unlimited recipes'}</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500 shrink-0" />{language === 'ro' ? 'Food Database (200+ ingrediente)' : 'Food Database (200+ ingredients)'}</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500 shrink-0" />{language === 'ro' ? 'AI Assistant inteligent' : 'Smart AI Assistant'}</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500 shrink-0" />{language === 'ro' ? 'Prieteni & Sharing' : 'Friends & Sharing'}</li>
-                  <li className="flex items-center gap-2"><Check className="w-4 h-4 text-emerald-500 shrink-0" />{language === 'ro' ? 'Statistici complete' : 'Complete stats'}</li>
+                <ul className="space-y-3 mb-8 text-base text-label flex-1">
+                  <li className="flex items-start gap-3"><Check className="w-5 h-5 mt-0.5 text-tint shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? 'Rețete nelimitate' : 'Unlimited recipes'}</span></li>
+                  <li className="flex items-start gap-3"><Check className="w-5 h-5 mt-0.5 text-tint shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? 'Food Database (200+ ingrediente)' : 'Food Database (200+ ingredients)'}</span></li>
+                  <li className="flex items-start gap-3"><Check className="w-5 h-5 mt-0.5 text-tint shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? 'AI Assistant inteligent' : 'Smart AI Assistant'}</span></li>
+                  <li className="flex items-start gap-3"><Check className="w-5 h-5 mt-0.5 text-tint shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? 'Prieteni & Sharing' : 'Friends & Sharing'}</span></li>
+                  <li className="flex items-start gap-3"><Check className="w-5 h-5 mt-0.5 text-tint shrink-0" strokeWidth={1.75} /><span className="min-w-0">{language === 'ro' ? 'Statistici complete' : 'Complete stats'}</span></li>
                 </ul>
-                <Button asChild size="lg" className="w-full h-16 text-xl bg-white text-emerald-600 hover:bg-gray-100 font-bold rounded-xl shadow-2xl">
+                <Button asChild size="lg" className="w-full">
                   <Link to="/upgrade">{language === 'ro' ? 'Activează Premium' : 'Activate Premium'}</Link>
                 </Button>
               </CardContent>
@@ -402,58 +332,50 @@ export default function Landing() {
       </section>
 
       {/* CTA Final */}
-      <section className="px-6 py-20">
+      <section className="px-4 sm:px-6 pb-24">
         <div className="max-w-2xl mx-auto">
-          <Card className="bg-[#1A1F2E] border-gray-800 rounded-3xl relative overflow-hidden">
-            <CardContent className="p-12 text-center relative z-10">
-              <div className="w-16 h-16 mx-auto mb-6 rounded-2xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center"><Calendar className="w-10 h-10" /></div>
-              <h2 className="text-3xl md:text-4xl font-bold text-white mb-4">
+          <Card className="bg-cell rounded-[22px] border-0 shadow-none">
+            <CardContent className="p-8 sm:p-10 text-center">
+              <Calendar className="w-12 h-12 mx-auto mb-4 text-tint" strokeWidth={1.75} />
+              <h2 className="text-2xl font-bold text-label mb-2 break-words">
                 {t.cta.title}
               </h2>
-              <p className="text-gray-400 text-lg mb-8">
+              <p className="text-base text-label-2 mb-6">
                 {language === 'ro' 
                   ? 'Înregistrează-te acum și începe transformarea! Rețete personalizate, actualizate zilnic!'
                   : 'Sign up now and start your transformation! Personalized recipes, updated daily!'}
               </p>
-              <Button 
-                asChild
-                size="lg"
-                className="h-14 px-8 text-lg bg-white text-emerald-600 hover:bg-gray-100 font-bold rounded-xl"
-              >
-                <Link to="/app" className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-emerald-500 inline" />
+              <Button asChild size="lg" className="w-full sm:w-auto">
+                <Link to="/app">
                   {t.cta.btn}
-                  <span className="text-emerald-600">→</span>
+                  <ChevronRight strokeWidth={1.75} />
                 </Link>
               </Button>
             </CardContent>
-            {/* Decorative circles */}
-            <div className="absolute top-0 right-0 w-64 h-64 bg-emerald-500/5 rounded-full -mr-32 -mt-32"></div>
-            <div className="absolute bottom-0 left-0 w-64 h-64 bg-purple-500/5 rounded-full -ml-32 -mb-32"></div>
           </Card>
         </div>
       </section>
 
       {/* Floating Action Button */}
-      <div className="fixed bottom-8 right-8 z-50">
-        <Button 
+      <div className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-50">
+        <Button
           asChild
-          size="lg"
-          className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 shadow-2xl"
+          size="icon"
+          className="w-14 h-14 rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.18)]"
         >
-          <Link to="/app">
-            <Sparkles className="w-5 h-5 text-emerald-500 inline" />
+          <Link to="/app" aria-label={t.hero.btnDashboard}>
+            <Sparkles className="!w-6 !h-6" strokeWidth={1.75} />
           </Link>
         </Button>
       </div>
 
       {/* Footer */}
-      <footer className="py-12 bg-[#0A0E1A] border-t border-gray-900">
-        <div className="max-w-6xl mx-auto px-6 text-center">
-          <p className="text-gray-500 mb-4">© 2025 EatnFit. {language === 'ro' ? 'Toate drepturile rezervate.' : 'All rights reserved.'}</p>
-          <div className="flex justify-center gap-8">
-            <Link to="/support" className="text-gray-400 hover:text-emerald-500">{language === 'ro' ? 'Contact' : 'Contact'}</Link>
-            <Link to="/app" className="text-gray-400 hover:text-emerald-500">Login</Link>
+      <footer className="py-8 pb-[calc(2rem+env(safe-area-inset-bottom))] border-t border-separator">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 text-center">
+          <p className="text-footnote text-label-2 mb-2">© 2025 EatnFit. {language === 'ro' ? 'Toate drepturile rezervate.' : 'All rights reserved.'}</p>
+          <div className="flex justify-center gap-2">
+            <Link to="/support" className="inline-flex items-center justify-center min-h-11 min-w-11 px-3 text-sm text-tint-text hover:underline">{language === 'ro' ? 'Contact' : 'Contact'}</Link>
+            <Link to="/app" className="inline-flex items-center justify-center min-h-11 min-w-11 px-3 text-sm text-tint-text hover:underline">Login</Link>
           </div>
         </div>
       </footer>

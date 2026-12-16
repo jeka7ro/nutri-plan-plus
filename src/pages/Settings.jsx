@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import localApi from "@/api/localClient";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Settings as SettingsIcon, ArrowLeft, Loader2, Lightbulb, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLanguage } from "../components/LanguageContext";
@@ -19,15 +19,13 @@ export default function Settings() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/20">
-        <div className="text-center">
-          <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl">
-            <Loader2 className="w-10 h-10 text-white animate-spin" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+      <div className="min-h-screen flex items-center justify-center px-4">
+        <div className="text-center" role="status">
+          <Loader2 className="w-8 h-8 text-tint animate-spin mx-auto mb-4" strokeWidth={1.75} />
+          <h1 className="text-lg font-semibold text-label mb-1">
             Se încarcă...
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-label-2">
             Verificăm datele tale...
           </p>
         </div>
@@ -36,24 +34,24 @@ export default function Settings() {
   }
 
   return (
-    <div className="p-4 md:p-8 min-h-screen max-w-full overflow-x-hidden">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="px-4 sm:px-6 lg:px-8 py-6 min-h-screen max-w-full overflow-x-hidden">
+      <div className="max-w-5xl w-full space-y-6">
         {/* Header cu BACK button */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-start gap-2">
           <Button
             variant="ghost"
             size="icon"
             onClick={() => navigate(-1)}
-            className="flex-shrink-0"
+            className="shrink-0 -ml-3"
+            aria-label={language === 'ro' ? 'Înapoi' : 'Back'}
           >
-            <ArrowLeft className="w-6 h-6" />
+            <ArrowLeft className="!w-6 !h-6" strokeWidth={1.75} />
           </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-[rgb(var(--ios-text-primary))] flex items-center gap-3">
-              <SettingsIcon className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+          <div className="min-w-0 pt-0.5">
+            <h1 className="text-3xl font-bold text-label break-words">
               {language === 'ro' ? 'Setări Alimentare' : 'Dietary Settings'}
             </h1>
-            <p className="text-[rgb(var(--ios-text-secondary))] mt-1">
+            <p className="text-sm text-label-2 mt-1">
               {language === 'ro' 
                 ? 'Configurează preferințele tale alimentare, alergii și restricții' 
                 : 'Configure your dietary preferences, allergies and restrictions'}
@@ -62,22 +60,20 @@ export default function Settings() {
         </div>
 
         {/* Info Card */}
-        <Card className="ios-card ios-shadow-lg rounded-[20px] border-blue-500/50 bg-blue-50/50 dark:bg-blue-950/20">
-          <CardContent className="p-6">
-            <div className="flex items-start gap-3">
-              <SettingsIcon className="w-5 h-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" />
-              <div>
-                <h3 className="font-semibold text-blue-900 dark:text-blue-100 mb-2">
-                  {language === 'ro' ? 'De ce sunt importante aceste setări?' : 'Why are these settings important?'}
-                </h3>
-                <p className="text-sm text-blue-700 dark:text-blue-300">
-                  {language === 'ro' 
-                    ? 'Preferințele tale alimentare ne ajută să-ți recomandăm rețete potrivite și să filtrăm mâncările care conțin alergeni sau ingrediente pe care vrei să le eviți. Actualizează-le oricând se schimbă nevoile tale.' 
-                    : 'Your dietary preferences help us recommend suitable recipes and filter out foods containing allergens or ingredients you want to avoid. Update them whenever your needs change.'}
-                </p>
-              </div>
+        <Card className="p-5">
+          <div className="flex items-start gap-3">
+            <SettingsIcon className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+            <div className="min-w-0">
+              <h3 className="text-base font-semibold text-label mb-1">
+                {language === 'ro' ? 'De ce sunt importante aceste setări?' : 'Why are these settings important?'}
+              </h3>
+              <p className="text-sm text-label-2">
+                {language === 'ro' 
+                  ? 'Preferințele tale alimentare ne ajută să-ți recomandăm rețete potrivite și să filtrăm mâncările care conțin alergeni sau ingrediente pe care vrei să le eviți. Actualizează-le oricând se schimbă nevoile tale.' 
+                  : 'Your dietary preferences help us recommend suitable recipes and filter out foods containing allergens or ingredients you want to avoid. Update them whenever your needs change.'}
+              </p>
             </div>
-          </CardContent>
+          </div>
         </Card>
 
         {/* Dietary Preferences Modal - cu CLOSE funcțional! */}
@@ -96,44 +92,39 @@ export default function Settings() {
         />
 
         {/* Tips */}
-        <Card className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))]">
-          <CardHeader>
-            <CardTitle className="text-[rgb(var(--ios-text-primary))] flex items-center gap-2">
-              <Lightbulb className="w-5 h-5 text-amber-500" />
-              <span>{language === 'ro' ? 'Sfaturi' : 'Tips'}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <ul className="space-y-2 text-sm text-[rgb(var(--ios-text-secondary))]">
-              <li className="flex items-start gap-2">
-                <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                <span>
-                  {language === 'ro' 
-                    ? 'Bifează "Vegetarian" sau "Vegan" pentru a filtra rețetele cu carne/produse animale' 
-                    : 'Check "Vegetarian" or "Vegan" to filter out meat/animal product recipes'}
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                <span>
-                  {language === 'ro' 
-                    ? 'Adaugă toate alergiile tale pentru siguranța ta' 
-                    : 'Add all your allergies for your safety'}
-                </span>
-              </li>
-              <li className="flex items-start gap-2">
-                <Check className="w-4 h-4 text-emerald-500 flex-shrink-0 mt-0.5" />
-                <span>
-                  {language === 'ro' 
-                    ? 'Lista de mâncăruri preferate ne ajută să-ți sugerăm rețete similare' 
-                    : 'Your favorite foods list helps us suggest similar recipes'}
-                </span>
-              </li>
-            </ul>
-          </CardContent>
-        </Card>
+        <section>
+          <h2 className="ios-section-header flex items-center gap-1.5">
+            <Lightbulb className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+            <span>{language === 'ro' ? 'Sfaturi' : 'Tips'}</span>
+          </h2>
+          <ul className="ios-list">
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <span className="min-w-0 text-base text-label">
+                {language === 'ro' 
+                  ? 'Bifează "Vegetarian" sau "Vegan" pentru a filtra rețetele cu carne/produse animale' 
+                  : 'Check "Vegetarian" or "Vegan" to filter out meat/animal product recipes'}
+              </span>
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <span className="min-w-0 text-base text-label">
+                {language === 'ro' 
+                  ? 'Adaugă toate alergiile tale pentru siguranța ta' 
+                  : 'Add all your allergies for your safety'}
+              </span>
+            </li>
+            <li className="flex items-start gap-3 min-h-11 px-4 py-3">
+              <Check className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={2} />
+              <span className="min-w-0 text-base text-label">
+                {language === 'ro' 
+                  ? 'Lista de mâncăruri preferate ne ajută să-ți sugerăm rețete similare' 
+                  : 'Your favorite foods list helps us suggest similar recipes'}
+              </span>
+            </li>
+          </ul>
+        </section>
       </div>
     </div>
   );
 }
-

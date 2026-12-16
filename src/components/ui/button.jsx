@@ -5,28 +5,28 @@ import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98] cursor-pointer [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full text-base font-semibold transition-[transform,opacity,background-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-40 active:scale-[0.97] active:opacity-80 cursor-pointer select-none [&_svg]:pointer-events-none [&_svg]:size-[18px] [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-emerald-600 text-white shadow-xs hover:bg-emerald-700 active:bg-emerald-800",
+          "bg-tint-fill text-white hover:opacity-90",
         destructive:
-          "bg-[#f03a47] text-white font-bold shadow-xs hover:bg-[#dc2626] active:bg-[#b91c1c]",
+          "bg-destructive text-white hover:opacity-90",
         success:
-          "bg-[#00b33c] text-white font-bold shadow-xs hover:bg-[#009933] active:bg-[#00802b]",
+          "bg-tint-fill text-white hover:opacity-90",
         outline:
-          "border border-input bg-background shadow-xs hover:bg-accent hover:text-accent-foreground",
+          "bg-fill text-tint-text hover:bg-fill-2",
         secondary:
-          "bg-secondary text-secondary-foreground shadow-xs hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+          "bg-fill text-label hover:bg-fill-2",
+        ghost: "text-tint-text font-normal hover:bg-fill",
+        link: "text-tint-text font-normal underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9.5 px-5 py-2 rounded-full",
-        sm: "h-8 px-4 text-xs rounded-full font-bold",
-        lg: "h-11 px-7 text-base rounded-full font-bold shadow-xs",
-        icon: "h-9.5 w-9.5 rounded-full p-0",
+        default: "min-h-11 px-5 py-2.5 rounded-full",
+        sm: "min-h-11 px-4 text-sm rounded-full",
+        lg: "min-h-[50px] px-7 text-base rounded-[14px]",
+        icon: "h-11 w-11 rounded-full p-0",
       },
     },
     defaultVariants: {

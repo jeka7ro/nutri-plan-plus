@@ -13,7 +13,7 @@ export default function Recommendations() {
       phases: [
         {
           title: "Prima Etapă (2 zile)",
-          color: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+          color: "bg-sys-orange",
           meals: [
             "Dimineață: Terci de ovăz pe apă cu fruct",
             "Gustare: Fruct",
@@ -25,7 +25,7 @@ export default function Recommendations() {
         },
         {
           title: "A Doua Etapă (2 zile)",
-          color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+          color: "bg-tint",
           meals: [
             "Toate mesele: Carne + Legume"
           ],
@@ -33,7 +33,7 @@ export default function Recommendations() {
         },
         {
           title: "A Treia Etapă (3 zile)",
-          color: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+          color: "bg-sys-purple",
           meals: [
             "Toate mesele: Carne + Carbohidrați + Legume + Grăsimi sănătoase și fructe"
           ],
@@ -55,7 +55,7 @@ export default function Recommendations() {
       phases: [
         {
           title: "Phase 1 (2 days)",
-          color: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300",
+          color: "bg-sys-orange",
           meals: [
             "Morning: Oatmeal with fruit",
             "Snack: Fruit",
@@ -67,7 +67,7 @@ export default function Recommendations() {
         },
         {
           title: "Phase 2 (2 days)",
-          color: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300",
+          color: "bg-tint",
           meals: [
             "All meals: Meat + Vegetables"
           ],
@@ -75,7 +75,7 @@ export default function Recommendations() {
         },
         {
           title: "Phase 3 (3 days)",
-          color: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300",
+          color: "bg-sys-purple",
           meals: [
             "All meals: Meat + Carbs + Vegetables + Healthy fats and fruits"
           ],
@@ -96,15 +96,15 @@ export default function Recommendations() {
   const currentLang = summary[language];
 
   return (
-    <div className="p-4 md:p-8 min-h-screen">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="px-4 sm:px-6 lg:px-8 py-6 min-h-screen">
+      <div className="max-w-5xl w-full space-y-6">
         {/* Header */}
-        <div>
-          <h1 className="text-3xl font-bold text-[rgb(var(--ios-text-primary))] flex items-center gap-3">
-            <BookOpen className="w-8 h-8 text-blue-600 dark:text-blue-400" />
-            {currentLang.title}
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold text-label flex items-center gap-3 min-w-0">
+            <BookOpen className="w-7 h-7 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+            <span className="min-w-0 break-words">{currentLang.title}</span>
           </h1>
-          <p className="text-[rgb(var(--ios-text-secondary))] mt-2 text-lg">
+          <p className="text-base text-label-2 mt-2">
             {currentLang.intro}
           </p>
         </div>
@@ -112,23 +112,26 @@ export default function Recommendations() {
         {/* Phases */}
         <div className="space-y-4">
           {currentLang.phases.map((phase, index) => (
-            <Card key={index} className="ios-card border-none ios-shadow-lg">
-              <CardHeader className={`${phase.color} rounded-t-[20px]`}>
-                <CardTitle className="text-lg">{phase.title}</CardTitle>
+            <Card key={index}>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-lg font-semibold text-label flex items-center gap-2.5 min-w-0">
+                  <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${phase.color}`} aria-hidden="true" />
+                  <span className="min-w-0 break-words">{phase.title}</span>
+                </CardTitle>
               </CardHeader>
-              <CardContent className="pt-4">
+              <CardContent>
                 <ul className="space-y-2">
                   {phase.meals.map((meal, mealIndex) => (
-                    <li key={mealIndex} className="flex items-start gap-2">
-                      <Check className="w-5 h-5 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-[rgb(var(--ios-text-secondary))]">{meal}</span>
+                    <li key={mealIndex} className="flex items-start gap-3 min-w-0">
+                      <Check className="w-5 h-5 text-tint flex-shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                      <span className="text-base text-label min-w-0 break-words">{meal}</span>
                     </li>
                   ))}
                 </ul>
                 {phase.note && (
-                  <p className="mt-4 p-3 bg-[rgb(var(--ios-bg-tertiary))] border border-[rgb(var(--ios-border))] rounded-lg text-sm italic flex items-center gap-2 text-amber-600 dark:text-amber-400">
-                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
-                    <span>{phase.note}</span>
+                  <p className="mt-4 px-3 py-2.5 bg-fill rounded-[14px] text-sm flex items-start gap-2 text-label min-w-0">
+                    <AlertCircle className="w-5 h-5 flex-shrink-0 text-sys-orange" strokeWidth={1.75} aria-hidden="true" />
+                    <span className="min-w-0 break-words">{phase.note}</span>
                   </p>
                 )}
               </CardContent>
@@ -137,19 +140,19 @@ export default function Recommendations() {
         </div>
 
         {/* Allowed Carbs */}
-        <Card className="ios-card border-none ios-shadow-lg border-emerald-200 dark:border-emerald-700">
-          <CardHeader className="bg-emerald-50 dark:bg-emerald-900/20 rounded-t-[20px]">
-            <CardTitle className="flex items-center gap-2 text-emerald-800 dark:text-emerald-200">
-              <Check className="w-5 h-5" />
-              {currentLang.allowedCarbs.title}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2 text-label min-w-0">
+              <Check className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="min-w-0 break-words">{currentLang.allowedCarbs.title}</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent>
             <div className="flex flex-wrap gap-2">
               {currentLang.allowedCarbs.items.map((item, index) => (
                 <span 
                   key={index}
-                  className="px-3 py-1.5 bg-emerald-100 dark:bg-emerald-900/30 text-emerald-800 dark:text-emerald-200 rounded-full text-sm font-medium"
+                  className="px-3 py-1.5 bg-tint-soft text-tint-text rounded-full text-sm font-medium"
                 >
                   {item}
                 </span>
@@ -159,21 +162,21 @@ export default function Recommendations() {
         </Card>
 
         {/* Forbidden Products */}
-        <Card className="ios-card border-none ios-shadow-lg border-red-200 dark:border-red-700">
-          <CardHeader className="bg-red-50 dark:bg-red-900/20 rounded-t-[20px]">
-            <CardTitle className="flex items-center gap-2 text-red-800 dark:text-red-200">
-              <XCircle className="w-5 h-5" />
-              {currentLang.forbidden.title}
+        <Card>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-lg font-semibold flex items-center gap-2 text-label min-w-0">
+              <XCircle className="w-5 h-5 text-sys-red shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <span className="min-w-0 break-words">{currentLang.forbidden.title}</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-4">
+          <CardContent>
             <div className="flex flex-wrap gap-2">
               {currentLang.forbidden.items.map((item, index) => (
                 <span 
                   key={index}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-100 dark:bg-red-900/30 text-red-800 dark:text-red-200 rounded-full text-sm font-medium"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-fill text-label rounded-full text-sm font-medium"
                 >
-                  <XCircle className="w-3.5 h-3.5 text-red-600 dark:text-red-400" />
+                  <XCircle className="w-3.5 h-3.5 text-sys-red" strokeWidth={1.75} aria-hidden="true" />
                   <span>{item}</span>
                 </span>
               ))}
@@ -182,22 +185,22 @@ export default function Recommendations() {
         </Card>
 
         {/* Important Notes */}
-        <Card className="ios-card border-none ios-shadow-lg bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
-          <CardContent className="p-6">
-            <div className="flex items-start gap-3">
-              <Info className="w-6 h-6 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-1" />
-              <div className="space-y-2 text-sm text-[rgb(var(--ios-text-secondary))]">
-                <p className="font-semibold text-[rgb(var(--ios-text-primary))]">
+        <Card>
+          <CardContent className="p-4 sm:p-5">
+            <div className="flex items-start gap-3 min-w-0">
+              <Info className="w-6 h-6 text-tint flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="space-y-2 text-sm text-label-2 min-w-0">
+                <p className="text-base font-semibold text-label">
                   {language === 'ro' ? 'Notă Importantă:' : 'Important Note:'}
                 </p>
-                <p>
+                <p className="break-words">
                   {language === 'ro' 
                     ? 'Acest program se repetă săptămânal: 2 zile Faza 1 → 2 zile Faza 2 → 3 zile Faza 3, și din nou!'
                     : 'This program repeats weekly: 2 days Phase 1 → 2 days Phase 2 → 3 days Phase 3, and repeat!'}
                 </p>
-                <p className="flex items-center gap-1.5">
-                  <Droplets className="w-4 h-4 text-blue-500 inline-block flex-shrink-0" />
-                  <span>
+                <p className="flex items-start gap-1.5">
+                  <Droplets className="w-4 h-4 mt-0.5 text-tint flex-shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <span className="min-w-0 break-words">
                     {language === 'ro'
                       ? 'Bea 8 pahare de apă zilnic, indiferent de fază!'
                       : 'Drink 8 glasses of water daily, regardless of phase!'}
@@ -211,4 +214,3 @@ export default function Recommendations() {
     </div>
   );
 }
-

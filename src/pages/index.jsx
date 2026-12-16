@@ -6,7 +6,7 @@ import { Loader2, CheckCircle2, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Switch } from "@/components/ui/switch";
 import { useToast } from "@/components/ui/use-toast";
 import {
   Dialog,
@@ -223,18 +223,18 @@ export default function IndexPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/20">
+      <div className="min-h-screen flex items-center justify-center bg-grouped px-4">
         <div className="text-center">
           <img 
             src={theme === 'dark' ? '/logodark.png' : '/logolight.png'}
             alt="EatnFit Logo" 
-            className="w-24 h-24 object-contain mx-auto mb-4"
+            className="w-24 h-24 object-contain mx-auto mb-2"
           />
-          <Loader2 className="w-10 h-10 text-emerald-600 animate-spin mx-auto mb-4" />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <Loader2 className="w-8 h-8 text-tint animate-spin mx-auto mb-4" strokeWidth={1.75} />
+          <h1 className="text-2xl font-bold text-label mb-1">
             EatnFit
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-label-2">
             {language === 'ro' ? 'Se încarcă aplicația...' : 'Loading application...'}
           </p>
         </div>
@@ -242,173 +242,177 @@ export default function IndexPage() {
     );
   }
 
+  const rowClass = "px-4 pt-2 pb-1 focus-within:ring-2 focus-within:ring-inset focus-within:ring-tint";
+  const rowLabelClass = "block text-footnote font-normal text-label-2";
+  const rowInputClass = "bg-transparent rounded-none px-0 py-1 focus-visible:ring-0";
+
   // Pagina de Login/Register
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[rgb(var(--ios-bg-primary))] py-8 px-4">
-      <div className="w-full max-w-lg">
+    <div className="min-h-screen bg-grouped px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-[max(2rem,env(safe-area-inset-bottom))]">
+      <div className="w-full max-w-md mx-auto">
         {/* Language Selector */}
-        <div className="flex justify-end mb-4">
+        <div className="flex justify-end mb-2">
           <LanguageSelector />
         </div>
         
-        <div className="bg-[rgb(var(--ios-bg-secondary))] rounded-[28px] shadow-2xl p-8 space-y-6 border border-[rgb(var(--ios-border))]">
-          {/* Logo MARE și Tagline */}
-          <div className="text-center mb-2">
+        <div className="space-y-6">
+          {/* Logo și Tagline */}
+          <div className="text-center">
             <img 
               src={theme === 'dark' ? '/logodark.png' : '/logolight.png'}
               alt="EatnFit Logo" 
-              className="w-48 h-48 object-contain mx-auto mb-2"
+              className="w-36 h-36 object-contain mx-auto"
             />
-            <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400 -mt-3 mb-6 tracking-wide">
+            <p className="text-callout font-semibold text-tint-text -mt-8 mb-4">
               Eat Smart. Stay Fit
             </p>
-            <p className="text-[rgb(var(--ios-text-secondary))] text-base font-medium">
+            <h1 className="text-2xl font-bold text-label break-words">
               {isLogin 
                 ? (language === 'ro' ? 'Autentifică-te pentru a continua' : 'Sign in to continue')
                 : (language === 'ro' ? 'Creează un cont nou' : 'Create a new account')
               }
-            </p>
+            </h1>
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
-              <>
-                {/* 2 COLOANE: Prenume și Nume */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                    <Label htmlFor="first_name" className="text-[rgb(var(--ios-text-primary))] font-semibold">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="ios-list">
+              {!isLogin && (
+                <>
+                  <div className={rowClass}>
+                    <Label htmlFor="first_name" className={rowLabelClass}>
                       {language === 'ro' ? 'Prenume' : 'First Name'}
-                  </Label>
+                    </Label>
                     <Input
-                        id="first_name"
-                        name="first_name"
+                      id="first_name"
+                      name="first_name"
                       type="text"
-                        placeholder={language === 'ro' ? 'Ion' : 'John'}
-                        value={formData.first_name}
+                      autoComplete="given-name"
+                      placeholder={language === 'ro' ? 'Ion' : 'John'}
+                      value={formData.first_name}
                       onChange={handleChange}
-                      className="h-12 rounded-[12px] text-base"
+                      className={rowInputClass}
                       required={!isLogin}
                     />
-                </div>
+                  </div>
 
-                  <div className="space-y-2">
-                    <Label htmlFor="last_name" className="text-[rgb(var(--ios-text-primary))] font-semibold">
+                  <div className={rowClass}>
+                    <Label htmlFor="last_name" className={rowLabelClass}>
                       {language === 'ro' ? 'Nume' : 'Last Name'}
                     </Label>
-                      <Input
-                        id="last_name"
-                        name="last_name"
-                        type="text"
-                        placeholder={language === 'ro' ? 'Popescu' : 'Doe'}
-                        value={formData.last_name}
-                        onChange={handleChange}
-                        className="h-12 rounded-[12px] text-base"
-                        required={!isLogin}
-                      />
-                  </div>
-                </div>
-
-                {/* Telefon - pe toată lățimea */}
-                <div className="space-y-2">
-                  <Label htmlFor="phone" className="text-[rgb(var(--ios-text-primary))] font-semibold">
-                    {language === 'ro' ? 'Număr Telefon' : 'Phone Number'}
-                  </Label>
-                  <div className="flex gap-2">
                     <Input
+                      id="last_name"
+                      name="last_name"
+                      type="text"
+                      autoComplete="family-name"
+                      placeholder={language === 'ro' ? 'Popescu' : 'Doe'}
+                      value={formData.last_name}
+                      onChange={handleChange}
+                      className={rowInputClass}
+                      required={!isLogin}
+                    />
+                  </div>
+
+                  {/* Telefon */}
+                  <div className={rowClass}>
+                    <Label htmlFor="phone" className={rowLabelClass}>
+                      {language === 'ro' ? 'Număr Telefon' : 'Phone Number'}
+                    </Label>
+                    <div className="flex items-center gap-3 min-w-0">
+                      <Input
                         id="country_code"
                         name="country_code"
                         type="text"
+                        aria-label={language === 'ro' ? 'Prefix țară' : 'Country code'}
                         placeholder="Cod"
                         value={formData.country_code}
                         onChange={handleChange}
-                        className="h-12 rounded-[12px] text-base w-20"
+                        className={`${rowInputClass} w-14 shrink-0 tabular-nums`}
                         required={!isLogin}
                       />
+                      <span className="self-stretch my-2 w-px bg-separator" aria-hidden="true" />
                       <Input
                         id="phone"
                         name="phone"
                         type="tel"
+                        autoComplete="tel-national"
                         placeholder={language === 'ro' ? '712345678' : '712345678'}
                         value={formData.phone}
                         onChange={handleChange}
-                        className="h-12 rounded-[12px] text-base flex-1"
+                        className={`${rowInputClass} flex-1 tabular-nums`}
                         required={!isLogin}
                       />
+                    </div>
                   </div>
-                </div>
+                </>
+              )}
 
-              </>
-            )}
-
-            <div className="space-y-2">
-              <Label htmlFor="email" className="text-[rgb(var(--ios-text-primary))] font-semibold">
-                Email
-              </Label>
+              <div className={rowClass}>
+                <Label htmlFor="email" className={rowLabelClass}>
+                  Email
+                </Label>
                 <Input
                   id="email"
                   name="email"
                   type="email"
+                  autoComplete="email"
+                  spellCheck={false}
                   placeholder={language === 'ro' ? 'email@exemplu.com' : 'email@example.com'}
                   value={formData.email}
                   onChange={handleChange}
-                  className="h-12 rounded-[12px] text-base"
+                  className={rowInputClass}
                   required
                 />
-            </div>
+              </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="password" className="text-[rgb(var(--ios-text-primary))] font-semibold">
-                {language === 'ro' ? 'Parolă' : 'Password'}
-              </Label>
+              <div className={rowClass}>
+                <Label htmlFor="password" className={rowLabelClass}>
+                  {language === 'ro' ? 'Parolă' : 'Password'}
+                </Label>
                 <Input
                   id="password"
                   name="password"
                   type="password"
+                  autoComplete={isLogin ? "current-password" : "new-password"}
                   placeholder="••••••••"
                   value={formData.password}
                   onChange={handleChange}
-                  className="h-12 rounded-[12px] text-base"
+                  className={rowInputClass}
                   required
                   minLength={6}
                 />
+              </div>
             </div>
 
-            {/* Remember Me Checkbox - doar la login */}
+            {/* Remember Me - doar la login */}
             {isLogin && (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-2">
-                  <Checkbox 
-                    id="rememberMe" 
-                    checked={rememberMe}
-                    onCheckedChange={setRememberMe}
-                    className="border-[rgb(var(--ios-border))]"
-                  />
+              <div className="ios-list">
+                <div className="flex items-center justify-between gap-3 min-h-11 px-4 py-1.5">
                   <Label 
                     htmlFor="rememberMe" 
-                    className="text-sm text-[rgb(var(--ios-text-secondary))] cursor-pointer font-medium"
+                    className="flex-1 min-w-0 text-base font-normal text-label cursor-pointer py-1.5"
                   >
                     {language === 'ro' ? 'Ține-mă minte' : 'Remember me'}
                   </Label>
+                  <Switch 
+                    id="rememberMe" 
+                    aria-label={language === 'ro' ? 'Ține-mă minte' : 'Remember me'}
+                    checked={rememberMe}
+                    onCheckedChange={setRememberMe}
+                  />
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setShowForgotPassword(true)}
-                  className="text-sm text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
-                >
-                  {language === 'ro' ? 'Ai uitat parola?' : 'Forgot password?'}
-                </button>
               </div>
             )}
 
             <Button 
               type="submit"
+              size="lg"
               disabled={submitting}
-              className="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white h-14 text-lg font-bold rounded-[14px] shadow-xl"
+              className="w-full"
             >
               {submitting ? (
                 <>
-                  <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                  <Loader2 className="animate-spin" />
                   {language === 'ro' ? 'Se procesează...' : 'Processing...'}
                 </>
               ) : (
@@ -430,67 +434,70 @@ export default function IndexPage() {
             <DialogContent>
               <DialogHeader>
                 <DialogTitle className="flex items-center gap-2">
-                  <KeyRound className="w-5 h-5 text-emerald-600" />
-                  <span>{language === 'ro' ? 'Recuperare Parolă' : 'Password Recovery'}</span>
+                  <KeyRound className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                  <span className="min-w-0">{language === 'ro' ? 'Recuperare Parolă' : 'Password Recovery'}</span>
                 </DialogTitle>
-                <DialogDescription>
+                <DialogDescription asChild>
                   {forgotPasswordSuccess ? (
-                    <div className="space-y-4 pt-4">
-                      <div className="bg-emerald-50 dark:bg-emerald-900/20 p-4 rounded-lg border border-emerald-200 dark:border-emerald-800">
-                        <p className="text-emerald-800 dark:text-emerald-200 font-semibold flex items-center gap-1.5">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                          <span>
+                    <div className="space-y-4 pt-2 text-left">
+                      <div className="bg-tint-soft p-4 rounded-[14px]">
+                        <p className="text-base text-label font-semibold flex items-center gap-2">
+                          <CheckCircle2 className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                          <span className="min-w-0">
                             {language === 'ro' 
                               ? 'Email trimis cu succes!' 
                               : 'Email sent successfully!'}
                           </span>
                         </p>
-                        <p className="text-sm text-emerald-700 dark:text-emerald-300 mt-2">
+                        <p className="text-sm text-label-2 mt-2">
                           {language === 'ro'
                             ? 'Dacă acest email există în sistem, vei primi un link de resetare a parolei. Verifică-ți inbox-ul și spam-ul.'
                             : 'If this email exists in the system, you will receive a password reset link. Check your inbox and spam folder.'}
                         </p>
                       </div>
                       <Button 
+                        size="lg"
                         onClick={() => {
                           setShowForgotPassword(false);
                           setForgotPasswordEmail('');
                           setForgotPasswordSuccess(false);
                         }}
-                        className="w-full bg-emerald-600 hover:bg-emerald-700"
+                        className="w-full"
                       >
                         {language === 'ro' ? 'Am înțeles' : 'Got it'}
                       </Button>
                     </div>
                   ) : (
-                    <div className="space-y-4 pt-4">
-                      <p className="text-base text-[rgb(var(--ios-text-primary))]">
+                    <div className="space-y-4 pt-2 text-left">
+                      <p className="text-base text-label-2">
                         {language === 'ro' 
                           ? 'Introdu adresa ta de email și vei primi un link pentru resetarea parolei.'
                           : 'Enter your email address and you will receive a link to reset your password.'}
                       </p>
-                      <div className="space-y-2">
-                        <Label htmlFor="forgotEmail" className="text-[rgb(var(--ios-text-primary))]">
+                      <div className="space-y-1.5">
+                        <Label htmlFor="forgotEmail" className="px-1 text-footnote font-normal text-label-2">
                           {language === 'ro' ? 'Email' : 'Email'}
                         </Label>
                         <Input
                           id="forgotEmail"
                           type="email"
+                          autoComplete="email"
+                          spellCheck={false}
                           placeholder={language === 'ro' ? 'email@exemplu.com' : 'email@example.com'}
                           value={forgotPasswordEmail}
                           onChange={(e) => setForgotPasswordEmail(e.target.value)}
-                          className="h-12 rounded-[12px] text-base"
                           disabled={forgotPasswordSubmitting}
                         />
                       </div>
-                      <div className="flex gap-2 justify-end mt-4">
+                      <div className="flex flex-col-reverse sm:flex-row gap-2 sm:justify-end pt-2">
                         <Button 
-                          variant="outline"
+                          variant="secondary"
                           onClick={() => {
                             setShowForgotPassword(false);
                             setForgotPasswordEmail('');
                           }}
                           disabled={forgotPasswordSubmitting}
+                          className="w-full sm:w-auto"
                         >
                           {language === 'ro' ? 'Anulează' : 'Cancel'}
                         </Button>
@@ -520,11 +527,11 @@ export default function IndexPage() {
                             }
                           }}
                           disabled={forgotPasswordSubmitting || !forgotPasswordEmail.trim()}
-                          className="bg-emerald-600 hover:bg-emerald-700"
+                          className="w-full sm:w-auto"
                         >
                           {forgotPasswordSubmitting ? (
                             <>
-                              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                              <Loader2 className="animate-spin" />
                               {language === 'ro' ? 'Se trimite...' : 'Sending...'}
                             </>
                           ) : (
@@ -539,21 +546,32 @@ export default function IndexPage() {
             </DialogContent>
           </Dialog>
 
-          {/* Toggle Login/Register */}
-          <div className="text-center">
-            <button
+          {/* Forgot password + Toggle Login/Register */}
+          <div className="flex flex-col items-center gap-1 text-center">
+            {isLogin && (
+              <Button
+                type="button"
+                variant="ghost"
+                onClick={() => setShowForgotPassword(true)}
+                className="whitespace-normal"
+              >
+                {language === 'ro' ? 'Ai uitat parola?' : 'Forgot password?'}
+              </Button>
+            )}
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => {
                 setIsLogin(!isLogin);
                 setFormData({ email: '', password: '', first_name: '', last_name: '' });
               }}
-              className="text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
+              className="whitespace-normal h-auto"
             >
               {isLogin 
                 ? (language === 'ro' ? 'Nu ai cont? Creează unul aici' : "Don't have an account? Create one here")
                 : (language === 'ro' ? 'Ai deja cont? Autentifică-te' : 'Already have an account? Sign in')
               }
-            </button>
+            </Button>
           </div>
 
         </div>

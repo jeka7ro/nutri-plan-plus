@@ -1,11 +1,9 @@
 import React, { useState, useMemo } from "react";
 import localApi from "@/api/localClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Badge } from "@/components/ui/badge";
 import {
   Select,
   SelectContent,
@@ -23,13 +21,14 @@ import {
 import { format } from "date-fns";
 import { ro } from "date-fns/locale";
 import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
+  AlertDialog,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogCancel,
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -61,6 +60,12 @@ const EMBOSSED_SHOWCASE_IMAGES = [
   { label: "Desert: Budincă de Chia & Zmeură", url: "/images/eatnfit_chia_pudding.jpg" },
 ];
 
+// Shared table classes (plain rows, hairline separators, sticky header)
+const TABLE_WRAP = "overflow-auto max-h-[70vh] overscroll-x-contain";
+const TH = "sticky top-0 z-10 bg-cell px-4 py-3 text-left text-footnote font-semibold text-label-2 whitespace-nowrap shadow-[inset_0_-0.5px_0_var(--separator)]";
+const TR = "border-b border-separator last:border-0";
+const TD = "px-4 py-3 align-middle text-sm";
+
 // Screen 2 Replica: Donut Status Card with pill badges and dark center
 function ScreenTwoDonutCard({ 
   title = "Status Prezență", 
@@ -81,66 +86,57 @@ function ScreenTwoDonutCard({
   const absentStroke = (absentPct / 100) * c;
 
   return (
-    <div className="bg-card border border-border/70 rounded-[28px] p-6 sm:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)] flex flex-col items-center w-full transition-all">
-      <div className="w-full text-left mb-4">
-        <h3 className="text-base sm:text-lg font-bold text-foreground tracking-tight">{title}</h3>
+    <div className="bg-cell rounded-[22px] p-5 sm:p-6 flex flex-col items-center w-full min-w-0">
+      <div className="w-full text-left mb-2 min-w-0">
+        <h3 className="text-lg font-semibold text-label truncate">{title}</h3>
       </div>
 
-      <div className="relative w-52 h-52 flex items-center justify-center my-2">
-        <svg className="w-full h-full -rotate-90" viewBox="0 0 180 180">
+      <div className="relative w-48 h-48 flex items-center justify-center my-2">
+        <svg className="w-full h-full -rotate-90" viewBox="0 0 180 180" aria-hidden="true">
           <circle
             cx="90"
             cy="90"
             r={r}
             fill="transparent"
-            stroke="#f59e0b"
-            strokeWidth="24"
+            stroke="var(--fill-2)"
+            strokeWidth="20"
             strokeDasharray={`${absentStroke} ${c}`}
             strokeDashoffset="0"
-            strokeLinecap="round"
           />
           <circle
             cx="90"
             cy="90"
             r={r}
             fill="transparent"
-            stroke="#2563eb"
-            strokeWidth="24"
+            stroke="var(--tint)"
+            strokeWidth="20"
             strokeDasharray={`${presentStroke} ${c}`}
             strokeDashoffset={`-${absentStroke}`}
-            strokeLinecap="round"
           />
         </svg>
 
-        <div className="absolute w-24 h-24 rounded-full bg-[#1e2638] flex flex-col items-center justify-center text-white shadow-md">
-          <span className="text-3xl font-extrabold leading-none">{safeTotal}</span>
-          <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest mt-1">
+        <div className="absolute flex flex-col items-center justify-center">
+          <span className="text-3xl font-bold leading-none text-label tabular-nums">{safeTotal}</span>
+          <span className="text-footnote text-label-2 mt-1 lowercase">
             {totalLabel}
           </span>
         </div>
-
-        <div className="absolute top-2 right-16 bg-blue-600 text-white text-[11px] font-bold px-2 py-0.5 rounded-full shadow-md">
-          {presentCount}
-        </div>
-
-        <div className="absolute bottom-4 text-white font-extrabold text-xs drop-shadow-md">
-          {absentCount}
-        </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-2.5 mt-5 pt-4 border-t border-border/40 w-full">
-        <div className="inline-flex items-center gap-2 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-4 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-          <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" />
-          <span>{presentLabel}: <strong className="text-foreground font-bold">{presentCount}</strong> ({presentPct}%)</span>
+      <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 mt-4 pt-4 border-t border-separator w-full text-footnote text-label-2">
+        <div className="inline-flex items-center gap-2 min-w-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-tint shrink-0" aria-hidden="true" />
+          <span className="tabular-nums">{presentLabel}: <strong className="text-label font-semibold">{presentCount}</strong> ({presentPct}%)</span>
         </div>
-        <div className="inline-flex items-center gap-2 rounded-full bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 px-4 py-1.5 text-xs font-semibold text-slate-700 dark:text-slate-300">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-          <span>{absentLabel}: <strong className="text-foreground font-bold">{absentCount}</strong> ({absentPct}%)</span>
+        <div className="inline-flex items-center gap-2 min-w-0">
+          <span className="w-2.5 h-2.5 rounded-full bg-fill-2 shrink-0" aria-hidden="true" />
+          <span className="tabular-nums">{absentLabel}: <strong className="text-label font-semibold">{absentCount}</strong> ({absentPct}%)</span>
         </div>
       </div>
     </div>
   );
 }
+
 
 export default function Admin() {
   const { toast } = useToast();
@@ -509,248 +505,177 @@ export default function Admin() {
   // Guard: checking access
   if (userLoading) {
     return (
-      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3">
-        <RefreshCw className="w-8 h-8 text-emerald-500 animate-spin" />
-        <p className="text-sm text-muted-foreground font-medium">Se verifică permisiunile administrative...</p>
+      <div className="min-h-[70vh] flex flex-col items-center justify-center gap-3 px-4" role="status">
+        <RefreshCw className="w-6 h-6 text-tint animate-spin" strokeWidth={1.75} />
+        <p className="text-sm text-label-2">Se verifică permisiunile administrative...</p>
       </div>
     );
   }
 
   if (!currentUser || currentUser.role !== "admin") {
     return (
-      <div className="min-h-[70vh] flex items-center justify-center p-6">
-        <Card className="max-w-md w-full border-destructive/30 shadow-xl bg-card">
-          <CardHeader className="text-center">
-            <div className="w-14 h-14 rounded-2xl bg-destructive/10 text-destructive mx-auto flex items-center justify-center mb-2">
-              <Shield className="w-7 h-7" />
-            </div>
-            <CardTitle className="text-xl">Acces Restricționat</CardTitle>
-            <CardDescription>
-              Această secțiune este destinată exclusiv administratorilor aplicației EatnFit.
-            </CardDescription>
-          </CardHeader>
-        </Card>
+      <div className="min-h-[70vh] flex items-center justify-center px-4 sm:px-6 py-6">
+        <div className="max-w-md w-full bg-cell rounded-[22px] p-6 text-center flex flex-col items-center gap-2">
+          <Shield className="w-12 h-12 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+          <h1 className="text-lg font-semibold text-label">Acces Restricționat</h1>
+          <p className="text-sm text-label-2">
+            Această secțiune este destinată exclusiv administratorilor aplicației EatnFit.
+          </p>
+        </div>
       </div>
     );
   }
 
+  const tabs = [
+    { id: "users", icon: Users, label: "Utilizatori", count: usersList.length },
+    { id: "recipes", icon: ChefHat, label: "Catalog Rețete", count: recipesList.length },
+    { id: "backups", icon: Database, label: "Backup-uri", count: backupsList.length },
+    { id: "stats", icon: Activity, label: "Statistici & Progres" },
+    { id: "settings", icon: Settings, label: "Setări Sistem" },
+  ];
+
+  const phaseText = (p) => (p === 3 ? "text-sys-purple" : p === 2 ? "text-tint-text" : "text-sys-orange");
+  const phaseDot = (p) => (p === 3 ? "bg-sys-purple" : p === 2 ? "bg-tint" : "bg-sys-orange");
+
   return (
-    <div className="p-3 sm:p-6 md:p-8 space-y-4 sm:space-y-6 pb-20 max-w-full overflow-x-hidden">
-      {/* Top Header Card */}
-      <div className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] border border-border/70 bg-gradient-to-br from-card via-card/95 to-emerald-950/20 p-4 sm:p-6 md:p-7 shadow-[0_4px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-                <ShieldCheck className="w-3.5 h-3.5" />
-                Panou de Administrare
+    <div className="px-4 sm:px-6 lg:px-8 py-6 space-y-6 max-w-6xl w-full min-w-0">
+      {/* Header */}
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4 min-w-0">
+        <div className="space-y-2 min-w-0">
+          <div className="flex flex-wrap items-center gap-2 text-footnote">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-tint-soft text-tint-text font-semibold">
+              <ShieldCheck className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+              Panou de Administrare
+            </span>
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-fill text-label-2">
+              <span className="w-2 h-2 rounded-full bg-sys-green" aria-hidden="true" />
+              Sistem Online
+            </span>
+            {buildInfo && (
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-fill text-label-2 font-mono tabular-nums">
+                Build #{buildInfo.buildNumber || 4}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-secondary text-secondary-foreground">
-                <Activity className="w-3.5 h-3.5 text-emerald-500" />
-                Sistem Online
-              </span>
-              {buildInfo && (
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono text-muted-foreground bg-muted/60 border border-border/40">
-                  Build #{buildInfo.buildNumber || 4}
-                </span>
-              )}
+            )}
+          </div>
+          <h1 className="text-3xl font-bold text-label break-words">
+            EatnFit Control Hub
+          </h1>
+          <p className="text-sm text-label-2 max-w-2xl">
+            Gestiune completă utilizatori, catalog rețete cu branding EatnFit, backup-uri și integritate sistem.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => {
+              queryClient.invalidateQueries();
+              toast({ title: "Sincronizare finalizată", description: "Toate datele au fost actualizate." });
+            }}
+          >
+            <RefreshCw strokeWidth={1.75} />
+            <span>Actualizează</span>
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => createBackupMutation.mutate()}
+            disabled={createBackupMutation.isPending}
+          >
+            {createBackupMutation.isPending ? (
+              <RefreshCw className="animate-spin" strokeWidth={1.75} />
+            ) : (
+              <Database strokeWidth={1.75} />
+            )}
+            <span>Backup Bază de Date</span>
+          </Button>
+        </div>
+      </header>
+
+      {/* Stat tiles */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        {[
+          { icon: Users, label: "Total utilizatori", value: statsData?.totalUsers || usersList.length },
+          { icon: ChefHat, label: "Total rețete", value: statsData?.totalRecipes || recipesList.length },
+          { icon: HeartPulse, label: "Total check-in", value: statsData?.totalCheckins || (Array.isArray(checkIns) ? checkIns.length : 0) },
+          { icon: Database, label: "Bază de date", value: statsData?.dbSize || "0.36 MB" },
+        ].map(({ icon: Icon, label, value }) => (
+          <div key={label} className="bg-cell rounded-[22px] p-4 flex flex-col gap-2 min-w-0">
+            <Icon className="w-[22px] h-[22px] text-tint" strokeWidth={1.75} aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="text-2xl font-bold text-label tabular-nums truncate">{value}</p>
+              <p className="text-footnote text-label-2 truncate">{label}</p>
             </div>
-            <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
-              EatnFit Control Hub
-            </h1>
-            <p className="text-xs sm:text-sm text-muted-foreground">
-              Gestiune completă utilizatori, catalog rețete cu branding EatnFit, backup-uri și integritate sistem.
-            </p>
           </div>
-
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-2.5">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                queryClient.invalidateQueries();
-                toast({ title: "Sincronizare finalizată", description: "Toate datele au fost actualizate." });
-              }}
-              className="gap-2 rounded-full px-4 sm:px-5 h-9 font-bold border-border/80 hover:bg-secondary/80 shadow-xs text-xs sm:text-sm"
-            >
-              <RefreshCw className="w-3.5 h-3.5" />
-              <span>Actualizează</span>
-            </Button>
-            <Button
-              size="sm"
-              onClick={() => createBackupMutation.mutate()}
-              disabled={createBackupMutation.isPending}
-              className="gap-2 btn-pill-green h-9 px-4 sm:px-5 shadow-xs font-bold text-xs sm:text-sm"
-            >
-              {createBackupMutation.isPending ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              ) : (
-                <Database className="w-3.5 h-3.5" />
-              )}
-              <span>Backup Bază de Date</span>
-            </Button>
-          </div>
-        </div>
+        ))}
       </div>
 
-      {/* Screen 3 Style Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-card border border-border/70 rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)] flex items-center gap-4 transition-all hover:scale-[1.01]">
-          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-            <Users className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">TOTAL UTILIZATORI</p>
-            <p className="text-2xl font-extrabold text-foreground tracking-tight">{statsData?.totalUsers || usersList.length}</p>
-          </div>
+      {/* Section navigation (chips) */}
+      <nav aria-label="Secțiuni administrare" className="-mx-4 sm:mx-0 overflow-x-auto overscroll-x-contain scrollbar-none">
+        <div className="flex items-center gap-2 px-4 sm:px-0 w-max">
+          {tabs.map(({ id, icon: Icon, label, count }) => {
+            const active = activeTab === id;
+            return (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setActiveTab(id)}
+                aria-pressed={active}
+                className={`inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-sm font-semibold whitespace-nowrap transition-colors ${
+                  active ? "bg-tint-fill text-white" : "bg-fill text-label hover:bg-fill-2"
+                }`}
+              >
+                <Icon className="w-[18px] h-[18px]" strokeWidth={1.75} aria-hidden="true" />
+                <span>{label}</span>
+                {count !== undefined && (
+                  <span className={`tabular-nums font-normal ${active ? "text-white/80" : "text-label-2"}`}>
+                    {count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
         </div>
-
-        <div className="bg-card border border-border/70 rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)] flex items-center gap-4 transition-all hover:scale-[1.01]">
-          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <ChefHat className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">TOTAL REȚETE</p>
-            <p className="text-2xl font-extrabold text-foreground tracking-tight">{statsData?.totalRecipes || recipesList.length}</p>
-          </div>
-        </div>
-
-        <div className="bg-card border border-border/70 rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)] flex items-center gap-4 transition-all hover:scale-[1.01]">
-          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
-            <HeartPulse className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">TOTAL CHECK-IN</p>
-            <p className="text-2xl font-extrabold text-foreground tracking-tight">{statsData?.totalCheckins || (Array.isArray(checkIns) ? checkIns.length : 0)}</p>
-          </div>
-        </div>
-
-        <div className="bg-card border border-border/70 rounded-[20px] sm:rounded-[24px] p-4 sm:p-5 shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)] flex items-center gap-4 transition-all hover:scale-[1.01]">
-          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
-            <Database className="w-6 h-6" />
-          </div>
-          <div>
-            <p className="text-xs font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider">BAZĂ DE DATE</p>
-            <p className="text-2xl font-extrabold text-foreground tracking-tight">{statsData?.dbSize || "0.36 MB"}</p>
-          </div>
-        </div>
-      </div>
-
-      {/* Modern Segmented Navigation Bar with Screen 1 Pill Buttons */}
-      <div className="flex items-center gap-1.5 sm:gap-2 p-1.5 sm:p-2 bg-card border border-border/70 rounded-[24px] sm:rounded-[28px] overflow-x-auto shadow-[0_4px_20px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)] scrollbar-none" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <button
-          onClick={() => setActiveTab("users")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-            activeTab === "users"
-              ? "bg-[#00b33c] text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-          }`}
-        >
-          <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span>Utilizatori</span>
-          <span className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full font-mono font-bold ${
-            activeTab === "users" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
-          }`}>
-            {usersList.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("recipes")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-            activeTab === "recipes"
-              ? "bg-[#00b33c] text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-          }`}
-        >
-          <ChefHat className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span>Catalog Rețete</span>
-          <span className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full font-mono font-bold ${
-            activeTab === "recipes" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
-          }`}>
-            {recipesList.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("backups")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-            activeTab === "backups"
-              ? "bg-[#00b33c] text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-          }`}
-        >
-          <Database className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span>Backup-uri</span>
-          <span className={`text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 rounded-full font-mono font-bold ${
-            activeTab === "backups" ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
-          }`}>
-            {backupsList.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("stats")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-            activeTab === "stats"
-              ? "bg-[#00b33c] text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-          }`}
-        >
-          <Activity className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span>Statistici & Progres</span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab("settings")}
-          className={`flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer active:scale-95 ${
-            activeTab === "settings"
-              ? "bg-[#00b33c] text-white shadow-xs"
-              : "text-muted-foreground hover:text-foreground hover:bg-muted/60"
-          }`}
-        >
-          <Settings className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-          <span>Setări Sistem</span>
-        </button>
-      </div>
+      </nav>
 
       {/* ============================================================== */}
       {/* TAB 1: USERS MANAGEMENT                                         */}
       {/* ============================================================== */}
       {activeTab === "users" && (
-        <Card className="border-border/60 shadow-sm">
-          <CardHeader className="p-5 pb-4 border-b border-border/50">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <CardTitle className="text-lg font-bold">Listă Utilizatori</CardTitle>
-                <CardDescription>
+        <section className="bg-cell rounded-[22px] overflow-hidden min-w-0">
+          <div className="p-4 sm:p-5 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="text-xl font-bold text-label">Listă Utilizatori</h2>
+                <p className="text-sm text-label-2">
                   Gestionează conturile înregistrate, rolurile, accesul premium și datele fizice.
-                </CardDescription>
+                </p>
               </div>
               <Button
                 onClick={() => setShowCreateUser(true)}
-                variant="success"
-                className="gap-2 btn-pill-green h-9.5 px-5 font-bold shadow-xs self-start sm:self-auto"
+                size="sm"
+                className="self-start sm:self-auto shrink-0"
               >
-                <Plus className="w-4 h-4" />
+                <Plus strokeWidth={1.75} />
                 <span>Adaugă Utilizator</span>
               </Button>
             </div>
 
             {/* Filters Row */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4">
-              <div className="relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="relative min-w-0">
+                <Search className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-label-3 pointer-events-none" strokeWidth={1.75} aria-hidden="true" />
                 <Input
                   placeholder="Caută după nume, email, telefon..."
+                  aria-label="Caută utilizatori"
                   value={userSearch}
                   onChange={(e) => setUserSearch(e.target.value)}
-                  className="pl-9 bg-background"
+                  className="pl-10"
                 />
               </div>
 
               <Select value={userRoleFilter} onValueChange={setUserRoleFilter}>
-                <SelectTrigger className="bg-background">
+                <SelectTrigger aria-label="Filtrează după rol">
                   <SelectValue placeholder="Filtrează după rol" />
                 </SelectTrigger>
                 <SelectContent>
@@ -761,7 +686,7 @@ export default function Admin() {
               </Select>
 
               <Select value={userTierFilter} onValueChange={setUserTierFilter}>
-                <SelectTrigger className="bg-background">
+                <SelectTrigger aria-label="Filtrează după abonament">
                   <SelectValue placeholder="Filtrează după abonament" />
                 </SelectTrigger>
                 <SelectContent>
@@ -771,209 +696,205 @@ export default function Admin() {
                 </SelectContent>
               </Select>
             </div>
-          </CardHeader>
+          </div>
 
-          <CardContent className="p-0">
-            <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-              <Table className="min-w-[780px]">
-                <TableHeader>
-                  <TableRow className="bg-muted/40 hover:bg-muted/40">
-                    <TableHead className="w-12 text-center">#</TableHead>
-                    <TableHead>Utilizator</TableHead>
-                    <TableHead>Contact & Locație</TableHead>
-                    <TableHead>Rol & Abonament</TableHead>
-                    <TableHead>Date Corporale</TableHead>
-                    <TableHead>Înregistrat</TableHead>
-                    <TableHead className="text-right pr-6 min-w-[200px]">Acțiuni Rapide</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {usersLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="h-32 text-center">
-                        <RefreshCw className="w-6 h-6 animate-spin text-emerald-500 mx-auto mb-2" />
-                        <span className="text-sm text-muted-foreground">Se încarcă lista de utilizatori...</span>
-                      </TableCell>
-                    </TableRow>
-                  ) : filteredUsers.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="h-32 text-center text-muted-foreground">
-                        Niciun utilizator nu corespunde filtrelor selectate.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    filteredUsers.map((u, idx) => {
-                      const isPrem = (u.subscription_tier || "free") === "premium";
-                      const isAdmin = u.role === "admin";
-                      return (
-                        <TableRow key={u.id} className="hover:bg-muted/30 transition-colors">
-                          <TableCell className="text-center font-mono text-xs text-muted-foreground">
-                            {idx + 1}
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-3">
-                              <div className="w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-bold flex items-center justify-center text-sm border border-emerald-500/20">
-                                {u.name ? u.name.charAt(0).toUpperCase() : u.email.charAt(0).toUpperCase()}
-                              </div>
-                              <div>
-                                <p className="font-semibold text-foreground leading-tight hover:text-emerald-600 cursor-pointer" onClick={() => setSelectedUser(u)}>
-                                  {u.name || "Fără nume"}
-                                </p>
-                                <p className="text-xs text-muted-foreground font-mono">ID: {u.id}</p>
-                              </div>
+          <div className={TABLE_WRAP}>
+            <table className="w-full min-w-[960px] border-collapse">
+              <thead>
+                <tr>
+                  <th className={`${TH} w-12 text-center`}>#</th>
+                  <th className={TH}>Utilizator</th>
+                  <th className={TH}>Contact & Locație</th>
+                  <th className={TH}>Rol & Abonament</th>
+                  <th className={TH}>Date Corporale</th>
+                  <th className={TH}>Înregistrat</th>
+                  <th className={`${TH} text-right`}>Acțiuni Rapide</th>
+                </tr>
+              </thead>
+              <tbody>
+                {usersLoading ? (
+                  <tr>
+                    <td colSpan={7} className="h-32 text-center">
+                      <RefreshCw className="w-6 h-6 animate-spin text-tint mx-auto mb-2" strokeWidth={1.75} />
+                      <span className="text-sm text-label-2">Se încarcă lista de utilizatori...</span>
+                    </td>
+                  </tr>
+                ) : filteredUsers.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="py-10 px-4 text-center">
+                      <Users className="w-12 h-12 text-label-3 mx-auto mb-2" strokeWidth={1.75} aria-hidden="true" />
+                      <p className="text-sm text-label-2">Niciun utilizator nu corespunde filtrelor selectate.</p>
+                    </td>
+                  </tr>
+                ) : (
+                  filteredUsers.map((u, idx) => {
+                    const isPrem = (u.subscription_tier || "free") === "premium";
+                    const isAdmin = u.role === "admin";
+                    return (
+                      <tr key={u.id} className={TR}>
+                        <td className={`${TD} text-center text-footnote text-label-2 tabular-nums`}>
+                          {idx + 1}
+                        </td>
+                        <td className={TD}>
+                          <div className="flex items-center gap-3 min-w-0">
+                            <div className="w-9 h-9 rounded-full bg-tint-soft text-tint-text font-semibold flex items-center justify-center text-sm shrink-0" aria-hidden="true">
+                              {u.name ? u.name.charAt(0).toUpperCase() : u.email.charAt(0).toUpperCase()}
                             </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="space-y-0.5 text-xs">
-                              <div className="flex items-center gap-1.5 text-foreground font-medium">
-                                <Mail className="w-3.5 h-3.5 text-muted-foreground" />
-                                <span>{u.email}</span>
-                              </div>
-                              {u.phone && (
-                                <div className="flex items-center gap-1.5 text-muted-foreground">
-                                  <Phone className="w-3 h-3" />
-                                  <span>{u.phone}</span>
-                                </div>
-                              )}
-                              {(u.city || u.country) && (
-                                <div className="flex items-center gap-1.5 text-muted-foreground">
-                                  <MapPin className="w-3 h-3" />
-                                  <span>{[u.city, u.country].filter(Boolean).join(", ")}</span>
-                                </div>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex flex-col gap-1 items-start">
-                              <Badge
-                                variant={isAdmin ? "default" : "outline"}
-                                className={isAdmin ? "bg-purple-600 hover:bg-purple-700 text-white text-[11px]" : "text-[11px]"}
-                              >
-                                {isAdmin ? "Administrator" : "Client"}
-                              </Badge>
-                              {isPrem ? (
-                                <Badge className="bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30 text-[11px] gap-1 font-semibold">
-                                  <Crown className="w-3 h-3" />
-                                  Premium
-                                </Badge>
-                              ) : (
-                                <Badge variant="secondary" className="text-[11px] text-muted-foreground">
-                                  Free Tier
-                                </Badge>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-xs space-y-0.5">
-                              {u.current_weight ? (
-                                <p className="text-foreground">
-                                  <span className="text-muted-foreground">Actual:</span> <span className="font-semibold">{u.current_weight} kg</span>
-                                  {u.target_weight && (
-                                    <span className="text-muted-foreground"> → <span className="text-emerald-600 font-semibold">{u.target_weight} kg</span></span>
-                                  )}
-                                </p>
-                              ) : (
-                                <span className="text-muted-foreground italic">Nespecificat</span>
-                              )}
-                              {u.height && <p className="text-muted-foreground">Înălțime: {u.height} cm</p>}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {u.created_at ? format(new Date(u.created_at), "dd MMM yyyy", { locale: ro }) : "-"}
-                          </TableCell>
-                          <TableCell className="text-right pr-6">
-                            <div className="flex items-center justify-end gap-2">
-                              {/* Screen 1 Red Pill Button */}
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                className="btn-pill-red h-8 px-4 text-xs font-bold shadow-xs"
-                                onClick={() => {
-                                  if (confirm(`Sigur dorești să ștergi contul utilizatorului ${u.name || u.email}?`)) {
-                                    deleteUserMutation.mutate(u.id);
-                                  }
-                                }}
-                              >
-                                Șterge
-                              </Button>
-
-                              {/* Screen 1 Green Pill Button */}
-                              <Button
-                                variant="success"
-                                size="sm"
-                                className="btn-pill-green h-8 px-4 text-xs font-bold shadow-xs"
+                            <div className="min-w-0">
+                              <button
+                                type="button"
+                                className="min-h-11 inline-flex items-center font-semibold text-label text-left hover:text-tint-text truncate max-w-[200px]"
                                 onClick={() => setSelectedUser(u)}
                               >
-                                Detalii
-                              </Button>
-
-                              {/* Screen 1 More 3-dots Menu */}
-                              <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full hover:bg-muted text-slate-500">
-                                    <MoreVertical className="w-4 h-4" />
-                                  </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end" className="w-52">
-                                  <DropdownMenuLabel>Opțiuni Utilizator</DropdownMenuLabel>
-                                  <DropdownMenuItem onClick={() => setSelectedUser(u)} className="gap-2">
-                                    <Eye className="w-4 h-4 text-blue-500" />
-                                    <span>Fișă Profil</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() => {
-                                      const nextRole = u.role === "admin" ? "user" : "admin";
-                                      updateRoleMutation.mutate({ userId: u.id, role: nextRole });
-                                    }}
-                                    className="gap-2"
-                                  >
-                                    <Shield className="w-4 h-4 text-purple-500" />
-                                    <span>{u.role === "admin" ? "Setează User" : "Setează Admin"}</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() => {
-                                      setGrantPremiumTarget(u);
-                                      setShowGrantPremium(true);
-                                    }}
-                                    className="gap-2"
-                                  >
-                                    <Crown className="w-4 h-4 text-amber-500" />
-                                    <span>Acordă Premium</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuItem
-                                    onClick={() => {
-                                      setResetPasswordTarget(u);
-                                      setShowResetPassword(true);
-                                    }}
-                                    className="gap-2"
-                                  >
-                                    <KeyRound className="w-4 h-4 text-emerald-500" />
-                                    <span>Resetează Parolă</span>
-                                  </DropdownMenuItem>
-                                  <DropdownMenuSeparator />
-                                  <DropdownMenuItem
-                                    onClick={() => {
-                                      setDeleteUserTarget(u);
-                                      setShowDeleteUser(true);
-                                    }}
-                                    className="gap-2 text-destructive focus:text-destructive"
-                                  >
-                                    <Trash2 className="w-4 h-4" />
-                                    <span>Șterge Definitiv</span>
-                                  </DropdownMenuItem>
-                                </DropdownMenuContent>
-                              </DropdownMenu>
+                                {u.name || "Fără nume"}
+                              </button>
+                              <p className="text-footnote text-label-2 tabular-nums">ID: {u.id}</p>
                             </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+                          </div>
+                        </td>
+                        <td className={TD}>
+                          <div className="space-y-0.5 text-footnote min-w-0">
+                            <div className="flex items-center gap-1.5 text-label">
+                              <Mail className="w-4 h-4 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                              <span className="truncate max-w-[220px]">{u.email}</span>
+                            </div>
+                            {u.phone && (
+                              <div className="flex items-center gap-1.5 text-label-2">
+                                <Phone className="w-4 h-4 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span className="tabular-nums">{u.phone}</span>
+                              </div>
+                            )}
+                            {(u.city || u.country) && (
+                              <div className="flex items-center gap-1.5 text-label-2">
+                                <MapPin className="w-4 h-4 text-label-3 shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                                <span className="truncate max-w-[220px]">{[u.city, u.country].filter(Boolean).join(", ")}</span>
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className={TD}>
+                          <div className="flex flex-col gap-1 items-start text-xs font-semibold">
+                            <span className={`inline-flex items-center px-2 py-0.5 rounded-full ${isAdmin ? "bg-tint-soft text-tint-text" : "bg-fill text-label-2"}`}>
+                              {isAdmin ? "Administrator" : "Client"}
+                            </span>
+                            {isPrem ? (
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-fill text-sys-orange">
+                                <Crown className="w-3.5 h-3.5" strokeWidth={1.75} aria-hidden="true" />
+                                Premium
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-fill text-label-2">
+                                Free Tier
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                        <td className={TD}>
+                          <div className="text-footnote space-y-0.5 tabular-nums">
+                            {u.current_weight ? (
+                              <p className="text-label whitespace-nowrap">
+                                <span className="text-label-2">Actual:</span> <span className="font-semibold">{u.current_weight} kg</span>
+                                {u.target_weight && (
+                                  <span className="text-label-2"> → <span className="text-tint-text font-semibold">{u.target_weight} kg</span></span>
+                                )}
+                              </p>
+                            ) : (
+                              <span className="text-label-2">Nespecificat</span>
+                            )}
+                            {u.height && <p className="text-label-2">Înălțime: {u.height} cm</p>}
+                          </div>
+                        </td>
+                        <td className={`${TD} text-footnote text-label-2 whitespace-nowrap tabular-nums`}>
+                          {u.created_at ? format(new Date(u.created_at), "dd MMM yyyy", { locale: ro }) : "-"}
+                        </td>
+                        <td className={`${TD} text-right`}>
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              className="text-sys-red"
+                              onClick={() => {
+                                if (confirm(`Sigur dorești să ștergi contul utilizatorului ${u.name || u.email}?`)) {
+                                  deleteUserMutation.mutate(u.id);
+                                }
+                              }}
+                            >
+                              Șterge
+                            </Button>
+
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => setSelectedUser(u)}
+                            >
+                              Detalii
+                            </Button>
+
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="icon" className="text-label-2" aria-label={`Opțiuni pentru ${u.name || u.email}`}>
+                                  <MoreVertical strokeWidth={1.75} />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end" className="w-56">
+                                <DropdownMenuLabel>Opțiuni Utilizator</DropdownMenuLabel>
+                                <DropdownMenuItem onClick={() => setSelectedUser(u)} className="gap-3 min-h-11">
+                                  <Eye className="w-5 h-5 text-label-2" strokeWidth={1.75} />
+                                  <span>Fișă Profil</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    const nextRole = u.role === "admin" ? "user" : "admin";
+                                    updateRoleMutation.mutate({ userId: u.id, role: nextRole });
+                                  }}
+                                  className="gap-3 min-h-11"
+                                >
+                                  <Shield className="w-5 h-5 text-label-2" strokeWidth={1.75} />
+                                  <span>{u.role === "admin" ? "Setează User" : "Setează Admin"}</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setGrantPremiumTarget(u);
+                                    setShowGrantPremium(true);
+                                  }}
+                                  className="gap-3 min-h-11"
+                                >
+                                  <Crown className="w-5 h-5 text-label-2" strokeWidth={1.75} />
+                                  <span>Acordă Premium</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setResetPasswordTarget(u);
+                                    setShowResetPassword(true);
+                                  }}
+                                  className="gap-3 min-h-11"
+                                >
+                                  <KeyRound className="w-5 h-5 text-label-2" strokeWidth={1.75} />
+                                  <span>Resetează Parolă</span>
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem
+                                  onClick={() => {
+                                    setDeleteUserTarget(u);
+                                    setShowDeleteUser(true);
+                                  }}
+                                  className="gap-3 min-h-11 text-sys-red focus:text-sys-red"
+                                >
+                                  <Trash2 className="w-5 h-5" strokeWidth={1.75} />
+                                  <span>Șterge Definitiv</span>
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {/* ============================================================== */}
@@ -982,14 +903,12 @@ export default function Admin() {
       {activeTab === "recipes" && (
         <div className="space-y-6">
           {/* Brand Showcase Banner */}
-          <div className="p-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="text-sm font-bold text-foreground">Imagini Gastronomice de Înaltă Rezoluție</p>
-                <p className="text-xs text-muted-foreground">
+          <div className="p-4 sm:p-5 rounded-[22px] bg-cell flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-start gap-3 min-w-0">
+              <Sparkles className="w-6 h-6 text-tint shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+              <div className="min-w-0">
+                <p className="text-base font-semibold text-label">Imagini Gastronomice de Înaltă Rezoluție</p>
+                <p className="text-sm text-label-2">
                   Toate cele 229 rețete din baza de date au fost asociate cu fotografii culinare de studio ce prezintă logo-ul EatnFit embosat pe boluri și pahare.
                 </p>
               </div>
@@ -1015,30 +934,31 @@ export default function Admin() {
                 });
                 setRecipeModalOpen(true);
               }}
-              variant="success"
-              className="gap-2 btn-pill-green h-9.5 px-5 font-bold shadow-xs shrink-0"
+              size="sm"
+              className="self-start sm:self-auto shrink-0"
             >
-              <Plus className="w-4 h-4" />
+              <Plus strokeWidth={1.75} />
               <span>Adaugă Rețetă Nouă</span>
             </Button>
           </div>
 
           {/* Recipes Table Card */}
-          <Card className="border-border/60 shadow-sm">
-            <CardHeader className="p-5 pb-4 border-b border-border/50">
+          <section className="bg-cell rounded-[22px] overflow-hidden min-w-0">
+            <div className="p-4 sm:p-5">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="relative">
-                  <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+                <div className="relative min-w-0">
+                  <Search className="w-[18px] h-[18px] absolute left-3 top-1/2 -translate-y-1/2 text-label-3 pointer-events-none" strokeWidth={1.75} aria-hidden="true" />
                   <Input
                     placeholder="Caută după nume rețetă sau ingredient..."
+                    aria-label="Caută rețete"
                     value={recipeSearch}
                     onChange={(e) => setRecipeSearch(e.target.value)}
-                    className="pl-9 bg-background"
+                    className="pl-10"
                   />
                 </div>
 
                 <Select value={recipePhaseFilter} onValueChange={setRecipePhaseFilter}>
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger aria-label="Filtrează Faza">
                     <SelectValue placeholder="Filtrează Faza" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1050,7 +970,7 @@ export default function Admin() {
                 </Select>
 
                 <Select value={recipeMealFilter} onValueChange={setRecipeMealFilter}>
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger aria-label="Tip Masă">
                     <SelectValue placeholder="Tip Masă" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1063,149 +983,146 @@ export default function Admin() {
                   </SelectContent>
                 </Select>
               </div>
-            </CardHeader>
+            </div>
 
-            <CardContent className="p-0">
-              <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-                <Table className="min-w-[760px]">
-                  <TableHeader>
-                    <TableRow className="bg-muted/40 hover:bg-muted/40">
-                      <TableHead className="w-16">Foto</TableHead>
-                      <TableHead>Rețetă</TableHead>
-                      <TableHead>Fazǎ & Masă</TableHead>
-                      <TableHead>Macronutrienți</TableHead>
-                      <TableHead>Timp</TableHead>
-                      <TableHead className="text-right pr-6 min-w-[200px]">Acțiuni Rapide</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {recipesLoading ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="h-32 text-center">
-                          <RefreshCw className="w-6 h-6 animate-spin text-emerald-500 mx-auto mb-2" />
-                          <span className="text-sm text-muted-foreground">Se încarcă catalogul de rețete...</span>
-                        </TableCell>
-                      </TableRow>
-                    ) : filteredRecipes.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={6} className="h-32 text-center text-muted-foreground">
-                          Nicio rețetă nu a fost găsită.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      filteredRecipes.slice(0, 50).map((r) => (
-                        <TableRow key={r.id} className="hover:bg-muted/30 transition-colors">
-                          <TableCell>
-                            <img
-                              src={r.image_url || "/images/eatnfit_quinoa_bowl.jpg"}
-                              alt={r.name}
-                              className="w-12 h-12 rounded-lg object-cover border border-border/50 shadow-xs"
-                              onError={(e) => {
-                                e.target.src = "/images/eatnfit_quinoa_bowl.jpg";
-                              }}
-                            />
-                          </TableCell>
-                          <TableCell className="max-w-xs">
-                            <p className="font-semibold text-foreground truncate">{r.name}</p>
-                            <p className="text-xs text-muted-foreground line-clamp-1">
-                              {r.description || "Rețetă metabolică echilibrată"}
+            <div className={TABLE_WRAP}>
+              <table className="w-full min-w-[880px] border-collapse">
+                <thead>
+                  <tr>
+                    <th className={`${TH} w-16`}>Foto</th>
+                    <th className={TH}>Rețetă</th>
+                    <th className={TH}>Fazǎ & Masă</th>
+                    <th className={TH}>Macronutrienți</th>
+                    <th className={TH}>Timp</th>
+                    <th className={`${TH} text-right`}>Acțiuni Rapide</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {recipesLoading ? (
+                    <tr>
+                      <td colSpan={6} className="h-32 text-center">
+                        <RefreshCw className="w-6 h-6 animate-spin text-tint mx-auto mb-2" strokeWidth={1.75} />
+                        <span className="text-sm text-label-2">Se încarcă catalogul de rețete...</span>
+                      </td>
+                    </tr>
+                  ) : filteredRecipes.length === 0 ? (
+                    <tr>
+                      <td colSpan={6} className="py-10 px-4 text-center">
+                        <ChefHat className="w-12 h-12 text-label-3 mx-auto mb-2" strokeWidth={1.75} aria-hidden="true" />
+                        <p className="text-sm text-label-2">Nicio rețetă nu a fost găsită.</p>
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredRecipes.slice(0, 50).map((r) => (
+                      <tr key={r.id} className={TR}>
+                        <td className={TD}>
+                          <img
+                            src={r.image_url || "/images/eatnfit_quinoa_bowl.jpg"}
+                            alt={r.name}
+                            className="w-12 h-12 rounded-[10px] object-cover"
+                            onError={(e) => {
+                              e.target.src = "/images/eatnfit_quinoa_bowl.jpg";
+                            }}
+                          />
+                        </td>
+                        <td className={`${TD} max-w-xs`}>
+                          <p className="font-semibold text-label truncate">{r.name}</p>
+                          <p className="text-footnote text-label-2 line-clamp-1">
+                            {r.description || "Rețetă metabolică echilibrată"}
+                          </p>
+                        </td>
+                        <td className={TD}>
+                          <div className="flex flex-col gap-0.5 items-start">
+                            <span className={`inline-flex items-center gap-1.5 text-footnote font-semibold whitespace-nowrap ${phaseText(r.phase || 1)}`}>
+                              <span className={`w-2 h-2 rounded-full ${phaseDot(r.phase || 1)}`} aria-hidden="true" />
+                              Faza {r.phase || 1}
+                            </span>
+                            <span className="text-footnote text-label-2 capitalize">
+                              {r.meal_type || "Masa principală"}
+                            </span>
+                          </div>
+                        </td>
+                        <td className={TD}>
+                          <div className="space-y-0.5 tabular-nums">
+                            <p className="text-footnote font-semibold text-label">{r.calories || 0} kcal</p>
+                            <p className="text-xs text-label-2 whitespace-nowrap">
+                              P: {r.protein || 0}g • C: {r.carbs || 0}g • G: {r.fats || 0}g
                             </p>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex flex-col gap-1 items-start">
-                              <Badge variant="outline" className="text-[11px] font-medium border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
-                                Faza {r.phase || 1}
-                              </Badge>
-                              <span className="text-xs text-muted-foreground capitalize">
-                                {r.meal_type || "Masa principală"}
-                              </span>
+                          </div>
+                        </td>
+                        <td className={`${TD} text-footnote text-label-2 whitespace-nowrap tabular-nums`}>
+                          {r.prep_time || r.cook_time ? (
+                            <div className="flex items-center gap-1">
+                              <Clock className="w-4 h-4 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+                              <span>{(r.prep_time || 0) + (r.cook_time || 0)} min</span>
                             </div>
-                          </TableCell>
-                          <TableCell>
-                            <div className="text-xs space-y-0.5">
-                              <p className="font-semibold text-foreground">{r.calories || 0} kcal</p>
-                              <p className="text-[11px] text-muted-foreground">
-                                P: {r.protein || 0}g • C: {r.carbs || 0}g • G: {r.fats || 0}g
-                              </p>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">
-                            {r.prep_time || r.cook_time ? (
-                              <div className="flex items-center gap-1">
-                                <Clock className="w-3.5 h-3.5" />
-                                <span>{(r.prep_time || 0) + (r.cook_time || 0)} min</span>
-                              </div>
-                            ) : (
-                              "15 min"
-                            )}
-                          </TableCell>
-                          <TableCell className="text-right pr-6">
-                            <div className="flex items-center justify-end gap-2">
-                              {/* Screen 1 Red Pill Button */}
-                              <Button
-                                variant="destructive"
-                                size="sm"
-                                className="btn-pill-red h-8 px-4 text-xs font-bold shadow-xs"
-                                onClick={() => {
-                                  if (confirm(`Sigur dorești să ștergi rețeta "${r.name}"?`)) {
-                                    deleteRecipeMutation.mutate(r.id);
-                                  }
-                                }}
-                              >
-                                Șterge
-                              </Button>
+                          ) : (
+                            "15 min"
+                          )}
+                        </td>
+                        <td className={`${TD} text-right`}>
+                          <div className="flex items-center justify-end gap-2">
+                            <Button
+                              variant="secondary"
+                              size="sm"
+                              className="text-sys-red"
+                              onClick={() => {
+                                if (confirm(`Sigur dorești să ștergi rețeta "${r.name}"?`)) {
+                                  deleteRecipeMutation.mutate(r.id);
+                                }
+                              }}
+                            >
+                              Șterge
+                            </Button>
 
-                              {/* Screen 1 Green Pill Button */}
-                              <Button
-                                variant="success"
-                                size="sm"
-                                className="btn-pill-green h-8 px-4 text-xs font-bold shadow-xs"
-                                onClick={() => {
-                                  setEditingRecipe(r);
-                                  setRecipeFormData({
-                                    name: r.name || "",
-                                    description: r.description || "",
-                                    phase: r.phase || 1,
-                                    meal_type: r.meal_type || "lunch",
-                                    calories: r.calories || 300,
-                                    protein: r.protein || 20,
-                                    carbs: r.carbs || 25,
-                                    fats: r.fats || 8,
-                                    prep_time: r.prep_time || 10,
-                                    cook_time: r.cook_time || 15,
-                                    image_url: r.image_url || "/images/eatnfit_chicken_salad.jpg",
-                                    ingredients: typeof r.ingredients === "string" ? r.ingredients : JSON.stringify(r.ingredients || []),
-                                    instructions: typeof r.instructions === "string" ? r.instructions : JSON.stringify(r.instructions || ""),
-                                    is_public: r.is_public ?? 1,
-                                  });
-                                  setRecipeModalOpen(true);
-                                }}
-                              >
-                                Editează
-                              </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setEditingRecipe(r);
+                                setRecipeFormData({
+                                  name: r.name || "",
+                                  description: r.description || "",
+                                  phase: r.phase || 1,
+                                  meal_type: r.meal_type || "lunch",
+                                  calories: r.calories || 300,
+                                  protein: r.protein || 20,
+                                  carbs: r.carbs || 25,
+                                  fats: r.fats || 8,
+                                  prep_time: r.prep_time || 10,
+                                  cook_time: r.cook_time || 15,
+                                  image_url: r.image_url || "/images/eatnfit_chicken_salad.jpg",
+                                  ingredients: typeof r.ingredients === "string" ? r.ingredients : JSON.stringify(r.ingredients || []),
+                                  instructions: typeof r.instructions === "string" ? r.instructions : JSON.stringify(r.instructions || ""),
+                                  is_public: r.is_public ?? 1,
+                                });
+                                setRecipeModalOpen(true);
+                              }}
+                            >
+                              Editează
+                            </Button>
 
-                              {/* Screen 1 More 3-dots Menu */}
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-8 w-8 rounded-full hover:bg-muted text-slate-500"
-                                onClick={() => {
-                                  setEditingRecipe(r);
-                                  setRecipeModalOpen(true);
-                                }}
-                              >
-                                <MoreVertical className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </div>
-            </CardContent>
-          </Card>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="text-label-2"
+                              aria-label={`Mai multe opțiuni pentru ${r.name}`}
+                              onClick={() => {
+                                setEditingRecipe(r);
+                                setRecipeModalOpen(true);
+                              }}
+                            >
+                              <MoreVertical strokeWidth={1.75} />
+                            </Button>
+                          </div>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
       )}
 
@@ -1213,96 +1130,95 @@ export default function Admin() {
       {/* TAB 3: DATABASE BACKUPS                                        */}
       {/* ============================================================== */}
       {activeTab === "backups" && (
-        <Card className="border-border/60 shadow-sm">
-          <CardHeader className="p-5 pb-4 border-b border-border/50">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
-                <CardTitle className="text-lg font-bold">Copii de Siguranță (Backups)</CardTitle>
-                <CardDescription>
-                  Copii complete ale bazei de date SQLite. Generare instantă, securitate și retenție garantată.
-                </CardDescription>
-              </div>
-              <Button
-                onClick={() => createBackupMutation.mutate()}
-                disabled={createBackupMutation.isPending}
-                variant="success"
-                className="gap-2 btn-pill-green h-9.5 px-5 font-bold shadow-xs self-start sm:self-auto"
-              >
-                {createBackupMutation.isPending ? (
-                  <RefreshCw className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Plus className="w-4 h-4" />
-                )}
-                <span>Generează Backup Acum</span>
-              </Button>
+        <section className="bg-cell rounded-[22px] overflow-hidden min-w-0">
+          <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold text-label">Copii de Siguranță (Backups)</h2>
+              <p className="text-sm text-label-2">
+                Copii complete ale bazei de date SQLite. Generare instantă, securitate și retenție garantată.
+              </p>
             </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div className="overflow-x-auto" style={{ WebkitOverflowScrolling: 'touch' }}>
-              <Table className="min-w-[650px]">
-                <TableHeader>
-                  <TableRow className="bg-muted/40 hover:bg-muted/40">
-                    <TableHead className="w-12 text-center">#</TableHead>
-                    <TableHead>Nume Fișier</TableHead>
-                    <TableHead>Dimensiune</TableHead>
-                    <TableHead>Data Creării</TableHead>
-                    <TableHead className="text-right pr-6 min-w-[120px]">Acțiuni Rapide</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {backupsLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="h-32 text-center">
-                        <RefreshCw className="w-6 h-6 animate-spin text-emerald-500 mx-auto mb-2" />
-                        <span className="text-sm text-muted-foreground">Se verifică backup-urile existente...</span>
-                      </TableCell>
-                    </TableRow>
-                  ) : backupsList.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="h-32 text-center text-muted-foreground">
+            <Button
+              onClick={() => createBackupMutation.mutate()}
+              disabled={createBackupMutation.isPending}
+              size="sm"
+              className="self-start sm:self-auto shrink-0"
+            >
+              {createBackupMutation.isPending ? (
+                <RefreshCw className="animate-spin" strokeWidth={1.75} />
+              ) : (
+                <Plus strokeWidth={1.75} />
+              )}
+              <span>Generează Backup Acum</span>
+            </Button>
+          </div>
+          <div className={TABLE_WRAP}>
+            <table className="w-full min-w-[680px] border-collapse">
+              <thead>
+                <tr>
+                  <th className={`${TH} w-12 text-center`}>#</th>
+                  <th className={TH}>Nume Fișier</th>
+                  <th className={TH}>Dimensiune</th>
+                  <th className={TH}>Data Creării</th>
+                  <th className={`${TH} text-right`}>Acțiuni Rapide</th>
+                </tr>
+              </thead>
+              <tbody>
+                {backupsLoading ? (
+                  <tr>
+                    <td colSpan={5} className="h-32 text-center">
+                      <RefreshCw className="w-6 h-6 animate-spin text-tint mx-auto mb-2" strokeWidth={1.75} />
+                      <span className="text-sm text-label-2">Se verifică backup-urile existente...</span>
+                    </td>
+                  </tr>
+                ) : backupsList.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-10 px-4 text-center">
+                      <Database className="w-12 h-12 text-label-3 mx-auto mb-2" strokeWidth={1.75} aria-hidden="true" />
+                      <p className="text-sm text-label-2">
                         Nu există backup-uri stocate. Apasă pe "Generează Backup Acum" pentru a crea primul fișier.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    backupsList.map((b, idx) => (
-                      <TableRow key={b.id || b.filename} className="hover:bg-muted/30 transition-colors">
-                        <TableCell className="text-center font-mono text-xs text-muted-foreground">
-                          {idx + 1}
-                        </TableCell>
-                        <TableCell>
-                          <div className="flex items-center gap-2 font-mono text-xs text-foreground">
-                            <Database className="w-4 h-4 text-emerald-500 shrink-0" />
-                            <span>{b.filename}</span>
-                          </div>
-                        </TableCell>
-                        <TableCell className="font-mono text-xs text-foreground">
-                          {b.formatted_size || (b.size ? (b.size / (1024 * 1024)).toFixed(2) + " MB" : "-")}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {b.created_at ? format(new Date(b.created_at), "dd MMM yyyy, HH:mm", { locale: ro }) : "-"}
-                        </TableCell>
-                        <TableCell className="text-right pr-6">
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            className="btn-pill-red h-8 px-4 text-xs font-bold shadow-xs"
-                            onClick={() => {
-                              if (confirm(`Sigur dorești să ștergi fișierul de backup ${b.filename}?`)) {
-                                deleteBackupMutation.mutate(b.id || b.filename);
-                              }
-                            }}
-                          >
-                            Șterge
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </div>
-          </CardContent>
-        </Card>
+                      </p>
+                    </td>
+                  </tr>
+                ) : (
+                  backupsList.map((b, idx) => (
+                    <tr key={b.id || b.filename} className={TR}>
+                      <td className={`${TD} text-center text-footnote text-label-2 tabular-nums`}>
+                        {idx + 1}
+                      </td>
+                      <td className={TD}>
+                        <div className="flex items-center gap-2 font-mono text-footnote text-label min-w-0">
+                          <Database className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                          <span className="break-all">{b.filename}</span>
+                        </div>
+                      </td>
+                      <td className={`${TD} text-footnote text-label tabular-nums whitespace-nowrap`}>
+                        {b.formatted_size || (b.size ? (b.size / (1024 * 1024)).toFixed(2) + " MB" : "-")}
+                      </td>
+                      <td className={`${TD} text-footnote text-label-2 tabular-nums whitespace-nowrap`}>
+                        {b.created_at ? format(new Date(b.created_at), "dd MMM yyyy, HH:mm", { locale: ro }) : "-"}
+                      </td>
+                      <td className={`${TD} text-right`}>
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="text-sys-red"
+                          onClick={() => {
+                            if (confirm(`Sigur dorești să ștergi fișierul de backup ${b.filename}?`)) {
+                              deleteBackupMutation.mutate(b.id || b.filename);
+                            }
+                          }}
+                        >
+                          Șterge
+                        </Button>
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </section>
       )}
 
       {/* ============================================================== */}
@@ -1310,9 +1226,8 @@ export default function Admin() {
       {/* ============================================================== */}
       {activeTab === "stats" && (
         <div className="space-y-6">
-          {/* Top Showcase: Screen 2 Donut Card + Analytics Overview */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            <div className="lg:col-span-5 flex justify-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div className="lg:col-span-5 flex justify-center min-w-0">
               <ScreenTwoDonutCard
                 title="Status Prezență"
                 total={50}
@@ -1324,111 +1239,85 @@ export default function Admin() {
               />
             </div>
 
-            <div className="lg:col-span-7 space-y-4">
-              <Card className="border-border/70 rounded-[28px] shadow-[0_4px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-                <CardHeader className="pb-3">
-                  <CardTitle className="text-base sm:text-lg font-bold flex items-center justify-between">
-                    <span>Distribuție Fazare Rețete</span>
-                    <ChefHat className="w-5 h-5 text-emerald-500" />
-                  </CardTitle>
-                  <CardDescription>
-                    Repartizarea preparatelor pe cele 3 faze ale protocolului metabolic EatnFit
-                  </CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4 pt-1">
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-muted-foreground">Faza 1 (Deblocare Glicemică)</span>
-                      <span className="font-bold text-foreground">
-                        {recipesList.filter((r) => r.phase === 1).length} rețete ({Math.round((recipesList.filter((r) => r.phase === 1).length / (recipesList.length || 1)) * 100)}%)
-                      </span>
-                    </div>
-                    <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
-                      <div
-                        className="bg-emerald-500 h-full rounded-full transition-all"
-                        style={{ width: `${(recipesList.filter((r) => r.phase === 1).length / (recipesList.length || 1)) * 100}%` }}
-                      />
-                    </div>
+            <div className="lg:col-span-7 space-y-4 min-w-0">
+              <section className="bg-cell rounded-[22px] p-4 sm:p-5 space-y-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <h2 className="text-lg font-semibold text-label">Distribuție Fazare Rețete</h2>
+                    <p className="text-sm text-label-2">
+                      Repartizarea preparatelor pe cele 3 faze ale protocolului metabolic EatnFit
+                    </p>
                   </div>
+                  <ChefHat className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                </div>
 
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-muted-foreground">Faza 2 (Ardere Grăsimi)</span>
-                      <span className="font-bold text-foreground">
-                        {recipesList.filter((r) => r.phase === 2).length} rețete ({Math.round((recipesList.filter((r) => r.phase === 2).length / (recipesList.length || 1)) * 100)}%)
-                      </span>
+                {[
+                  { p: 1, label: "Faza 1 (Deblocare Glicemică)" },
+                  { p: 2, label: "Faza 2 (Ardere Grăsimi)" },
+                  { p: 3, label: "Faza 3 (Accelerare Hormonală)" },
+                ].map(({ p, label }) => {
+                  const count = recipesList.filter((r) => r.phase === p).length;
+                  return (
+                    <div key={p} className="space-y-1.5">
+                      <div className="flex flex-wrap items-center justify-between gap-x-3 text-sm">
+                        <span className="text-label-2 min-w-0">{label}</span>
+                        <span className="font-semibold text-label tabular-nums">
+                          {count} rețete ({Math.round((count / (recipesList.length || 1)) * 100)}%)
+                        </span>
+                      </div>
+                      <div className="w-full bg-fill h-2 rounded-full overflow-hidden">
+                        <div
+                          className={`${phaseDot(p)} h-full rounded-full transition-[width]`}
+                          style={{ width: `${(count / (recipesList.length || 1)) * 100}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
-                      <div
-                        className="bg-blue-500 h-full rounded-full transition-all"
-                        style={{ width: `${(recipesList.filter((r) => r.phase === 2).length / (recipesList.length || 1)) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <div className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-muted-foreground">Faza 3 (Accelerare Hormonală)</span>
-                      <span className="font-bold text-foreground">
-                        {recipesList.filter((r) => r.phase === 3).length} rețete ({Math.round((recipesList.filter((r) => r.phase === 3).length / (recipesList.length || 1)) * 100)}%)
-                      </span>
-                    </div>
-                    <div className="w-full bg-secondary h-2.5 rounded-full overflow-hidden">
-                      <div
-                        className="bg-purple-500 h-full rounded-full transition-all"
-                        style={{ width: `${(recipesList.filter((r) => r.phase === 3).length / (recipesList.length || 1)) * 100}%` }}
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+                  );
+                })}
+              </section>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Card className="border-border/70 rounded-[28px] shadow-[0_4px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold text-muted-foreground flex items-center justify-between">
-                      <span>Conformitate Zilnică</span>
-                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-2 pt-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">Total Check-in-uri</span>
-                      <span className="text-base font-bold text-foreground">{Array.isArray(checkIns) ? checkIns.length : 0}</span>
+                <section className="bg-cell rounded-[22px] p-4 sm:p-5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="text-base font-semibold text-label truncate">Conformitate Zilnică</h3>
+                    <CheckCircle2 className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <div className="divide-y divide-separator text-sm">
+                    <div className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="text-label-2 min-w-0">Total Check-in-uri</span>
+                      <span className="font-semibold text-label tabular-nums">{Array.isArray(checkIns) ? checkIns.length : 0}</span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">Înregistrări Greutate</span>
-                      <span className="text-base font-bold text-foreground">{Array.isArray(weightEntries) ? weightEntries.length : 0}</span>
+                    <div className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="text-label-2 min-w-0">Înregistrări Greutate</span>
+                      <span className="font-semibold text-label tabular-nums">{Array.isArray(weightEntries) ? weightEntries.length : 0}</span>
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs text-muted-foreground">Utilizatori Înregistrați</span>
-                      <span className="text-base font-bold text-emerald-500">{usersList.length}</span>
+                    <div className="flex items-center justify-between gap-3 py-2.5">
+                      <span className="text-label-2 min-w-0">Utilizatori Înregistrați</span>
+                      <span className="font-semibold text-tint-text tabular-nums">{usersList.length}</span>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </section>
 
-                <Card className="border-border/70 rounded-[28px] shadow-[0_4px_24px_rgba(0,0,0,0.03)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.35)]">
-                  <CardHeader className="pb-2">
-                    <CardTitle className="text-sm font-bold text-muted-foreground flex items-center justify-between">
-                      <span>Stare Arhitectură</span>
-                      <ShieldCheck className="w-4 h-4 text-emerald-500" />
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent className="space-y-1.5 pt-2 text-xs">
-                    <div className="flex justify-between py-1 border-b border-border/40">
-                      <span className="text-muted-foreground">Motor Bază Date:</span>
-                      <span className="font-semibold text-foreground">SQLite Serverless</span>
+                <section className="bg-cell rounded-[22px] p-4 sm:p-5 min-w-0">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <h3 className="text-base font-semibold text-label truncate">Stare Arhitectură</h3>
+                    <ShieldCheck className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  </div>
+                  <div className="divide-y divide-separator text-sm">
+                    <div className="flex flex-wrap justify-between gap-x-3 py-2.5">
+                      <span className="text-label-2">Motor Bază Date:</span>
+                      <span className="font-semibold text-label">SQLite Serverless</span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-border/40">
-                      <span className="text-muted-foreground">Server API:</span>
-                      <span className="font-semibold text-emerald-500">Express.js (Port 3001)</span>
+                    <div className="flex flex-wrap justify-between gap-x-3 py-2.5">
+                      <span className="text-label-2">Server API:</span>
+                      <span className="font-semibold text-label">Express.js (Port 3001)</span>
                     </div>
-                    <div className="flex justify-between py-1">
-                      <span className="text-muted-foreground">Frontend Web:</span>
-                      <span className="font-semibold text-blue-500">React + Vite (Port 3003)</span>
+                    <div className="flex flex-wrap justify-between gap-x-3 py-2.5">
+                      <span className="text-label-2">Frontend Web:</span>
+                      <span className="font-semibold text-label">React + Vite (Port 3003)</span>
                     </div>
-                  </CardContent>
-                </Card>
+                  </div>
+                </section>
               </div>
             </div>
           </div>
@@ -1439,60 +1328,60 @@ export default function Admin() {
       {/* TAB 5: SYSTEM SETTINGS                                          */}
       {/* ============================================================== */}
       {activeTab === "settings" && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <Card className="border-border/60">
-            <CardHeader>
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <Settings className="w-4 h-4 text-emerald-500" />
-                Informații Versiune & Build
-              </CardTitle>
-              <CardDescription>
-                Detalii despre versiunea curentă a aplicației EatnFit pregătită pentru distribuție.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3 text-sm">
-              <div className="flex justify-between py-2 border-b border-border/40">
-                <span className="text-muted-foreground">Versiune Aplicație:</span>
-                <span className="font-mono font-bold text-foreground">v0.0.2</span>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <section className="bg-cell rounded-[22px] p-4 sm:p-5 min-w-0">
+            <div className="flex items-start gap-3 mb-3">
+              <Settings className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold text-label">Informații Versiune & Build</h2>
+                <p className="text-sm text-label-2">
+                  Detalii despre versiunea curentă a aplicației EatnFit pregătită pentru distribuție.
+                </p>
               </div>
-              <div className="flex justify-between py-2 border-b border-border/40">
-                <span className="text-muted-foreground">Număr Build:</span>
-                <span className="font-mono text-foreground">{buildInfo?.buildNumber || 4}</span>
+            </div>
+            <div className="divide-y divide-separator text-sm">
+              <div className="flex flex-wrap justify-between gap-x-3 py-3">
+                <span className="text-label-2">Versiune Aplicație:</span>
+                <span className="font-mono font-semibold text-label">v0.0.2</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-border/40">
-                <span className="text-muted-foreground">Ultimul Commit Git:</span>
-                <span className="font-mono text-foreground">{buildInfo?.gitCommit || "main"}</span>
+              <div className="flex flex-wrap justify-between gap-x-3 py-3">
+                <span className="text-label-2">Număr Build:</span>
+                <span className="font-mono text-label tabular-nums">{buildInfo?.buildNumber || 4}</span>
               </div>
-              <div className="flex justify-between py-2 border-b border-border/40">
-                <span className="text-muted-foreground">Data Desfășurării:</span>
-                <span className="text-foreground">
+              <div className="flex flex-wrap justify-between gap-x-3 py-3">
+                <span className="text-label-2">Ultimul Commit Git:</span>
+                <span className="font-mono text-label break-all">{buildInfo?.gitCommit || "main"}</span>
+              </div>
+              <div className="flex flex-wrap justify-between gap-x-3 py-3">
+                <span className="text-label-2">Data Desfășurării:</span>
+                <span className="text-label tabular-nums">
                   {buildInfo?.deployedAt ? format(new Date(buildInfo.deployedAt), "dd MMMM yyyy, HH:mm", { locale: ro }) : "Astăzi"}
                 </span>
               </div>
-              <div className="flex justify-between py-2">
-                <span className="text-muted-foreground">Compatibilitate Magazine:</span>
-                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+              <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 py-3">
+                <span className="text-label-2">Compatibilitate Magazine:</span>
+                <span className="inline-flex items-center px-2.5 py-1 rounded-full bg-tint-soft text-tint-text text-footnote font-semibold">
                   Pregătit App Store & Google Play
-                </Badge>
+                </span>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card className="border-border/60">
-            <CardHeader>
-              <CardTitle className="text-base font-bold flex items-center gap-2">
-                <Database className="w-4 h-4 text-emerald-500" />
-                Integritate & Politică de Backup
-              </CardTitle>
-              <CardDescription>
-                Configurare interval de backup automat și reținere a versiunilor salvate.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4 text-sm">
-              <div className="space-y-1">
-                <Label>Interval Backup Automat</Label>
+          <section className="bg-cell rounded-[22px] p-4 sm:p-5 min-w-0">
+            <div className="flex items-start gap-3 mb-4">
+              <Database className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
+              <div className="min-w-0">
+                <h2 className="text-lg font-semibold text-label">Integritate & Politică de Backup</h2>
+                <p className="text-sm text-label-2">
+                  Configurare interval de backup automat și reținere a versiunilor salvate.
+                </p>
+              </div>
+            </div>
+            <div className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="backup-interval" className="text-footnote text-label-2">Interval Backup Automat</Label>
                 <Select defaultValue="12">
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger id="backup-interval">
                     <SelectValue placeholder="Selectează intervalul" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1503,10 +1392,10 @@ export default function Admin() {
                 </Select>
               </div>
 
-              <div className="space-y-1">
-                <Label>Retenție Backup-uri Vechi</Label>
+              <div className="space-y-1.5">
+                <Label htmlFor="backup-retention" className="text-footnote text-label-2">Retenție Backup-uri Vechi</Label>
                 <Select defaultValue="48">
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger id="backup-retention">
                     <SelectValue placeholder="Selectează perioada" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1525,13 +1414,13 @@ export default function Admin() {
                       description: "Politica de backup și retenție a fost aplicată.",
                     });
                   }}
-                  className="w-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="w-full"
                 >
                   Salvează Preferințele
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </section>
         </div>
       )}
 
@@ -1539,11 +1428,10 @@ export default function Admin() {
       {/* MODAL: USER DETAILS                                            */}
       {/* ============================================================== */}
       <Dialog open={!!selectedUser} onOpenChange={(open) => !open && setSelectedUser(null)}>
-        <DialogContent className="w-[95vw] sm:max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-emerald-500" />
-              <span>Fișă Utilizator: {selectedUser?.name || selectedUser?.email}</span>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader className="pr-10 min-w-0">
+            <DialogTitle className="text-lg font-semibold text-label break-words">
+              Fișă Utilizator: {selectedUser?.name || selectedUser?.email}
             </DialogTitle>
             <DialogDescription>
               Informații complete de profil, nutriție și conformitate metabolică.
@@ -1551,58 +1439,56 @@ export default function Admin() {
           </DialogHeader>
 
           {selectedUser && (
-            <div className="space-y-4 py-2 text-sm">
-              <div className="grid grid-cols-2 gap-3 p-3 bg-muted/30 rounded-xl border border-border/40">
-                <div>
-                  <span className="text-xs text-muted-foreground">Email:</span>
-                  <p className="font-semibold text-foreground">{selectedUser.email}</p>
+            <div className="space-y-5 text-sm min-w-0">
+              <div className="bg-cell-2 rounded-[14px] divide-y divide-separator">
+                <div className="flex flex-wrap justify-between gap-x-3 px-4 py-3 min-h-11">
+                  <span className="text-label-2">Email:</span>
+                  <span className="font-semibold text-label break-all min-w-0">{selectedUser.email}</span>
                 </div>
-                <div>
-                  <span className="text-xs text-muted-foreground">Telefon:</span>
-                  <p className="font-semibold text-foreground">{selectedUser.phone || "Nespecificat"}</p>
+                <div className="flex flex-wrap justify-between gap-x-3 px-4 py-3 min-h-11">
+                  <span className="text-label-2">Telefon:</span>
+                  <span className="font-semibold text-label tabular-nums">{selectedUser.phone || "Nespecificat"}</span>
                 </div>
-                <div>
-                  <span className="text-xs text-muted-foreground">Rol în Sistem:</span>
-                  <p className="font-semibold text-foreground capitalize">{selectedUser.role}</p>
+                <div className="flex flex-wrap justify-between gap-x-3 px-4 py-3 min-h-11">
+                  <span className="text-label-2">Rol în Sistem:</span>
+                  <span className="font-semibold text-label capitalize">{selectedUser.role}</span>
                 </div>
-                <div>
-                  <span className="text-xs text-muted-foreground">Plan Abonament:</span>
-                  <p className="font-semibold text-emerald-600 dark:text-emerald-400 capitalize">
+                <div className="flex flex-wrap justify-between gap-x-3 px-4 py-3 min-h-11">
+                  <span className="text-label-2">Plan Abonament:</span>
+                  <span className="font-semibold text-tint-text capitalize">
                     {selectedUser.subscription_tier || "Free"}
-                  </p>
+                  </span>
                 </div>
               </div>
 
-              <div className="space-y-2">
-                <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
-                  Date Antropometrice
-                </h4>
+              <div>
+                <h4 className="ios-section-header">Date Antropometrice</h4>
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="p-2.5 rounded-lg border border-border/50 text-center">
-                    <span className="text-[11px] text-muted-foreground block">Greutate Actuală</span>
-                    <span className="font-bold text-foreground text-sm">{selectedUser.current_weight ? `${selectedUser.current_weight} kg` : "-"}</span>
+                  <div className="p-3 rounded-[14px] bg-cell-2 text-center min-w-0">
+                    <span className="text-xs text-label-2 block">Greutate Actuală</span>
+                    <span className="font-semibold text-label text-base tabular-nums">{selectedUser.current_weight ? `${selectedUser.current_weight} kg` : "-"}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg border border-border/50 text-center">
-                    <span className="text-[11px] text-muted-foreground block">Greutate Țintă</span>
-                    <span className="font-bold text-emerald-600 text-sm">{selectedUser.target_weight ? `${selectedUser.target_weight} kg` : "-"}</span>
+                  <div className="p-3 rounded-[14px] bg-cell-2 text-center min-w-0">
+                    <span className="text-xs text-label-2 block">Greutate Țintă</span>
+                    <span className="font-semibold text-tint-text text-base tabular-nums">{selectedUser.target_weight ? `${selectedUser.target_weight} kg` : "-"}</span>
                   </div>
-                  <div className="p-2.5 rounded-lg border border-border/50 text-center">
-                    <span className="text-[11px] text-muted-foreground block">Înălțime</span>
-                    <span className="font-bold text-foreground text-sm">{selectedUser.height ? `${selectedUser.height} cm` : "-"}</span>
+                  <div className="p-3 rounded-[14px] bg-cell-2 text-center min-w-0">
+                    <span className="text-xs text-label-2 block">Înălțime</span>
+                    <span className="font-semibold text-label text-base tabular-nums">{selectedUser.height ? `${selectedUser.height} cm` : "-"}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Preferințe alimentare:</span>
-                <p className="text-foreground bg-muted/20 p-2 rounded border border-border/40">
+              <div className="space-y-1.5">
+                <span className="text-footnote text-label-2">Preferințe alimentare:</span>
+                <p className="text-label bg-cell-2 px-4 py-3 rounded-[14px] break-words">
                   {selectedUser.dietary_preferences || "Nicio preferință specială înregistrată."}
                 </p>
               </div>
 
-              <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Alergii & intoleranțe:</span>
-                <p className="text-foreground bg-muted/20 p-2 rounded border border-border/40">
+              <div className="space-y-1.5">
+                <span className="text-footnote text-label-2">Alergii & intoleranțe:</span>
+                <p className="text-label bg-cell-2 px-4 py-3 rounded-[14px] break-words">
                   {selectedUser.allergies || "Nu există alergii declarate."}
                 </p>
               </div>
@@ -1610,7 +1496,7 @@ export default function Admin() {
           )}
 
           <DialogFooter>
-            <Button variant="outline" onClick={() => setSelectedUser(null)}>
+            <Button variant="secondary" onClick={() => setSelectedUser(null)}>
               Închide
             </Button>
           </DialogFooter>
@@ -1621,9 +1507,9 @@ export default function Admin() {
       {/* MODAL: CREATE USER                                             */}
       {/* ============================================================== */}
       <Dialog open={showCreateUser} onOpenChange={setShowCreateUser}>
-        <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Adaugă Utilizator Nou</DialogTitle>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="pr-10">
+            <DialogTitle className="text-lg font-semibold">Adaugă Utilizator Nou</DialogTitle>
             <DialogDescription>
               Creează manual un cont pentru un utilizator sau administrator.
             </DialogDescription>
@@ -1638,20 +1524,22 @@ export default function Admin() {
               }
               createUserMutation.mutate(newUserData);
             }}
-            className="space-y-3 py-2 text-sm"
+            className="space-y-4 min-w-0"
           >
-            <div className="space-y-1">
-              <Label>Nume Complet</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="new-user-name" className="text-footnote text-label-2">Nume Complet</Label>
               <Input
+                id="new-user-name"
                 placeholder="ex: Andrei Popescu"
                 value={newUserData.name}
                 onChange={(e) => setNewUserData({ ...newUserData, name: e.target.value })}
               />
             </div>
 
-            <div className="space-y-1">
-              <Label>Email</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="new-user-email" className="text-footnote text-label-2">Email</Label>
               <Input
+                id="new-user-email"
                 type="email"
                 placeholder="adresa@exemplu.com"
                 value={newUserData.email}
@@ -1660,9 +1548,10 @@ export default function Admin() {
               />
             </div>
 
-            <div className="space-y-1">
-              <Label>Parolă</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="new-user-password" className="text-footnote text-label-2">Parolă</Label>
               <Input
+                id="new-user-password"
                 type="password"
                 placeholder="Minim 6 caractere"
                 value={newUserData.password}
@@ -1671,23 +1560,24 @@ export default function Admin() {
               />
             </div>
 
-            <div className="space-y-1">
-              <Label>Telefon (Opțional)</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="new-user-phone" className="text-footnote text-label-2">Telefon (Opțional)</Label>
               <Input
+                id="new-user-phone"
                 placeholder="+40 700 000 000"
                 value={newUserData.phone}
                 onChange={(e) => setNewUserData({ ...newUserData, phone: e.target.value })}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3 pt-1">
-              <div className="space-y-1">
-                <Label>Rol</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="new-user-role" className="text-footnote text-label-2">Rol</Label>
                 <Select
                   value={newUserData.role}
                   onValueChange={(val) => setNewUserData({ ...newUserData, role: val })}
                 >
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger id="new-user-role">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1697,13 +1587,13 @@ export default function Admin() {
                 </Select>
               </div>
 
-              <div className="space-y-1">
-                <Label>Abonament</Label>
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="new-user-tier" className="text-footnote text-label-2">Abonament</Label>
                 <Select
                   value={newUserData.subscription_tier}
                   onValueChange={(val) => setNewUserData({ ...newUserData, subscription_tier: val })}
                 >
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger id="new-user-tier">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1714,16 +1604,15 @@ export default function Admin() {
               </div>
             </div>
 
-            <DialogFooter className="pt-3">
-              <Button type="button" variant="outline" onClick={() => setShowCreateUser(false)}>
+            <DialogFooter className="pt-2 gap-2">
+              <Button type="button" variant="secondary" onClick={() => setShowCreateUser(false)}>
                 Anulează
               </Button>
               <Button
                 type="submit"
                 disabled={createUserMutation.isPending}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
               >
-                {createUserMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : null}
+                {createUserMutation.isPending ? <RefreshCw className="animate-spin" strokeWidth={1.75} /> : null}
                 Creează Cont
               </Button>
             </DialogFooter>
@@ -1735,28 +1624,27 @@ export default function Admin() {
       {/* MODAL: RESET PASSWORD                                          */}
       {/* ============================================================== */}
       <Dialog open={showResetPassword} onOpenChange={setShowResetPassword}>
-        <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Resetare Parolă Utilizator</DialogTitle>
-            <DialogDescription>
-              Setează o nouă parolă pentru contul <strong className="text-foreground">{resetPasswordTarget?.email}</strong>.
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="pr-10 min-w-0">
+            <DialogTitle className="text-lg font-semibold">Resetare Parolă Utilizator</DialogTitle>
+            <DialogDescription className="break-words">
+              Setează o nouă parolă pentru contul <strong className="text-label break-all">{resetPasswordTarget?.email}</strong>.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 py-2">
-            <div className="space-y-1">
-              <Label>Noua Parolă</Label>
-              <Input
-                type="password"
-                placeholder="Introduceți minim 6 caractere"
-                value={newPasswordVal}
-                onChange={(e) => setNewPasswordVal(e.target.value)}
-              />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="reset-password" className="text-footnote text-label-2">Noua Parolă</Label>
+            <Input
+              id="reset-password"
+              type="password"
+              placeholder="Introduceți minim 6 caractere"
+              value={newPasswordVal}
+              onChange={(e) => setNewPasswordVal(e.target.value)}
+            />
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowResetPassword(false)}>
+          <DialogFooter className="gap-2">
+            <Button variant="secondary" onClick={() => setShowResetPassword(false)}>
               Anulează
             </Button>
             <Button
@@ -1767,9 +1655,8 @@ export default function Admin() {
                   newPassword: newPasswordVal,
                 });
               }}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
             >
-              {resetPasswordMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : null}
+              {resetPasswordMutation.isPending ? <RefreshCw className="animate-spin" strokeWidth={1.75} /> : null}
               Salvează Noua Parolă
             </Button>
           </DialogFooter>
@@ -1777,70 +1664,67 @@ export default function Admin() {
       </Dialog>
 
       {/* ============================================================== */}
-      {/* MODAL: DELETE USER                                             */}
+      {/* MODAL: DELETE USER (destructive → alert)                       */}
       {/* ============================================================== */}
-      <Dialog open={showDeleteUser} onOpenChange={setShowDeleteUser}>
-        <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="text-destructive flex items-center gap-2">
-              <AlertCircle className="w-5 h-5" />
-              <span>Confirmare Ștergere Utilizator</span>
-            </DialogTitle>
-            <DialogDescription>
-              Ești sigur că dorești să ștergi contul <strong>{deleteUserTarget?.email}</strong>?
+      <AlertDialog open={showDeleteUser} onOpenChange={setShowDeleteUser}>
+        <AlertDialogContent>
+          <AlertDialogHeader className="min-w-0">
+            <AlertDialogTitle className="text-lg font-semibold text-label">
+              Confirmare Ștergere Utilizator
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-sm text-label-2 break-words">
+              Ești sigur că dorești să ștergi contul <strong className="text-label break-all">{deleteUserTarget?.email}</strong>?
               Această acțiune este ireversibilă și va șterge toate check-in-urile și datele asociate.
-            </DialogDescription>
-          </DialogHeader>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
 
-          <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setShowDeleteUser(false)}>
+          <AlertDialogFooter className="gap-2">
+            <AlertDialogCancel className="mt-0">
               Anulează
-            </Button>
+            </AlertDialogCancel>
             <Button
               variant="destructive"
               disabled={deleteUserMutation.isPending}
               onClick={() => deleteUserMutation.mutate(deleteUserTarget.id)}
             >
-              {deleteUserMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : null}
+              {deleteUserMutation.isPending ? <RefreshCw className="animate-spin" strokeWidth={1.75} /> : null}
               Confirmă Ștergerea
             </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       {/* ============================================================== */}
       {/* MODAL: GRANT PREMIUM                                           */}
       {/* ============================================================== */}
       <Dialog open={showGrantPremium} onOpenChange={setShowGrantPremium}>
-        <DialogContent className="w-[95vw] sm:max-w-md max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Crown className="w-5 h-5 text-amber-500" />
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader className="pr-10 min-w-0">
+            <DialogTitle className="text-lg font-semibold flex items-center gap-2 sm:justify-start justify-center">
+              <Crown className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Acordă Acces Premium</span>
             </DialogTitle>
-            <DialogDescription>
-              Activează abonamentul Premium pentru <strong>{grantPremiumTarget?.email}</strong>.
+            <DialogDescription className="break-words">
+              Activează abonamentul Premium pentru <strong className="text-label break-all">{grantPremiumTarget?.email}</strong>.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-3 py-2">
-            <div className="space-y-1">
-              <Label>Durata Abonamentului</Label>
-              <Select value={premiumDuration} onValueChange={setPremiumDuration}>
-                <SelectTrigger className="bg-background">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="1_month">1 Lună</SelectItem>
-                  <SelectItem value="1_year">1 An (12 Luni)</SelectItem>
-                  <SelectItem value="lifetime">Pe Viață (Lifetime VIP)</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="premium-duration" className="text-footnote text-label-2">Durata Abonamentului</Label>
+            <Select value={premiumDuration} onValueChange={setPremiumDuration}>
+              <SelectTrigger id="premium-duration">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1_month">1 Lună</SelectItem>
+                <SelectItem value="1_year">1 An (12 Luni)</SelectItem>
+                <SelectItem value="lifetime">Pe Viață (Lifetime VIP)</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowGrantPremium(false)}>
+          <DialogFooter className="gap-2">
+            <Button variant="secondary" onClick={() => setShowGrantPremium(false)}>
               Anulează
             </Button>
             <Button
@@ -1851,9 +1735,8 @@ export default function Admin() {
                   duration: premiumDuration,
                 });
               }}
-              className="bg-amber-600 hover:bg-amber-700 text-white font-semibold"
             >
-              {grantPremiumMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : null}
+              {grantPremiumMutation.isPending ? <RefreshCw className="animate-spin" strokeWidth={1.75} /> : null}
               Activează Premium
             </Button>
           </DialogFooter>
@@ -1864,9 +1747,9 @@ export default function Admin() {
       {/* MODAL: ADD / EDIT RECIPE                                       */}
       {/* ============================================================== */}
       <Dialog open={recipeModalOpen} onOpenChange={setRecipeModalOpen}>
-        <DialogContent className="w-[95vw] sm:max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>
+        <DialogContent className="sm:max-w-2xl">
+          <DialogHeader className="pr-10">
+            <DialogTitle className="text-lg font-semibold">
               {editingRecipe ? "Editează Rețeta" : "Adaugă Rețetă Nouă"}
             </DialogTitle>
             <DialogDescription>
@@ -1883,11 +1766,12 @@ export default function Admin() {
               }
               saveRecipeMutation.mutate(recipeFormData);
             }}
-            className="space-y-4 py-2 text-sm"
+            className="space-y-4 min-w-0"
           >
-            <div className="space-y-1">
-              <Label>Nume Rețetă</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="recipe-name" className="text-footnote text-label-2">Nume Rețetă</Label>
               <Input
+                id="recipe-name"
                 placeholder="ex: Bol de Quinoa cu Somon și Sparanghel"
                 value={recipeFormData.name}
                 onChange={(e) => setRecipeFormData({ ...recipeFormData, name: e.target.value })}
@@ -1895,23 +1779,24 @@ export default function Admin() {
               />
             </div>
 
-            <div className="space-y-1">
-              <Label>Descriere Scurtă</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="recipe-description" className="text-footnote text-label-2">Descriere Scurtă</Label>
               <Input
+                id="recipe-description"
                 placeholder="Descriere nutrițională și beneficii metabolice..."
                 value={recipeFormData.description}
                 onChange={(e) => setRecipeFormData({ ...recipeFormData, description: e.target.value })}
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <Label>Faza Metabolică</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="recipe-phase" className="text-footnote text-label-2">Faza Metabolică</Label>
                 <Select
                   value={String(recipeFormData.phase)}
                   onValueChange={(val) => setRecipeFormData({ ...recipeFormData, phase: parseInt(val) })}
                 >
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger id="recipe-phase">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1922,13 +1807,13 @@ export default function Admin() {
                 </Select>
               </div>
 
-              <div className="space-y-1">
-                <Label>Tip Masă</Label>
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="recipe-meal" className="text-footnote text-label-2">Tip Masă</Label>
                 <Select
                   value={recipeFormData.meal_type}
                   onValueChange={(val) => setRecipeFormData({ ...recipeFormData, meal_type: val })}
                 >
-                  <SelectTrigger className="bg-background">
+                  <SelectTrigger id="recipe-meal">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1943,35 +1828,47 @@ export default function Admin() {
             </div>
 
             {/* Macros */}
-            <div className="grid grid-cols-4 gap-2">
-              <div className="space-y-1">
-                <Label className="text-xs">Calorii (kcal)</Label>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="recipe-kcal" className="text-footnote text-label-2 block truncate">Calorii (kcal)</Label>
                 <Input
+                  id="recipe-kcal"
                   type="number"
+                  inputMode="numeric"
+                  className="tabular-nums"
                   value={recipeFormData.calories}
                   onChange={(e) => setRecipeFormData({ ...recipeFormData, calories: parseInt(e.target.value) || 0 })}
                 />
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Proteine (g)</Label>
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="recipe-protein" className="text-footnote text-label-2 block truncate">Proteine (g)</Label>
                 <Input
+                  id="recipe-protein"
                   type="number"
+                  inputMode="decimal"
+                  className="tabular-nums"
                   value={recipeFormData.protein}
                   onChange={(e) => setRecipeFormData({ ...recipeFormData, protein: parseFloat(e.target.value) || 0 })}
                 />
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Carbohidrați (g)</Label>
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="recipe-carbs" className="text-footnote text-label-2 block truncate">Carbohidrați (g)</Label>
                 <Input
+                  id="recipe-carbs"
                   type="number"
+                  inputMode="decimal"
+                  className="tabular-nums"
                   value={recipeFormData.carbs}
                   onChange={(e) => setRecipeFormData({ ...recipeFormData, carbs: parseFloat(e.target.value) || 0 })}
                 />
               </div>
-              <div className="space-y-1">
-                <Label className="text-xs">Grăsimi (g)</Label>
+              <div className="space-y-1.5 min-w-0">
+                <Label htmlFor="recipe-fats" className="text-footnote text-label-2 block truncate">Grăsimi (g)</Label>
                 <Input
+                  id="recipe-fats"
                   type="number"
+                  inputMode="decimal"
+                  className="tabular-nums"
                   value={recipeFormData.fats}
                   onChange={(e) => setRecipeFormData({ ...recipeFormData, fats: parseFloat(e.target.value) || 0 })}
                 />
@@ -1979,35 +1876,38 @@ export default function Admin() {
             </div>
 
             {/* Image Selector */}
-            <div className="space-y-2 pt-1">
-              <Label>Imagine Gastronomică (Colecția Branded EatnFit)</Label>
+            <div className="space-y-2">
+              <p className="text-footnote text-label-2">Imagine Gastronomică (Colecția Branded EatnFit)</p>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                 {EMBOSSED_SHOWCASE_IMAGES.map((img) => {
                   const isSelected = recipeFormData.image_url === img.url;
                   return (
-                    <div
+                    <button
+                      type="button"
                       key={img.url}
                       onClick={() => setRecipeFormData({ ...recipeFormData, image_url: img.url })}
-                      className={`relative cursor-pointer rounded-xl overflow-hidden border-2 transition-all group ${
-                        isSelected ? "border-emerald-500 ring-2 ring-emerald-500/20 shadow-md" : "border-border/60 opacity-75 hover:opacity-100"
+                      aria-pressed={isSelected}
+                      className={`relative text-left rounded-[14px] overflow-hidden bg-cell-2 min-w-0 transition-opacity ${
+                        isSelected ? "ring-2 ring-tint" : "opacity-80 hover:opacity-100"
                       }`}
                     >
-                      <img src={img.url} alt={img.label} className="w-full h-20 object-cover" />
-                      <div className="p-1 text-[10px] leading-tight text-center font-medium bg-card/90 truncate">
+                      <img src={img.url} alt="" className="w-full h-20 object-cover" />
+                      <span className="block px-2 py-1.5 text-xs leading-tight text-label truncate">
                         {img.label}
-                      </div>
+                      </span>
                       {isSelected && (
-                        <div className="absolute top-1 right-1 w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center shadow-xs">
-                          <Check className="w-3 h-3" />
-                        </div>
+                        <span className="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-tint-fill text-white flex items-center justify-center" aria-hidden="true">
+                          <Check className="w-4 h-4" strokeWidth={2.5} />
+                        </span>
                       )}
-                    </div>
+                    </button>
                   );
                 })}
               </div>
-              <div className="space-y-1 pt-1">
-                <Label className="text-xs text-muted-foreground">Sau introdu URL imagine personalizată:</Label>
+              <div className="space-y-1.5 pt-1">
+                <Label htmlFor="recipe-image-url" className="text-footnote text-label-2">Sau introdu URL imagine personalizată:</Label>
                 <Input
+                  id="recipe-image-url"
                   placeholder="/images/eatnfit_chicken_salad.jpg"
                   value={recipeFormData.image_url}
                   onChange={(e) => setRecipeFormData({ ...recipeFormData, image_url: e.target.value })}
@@ -2016,9 +1916,10 @@ export default function Admin() {
             </div>
 
             {/* Ingredients & Instructions */}
-            <div className="space-y-1">
-              <Label>Ingrediente (text sau listă)</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="recipe-ingredients" className="text-footnote text-label-2">Ingrediente (text sau listă)</Label>
               <Textarea
+                id="recipe-ingredients"
                 placeholder="ex: 150g piept de pui, 1 avocado, 200g salată verde, suc de lămâie..."
                 rows={3}
                 value={recipeFormData.ingredients}
@@ -2026,9 +1927,10 @@ export default function Admin() {
               />
             </div>
 
-            <div className="space-y-1">
-              <Label>Instrucțiuni de Preparare</Label>
+            <div className="space-y-1.5">
+              <Label htmlFor="recipe-instructions" className="text-footnote text-label-2">Instrucțiuni de Preparare</Label>
               <Textarea
+                id="recipe-instructions"
                 placeholder="Pas cu pas modul de gătire..."
                 rows={3}
                 value={recipeFormData.instructions}
@@ -2036,16 +1938,15 @@ export default function Admin() {
               />
             </div>
 
-            <DialogFooter className="pt-3">
-              <Button type="button" variant="outline" onClick={() => setRecipeModalOpen(false)}>
+            <DialogFooter className="pt-2 gap-2">
+              <Button type="button" variant="secondary" onClick={() => setRecipeModalOpen(false)}>
                 Anulează
               </Button>
               <Button
                 type="submit"
                 disabled={saveRecipeMutation.isPending}
-                className="bg-emerald-600 hover:bg-emerald-700 text-white"
               >
-                {saveRecipeMutation.isPending ? <RefreshCw className="w-4 h-4 animate-spin mr-2" /> : null}
+                {saveRecipeMutation.isPending ? <RefreshCw className="animate-spin" strokeWidth={1.75} /> : null}
                 {editingRecipe ? "Salvează Modificările" : "Adaugă în Catalog"}
               </Button>
             </DialogFooter>

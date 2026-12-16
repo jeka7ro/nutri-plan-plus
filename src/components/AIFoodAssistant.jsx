@@ -37,9 +37,9 @@ export default function AIFoodAssistant() {
     return (
       <Button
         onClick={() => window.location.href = '/upgrade'}
-        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-50 h-12 md:h-14 px-4 md:px-6 bg-gradient-to-r from-yellow-500 to-orange-500 hover:from-yellow-600 hover:to-orange-600 text-white font-bold shadow-2xl rounded-full text-xs md:text-sm"
+        className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 z-50 min-h-11 px-4 text-sm font-semibold shadow-[0_4px_14px_rgba(0,0,0,0.18)]"
       >
-        <Sparkles className="w-5 h-5 mr-2" />
+        <Sparkles className="w-5 h-5" strokeWidth={1.75} aria-hidden="true" />
         {language === 'ro' ? 'AI Assistant - Premium' : 'AI Assistant - Premium'}
       </Button>
     );
@@ -599,21 +599,21 @@ export default function AIFoodAssistant() {
       {/* Floating Action Button */}
       <button
         onClick={() => setIsOpen(true)}
-        className="fixed bottom-20 md:bottom-6 right-4 md:right-6 w-14 h-14 md:w-16 md:h-16 bg-gradient-to-br from-purple-500 to-pink-600 rounded-full shadow-2xl flex items-center justify-center hover:scale-110 active:scale-95 transition-all duration-300 z-50 group"
+        aria-label={language === 'ro' ? 'Asistent Nutriție AI' : 'AI Nutrition Assistant'}
+        className="fixed bottom-[calc(76px+env(safe-area-inset-bottom))] md:bottom-6 right-4 md:right-6 w-14 h-14 bg-tint-fill rounded-full shadow-[0_4px_14px_rgba(0,0,0,0.18)] flex items-center justify-center active:scale-[0.95] active:opacity-80 transition-[transform,opacity] duration-150 z-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
-        <Sparkles className="w-7 h-7 text-white group-hover:rotate-12 transition-transform" />
-        <div className="absolute -top-1 -right-1 w-4 h-4 bg-green-500 rounded-full animate-pulse"></div>
+        <Sparkles className="w-6 h-6 text-white" strokeWidth={1.75} aria-hidden="true" />
       </button>
 
       {/* Dialog */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-xl">
-              <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-600 rounded-xl flex items-center justify-center">
-                <Sparkles className="w-5 h-5 text-white" />
+          <DialogHeader className="text-left">
+            <DialogTitle className="flex items-center gap-3 min-w-0">
+              <div className="w-9 h-9 bg-tint-soft rounded-[10px] flex items-center justify-center shrink-0">
+                <Sparkles className="w-5 h-5 text-tint" strokeWidth={1.75} aria-hidden="true" />
               </div>
-              <span>
+              <span className="min-w-0 break-words">
                 {language === 'ro' ? 'Asistent Nutriție AI' : 'AI Nutrition Assistant'}
               </span>
             </DialogTitle>
@@ -622,28 +622,28 @@ export default function AIFoodAssistant() {
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 p-4 rounded-xl border border-purple-200 dark:border-purple-800">
-              <div className="flex items-start gap-2 text-sm">
-                <Apple className="w-5 h-5 text-purple-600 dark:text-purple-400 flex-shrink-0 mt-0.5" />
-                <div className="text-gray-700 dark:text-gray-300">
+          <div className="space-y-4 min-w-0">
+            <div className="bg-cell-2 p-4 rounded-[14px]">
+              <div className="flex items-start gap-3 text-sm min-w-0">
+                <Apple className="w-5 h-5 text-tint flex-shrink-0 mt-0.5" strokeWidth={1.75} aria-hidden="true" />
+                <div className="text-label min-w-0">
                   {language === 'ro' ? (
                     <>
-                      <div className="font-medium mb-1">Întreabă despre orice aliment!</div>
-                      <div className="text-xs">
+                      <div className="font-semibold mb-1">Întreabă despre orice aliment!</div>
+                      <div className="text-footnote text-label-2">
                         Ziua {getCurrentDay()} • Faza {getCurrentPhase(getCurrentDay())} • Ora {new Date().getHours()}:00
                       </div>
-                      <div className="text-xs mt-1">
+                      <div className="text-footnote text-label-2 mt-0.5">
                         Următoarea masă: {getNextMeal()}
                       </div>
                     </>
                   ) : (
                     <>
-                      <div className="font-medium mb-1">Ask about any food!</div>
-                      <div className="text-xs">
+                      <div className="font-semibold mb-1">Ask about any food!</div>
+                      <div className="text-footnote text-label-2">
                         Day {getCurrentDay()} • Phase {getCurrentPhase(getCurrentDay())} • Time {new Date().getHours()}:00
                       </div>
-                      <div className="text-xs mt-1">
+                      <div className="text-footnote text-label-2 mt-0.5">
                         Next meal: {getNextMeal()}
                       </div>
                     </>
@@ -654,8 +654,8 @@ export default function AIFoodAssistant() {
 
             {/* GROCERY LIST QUICK BUTTONS */}
             <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <span className="text-sm font-semibold text-[rgb(var(--ios-text-primary))]">
+              <div className="flex items-center justify-between min-w-0">
+                <span className="text-sm font-semibold text-label">
                   {language === 'ro' ? 'Listă Cumpărături Rapidă:' : 'Quick Grocery List:'}
                 </span>
               </div>
@@ -667,7 +667,7 @@ export default function AIFoodAssistant() {
                     setQuestion(language === 'ro' ? 'Ce să cumpăr pentru mâine?' : 'What should I buy for tomorrow?');
                     setTimeout(() => handleAsk(), 100);
                   }}
-                  className="text-xs"
+                  className="px-2 min-w-0"
                 >
                   1 zi
                 </Button>
@@ -678,7 +678,7 @@ export default function AIFoodAssistant() {
                     setQuestion(language === 'ro' ? 'Listă cumpărături 2 zile' : 'Grocery list 2 days');
                     setTimeout(() => handleAsk(), 100);
                   }}
-                  className="text-xs"
+                  className="px-2 min-w-0"
                 >
                   2 zile
                 </Button>
@@ -689,7 +689,7 @@ export default function AIFoodAssistant() {
                     setQuestion(language === 'ro' ? 'Listă cumpărături 4 zile' : 'Grocery list 4 days');
                     setTimeout(() => handleAsk(), 100);
                   }}
-                  className="text-xs"
+                  className="px-2 min-w-0"
                 >
                   4 zile
                 </Button>
@@ -700,7 +700,7 @@ export default function AIFoodAssistant() {
                     setQuestion(language === 'ro' ? 'Listă cumpărături săptămână' : 'Grocery list week');
                     setTimeout(() => handleAsk(), 100);
                   }}
-                  className="text-xs"
+                  className="px-2 min-w-0"
                 >
                   7 zile
                 </Button>
@@ -722,22 +722,22 @@ export default function AIFoodAssistant() {
                   }
                 }}
                 rows={2}
-                className="resize-none"
+                className="resize-none bg-fill border-0"
                 disabled={isLoading}
               />
               <Button 
                 onClick={handleAsk}
-                className="w-full bg-gradient-to-r from-purple-500 to-pink-600 hover:opacity-90"
+                className="w-full"
                 disabled={isLoading || !question.trim()}
               >
                 {isLoading ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                    <Loader2 className="animate-spin" />
                     {language === 'ro' ? 'Se analizează...' : 'Analyzing...'}
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4 mr-2" />
+                    <Send strokeWidth={1.75} />
                     {language === 'ro' ? 'Întreabă AI' : 'Ask AI'}
                   </>
                 )}
@@ -746,25 +746,25 @@ export default function AIFoodAssistant() {
 
             {/* CHAT HISTORY (scroll) - iOS STYLE SUBTIL */}
             {chatHistory.length > 0 && (
-              <div className="max-h-96 overflow-y-auto space-y-3 py-4">
-                <div className="text-xs font-semibold text-[rgb(var(--ios-text-secondary))] mb-2 px-2">
+              <div className="max-h-96 overflow-y-auto overscroll-contain space-y-3 py-2">
+                <div className="ios-section-header px-1">
                   {language === 'ro' ? 'Istoric mesaje:' : 'Message history:'}
                 </div>
                 {chatHistory.map((chat, idx) => (
-                  <div key={idx} className="space-y-2 px-2">
-                    {/* User Question - iOS Blue */}
+                  <div key={idx} className="space-y-2">
+                    {/* User Question */}
                     <div className="flex justify-end">
-                      <div className="bg-blue-500 dark:bg-blue-600 text-white px-4 py-2 rounded-2xl rounded-tr-sm max-w-[80%] shadow-sm">
-                        <div className="text-sm">{chat.question}</div>
-                        <div className="text-[10px] opacity-70 mt-1">
+                      <div className="bg-tint-fill text-white px-3.5 py-2 rounded-[18px] rounded-br-[6px] max-w-[80%] min-w-0">
+                        <div className="text-base break-words">{chat.question}</div>
+                        <div className="text-xs text-white/85 mt-0.5 text-right">
                           {format(chat.timestamp, 'HH:mm')}
                         </div>
                       </div>
                     </div>
                     {/* AI Response - iOS Gray Bubble */}
                     <div className="flex justify-start">
-                      <div className="bg-[rgb(var(--ios-bg-tertiary))] border border-[rgb(var(--ios-border))] text-[rgb(var(--ios-text-primary))] px-4 py-2 rounded-2xl rounded-tl-sm max-w-[85%] shadow-sm">
-                        <div className="text-sm whitespace-pre-wrap leading-relaxed">{chat.response}</div>
+                      <div className="bg-fill text-label px-3.5 py-2 rounded-[18px] rounded-bl-[6px] max-w-[85%] min-w-0">
+                        <div className="text-base whitespace-pre-wrap break-words">{chat.response}</div>
                       </div>
                     </div>
                   </div>
@@ -772,7 +772,7 @@ export default function AIFoodAssistant() {
               </div>
             )}
 
-            <div className="text-xs text-center text-gray-500">
+            <div className="text-footnote text-center text-label-2">
               {language === 'ro' 
                 ? 'Răspunsurile sunt generate de AI bazat pe regulile dietei tale actuale' 
                 : 'Responses are AI-generated based on your current diet phase rules'}

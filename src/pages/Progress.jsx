@@ -158,23 +158,50 @@ export default function Progress() {
   const latestWeight = filteredWeightEntries[0]?.weight ? parseFloat(filteredWeightEntries[0].weight) : (user?.current_weight ? parseFloat(user.current_weight) : 0);
   const weightToGo = latestWeight && user?.target_weight ? (latestWeight - parseFloat(user.target_weight)).toFixed(1) : 0;
 
+  // Chart styling (Apple HIG: label-2 axes, hairline separator grid, single tint)
+  const chartTick = { fill: 'var(--label-2)', fontSize: 12 };
+  const chartGrid = { stroke: 'var(--separator)', strokeWidth: 0.5, vertical: false };
+  const axisProps = { tick: chartTick, axisLine: false, tickLine: false };
+  const tooltipStyle = {
+    contentStyle: { backgroundColor: 'var(--cell)', border: 'none', borderRadius: '12px', boxShadow: '0 4px 16px rgba(0,0,0,0.12)', color: 'var(--label)', fontSize: '13px' },
+    itemStyle: { color: 'var(--label)' },
+    labelStyle: { color: 'var(--label-2)' },
+  };
+  const legendProps = {
+    iconSize: 10,
+    wrapperStyle: { fontSize: '13px', paddingTop: '8px' },
+    formatter: (value) => <span style={{ color: 'var(--label-2)' }}>{value}</span>,
+  };
+  const chartTitle = "flex items-center gap-2 text-lg font-semibold text-label min-w-0";
+  const chartIcon = "w-5 h-5 shrink-0 text-tint";
+  const statCard = "min-w-0";
+  const statLabel = "flex items-center gap-1.5 text-sm text-label-2 min-w-0";
+  const statValue = "flex flex-wrap items-baseline gap-x-1 mt-1 text-3xl font-bold text-label tabular-nums";
+  const statUnit = "text-base font-normal text-label-2";
+  const statMeta = "text-footnote text-label-2 mt-1 tabular-nums break-words";
+  const achRow = "flex items-center gap-3 min-h-11 px-4 py-3";
+  const achIconWrap = "w-9 h-9 shrink-0 bg-tint-soft rounded-full flex items-center justify-center";
+  const achIcon = "w-5 h-5 text-tint";
+  const achTitle = "text-base font-semibold text-label break-words";
+  const achText = "text-sm text-label-2 tabular-nums break-words";
+
   return (
-    <div className="p-4 md:p-8 min-h-screen max-w-full overflow-x-hidden">
-      <div className="max-w-7xl mx-auto space-y-6">
+    <div className="min-h-screen max-w-full overflow-x-hidden bg-grouped px-4 sm:px-6 lg:px-8 py-6">
+      <div className="max-w-5xl w-full space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold text-label break-words">
               {language === 'ro' ? 'Progresul Meu' : 'My Progress'}
             </h1>
-            <p className="text-[rgb(var(--ios-text-secondary))] mt-1">
+            <p className="text-base text-label-2 mt-1">
               {language === 'ro'
                 ? 'Urmărește evoluția și rezultatele tale'
                 : 'Track your evolution and results'}
             </p>
           </div>
           <Select value={period} onValueChange={setPeriod}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-full sm:w-48 shrink-0" aria-label={language === 'ro' ? 'Perioadă' : 'Period'}>
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -195,84 +222,68 @@ export default function Progress() {
         </div>
 
         {/* Summary Statistics Cards */}
-        <div className="grid md:grid-cols-4 gap-6">
-          <Card className="ios-card ios-shadow-lg bg-gradient-to-br from-blue-50 to-blue-100 dark:from-blue-900/30 dark:to-blue-800/30 border-[rgb(var(--ios-border))]">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
-                  <TrendingDown className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-right">
-                  <div className="text-3xl font-bold text-blue-900 dark:text-blue-100">{totalWeightLost}</div>
-                  <div className="text-sm text-blue-700 dark:text-blue-300">kg</div>
-                </div>
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+          <Card className={statCard}>
+            <CardContent className="p-4 sm:p-5">
+              <div className={statLabel}>
+                <TrendingDown className="w-4 h-4 shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Kg pierdute' : 'Weight Lost'}</span>
               </div>
-              <div className="text-sm font-medium text-blue-800 dark:text-blue-200">
-                {language === 'ro' ? 'Kg pierdute' : 'Weight Lost'}
+              <div className={statValue}>
+                <span>{totalWeightLost}</span>
+                <span className={statUnit}>kg</span>
               </div>
               {weightToGo > 0 && (
-                <div className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                <div className={statMeta}>
                   {language === 'ro' ? 'Mai ai' : 'To go'}: {weightToGo} kg
                 </div>
               )}
             </CardContent>
           </Card>
 
-          <Card className="ios-card ios-shadow-lg bg-gradient-to-br from-emerald-50 to-emerald-100 dark:from-emerald-900/30 dark:to-emerald-800/30 border-[rgb(var(--ios-border))]">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center">
-                  <UtensilsCrossed className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-right">
-                  <div className="text-3xl font-bold text-emerald-900 dark:text-emerald-100">{mealAdherence}%</div>
-                </div>
+          <Card className={statCard}>
+            <CardContent className="p-4 sm:p-5">
+              <div className={statLabel}>
+                <UtensilsCrossed className="w-4 h-4 shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Aderență mese' : 'Meal Adherence'}</span>
               </div>
-              <div className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
-                {language === 'ro' ? 'Aderență mese' : 'Meal Adherence'}
+              <div className={statValue}>
+                <span>{mealAdherence}<span className={statUnit}>%</span></span>
               </div>
-              <div className="text-xs text-emerald-600 dark:text-emerald-400 mt-1">
+              <div className={statMeta}>
                 {completedMeals}/{totalMeals} {language === 'ro' ? 'mese' : 'meals'}
               </div>
             </CardContent>
           </Card>
 
-          <Card className="ios-card ios-shadow-lg bg-gradient-to-br from-cyan-50 to-cyan-100 dark:from-cyan-900/30 dark:to-cyan-800/30 border-[rgb(var(--ios-border))]">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-12 h-12 bg-cyan-500 rounded-xl flex items-center justify-center">
-                  <Droplets className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-right">
-                  <div className="text-3xl font-bold text-cyan-900 dark:text-cyan-100">{averageWaterIntake}</div>
-                  <div className="text-sm text-cyan-700 dark:text-cyan-300">
-                    {language === 'ro' ? 'pahare' : 'glasses'}
-                  </div>
-                </div>
+          <Card className={statCard}>
+            <CardContent className="p-4 sm:p-5">
+              <div className={statLabel}>
+                <Droplets className="w-4 h-4 shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Apă/zi (medie)' : 'Water/day (avg)'}</span>
               </div>
-              <div className="text-sm font-medium text-cyan-800 dark:text-cyan-200">
-                {language === 'ro' ? 'Apă/zi (medie)' : 'Water/day (avg)'}
+              <div className={statValue}>
+                <span>{averageWaterIntake}</span>
+                <span className={statUnit}>
+                  {language === 'ro' ? 'pahare' : 'glasses'}
+                </span>
               </div>
-              <div className="text-xs text-cyan-600 dark:text-cyan-400 mt-1">
+              <div className={statMeta}>
                 {language === 'ro' ? 'Aderență' : 'Adherence'}: {waterAdherence}%
               </div>
             </CardContent>
           </Card>
 
-          <Card className="ios-card ios-shadow-lg bg-gradient-to-br from-purple-50 to-purple-100 dark:from-purple-900/30 dark:to-purple-800/30 border-[rgb(var(--ios-border))]">
-            <CardContent className="p-6">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center">
-                  <Award className="w-6 h-6 text-white" />
-                </div>
-                <div className="text-right">
-                  <div className="text-3xl font-bold text-purple-900 dark:text-purple-100">{overallAdherence}%</div>
-                </div>
+          <Card className={statCard}>
+            <CardContent className="p-4 sm:p-5">
+              <div className={statLabel}>
+                <Award className="w-4 h-4 shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Aderență totală' : 'Overall Adherence'}</span>
               </div>
-              <div className="text-sm font-medium text-purple-800 dark:text-purple-200">
-                {language === 'ro' ? 'Aderență totală' : 'Overall Adherence'}
+              <div className={statValue}>
+                <span>{overallAdherence}<span className={statUnit}>%</span></span>
               </div>
-              <div className="text-xs text-purple-600 dark:text-purple-400 mt-1">
+              <div className={statMeta}>
                 {language === 'ro' ? 'Exerciții' : 'Exercise'}: {exerciseAdherence}%
               </div>
             </CardContent>
@@ -281,58 +292,47 @@ export default function Progress() {
 
         {/* Weight Progress Chart */}
         {weightChartData.length > 0 && (
-          <Card className="ios-card ios-shadow-lg rounded-[24px] border-[rgb(var(--ios-border))]">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-                <TrendingDown className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                {language === 'ro' ? 'Evoluția greutății' : 'Weight Progress'}
+              <CardTitle className={chartTitle}>
+                <TrendingDown className={chartIcon} strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Evoluția greutății' : 'Weight Progress'}</span>
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={350}>
-                <AreaChart data={weightChartData}>
-                  <defs>
-                    <linearGradient id="colorWeight" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3}/>
-                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                    </linearGradient>
-                  </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--ios-border))" />
+            <CardContent className="px-2 sm:px-4">
+              <ResponsiveContainer width="100%" height={300}>
+                <AreaChart data={weightChartData} margin={{ top: 8, right: 12, left: -4, bottom: 0 }}>
+                  <CartesianGrid {...chartGrid} />
                   <XAxis
                     dataKey="date"
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '12px' }}
+                    {...axisProps}
+                    tickMargin={8}
+                    minTickGap={16}
                   />
                   <YAxis
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '12px' }}
+                    {...axisProps}
+                    width={44}
                     domain={user?.target_weight ? [user.target_weight - 5, 'dataMax + 2'] : ['dataMin - 2', 'dataMax + 2']}
                   />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'rgb(var(--ios-bg-primary))',
-                      border: '1px solid rgb(var(--ios-border))',
-                      borderRadius: '12px',
-                      color: 'rgb(var(--ios-text-primary))'
-                    }}
-                    itemStyle={{ color: 'rgb(var(--ios-text-primary))' }}
-                    labelStyle={{ color: 'rgb(var(--ios-text-secondary))' }}
-                  />
-                  <Legend />
+                  <Tooltip {...tooltipStyle} cursor={{ stroke: 'var(--separator)' }} />
+                  <Legend {...legendProps} />
                   <Area
                     type="monotone"
                     dataKey="weight"
-                    stroke="#3b82f6"
-                    strokeWidth={3}
-                    fill="url(#colorWeight)"
+                    stroke="var(--tint)"
+                    strokeWidth={2.5}
+                    fill="var(--tint)"
+                    fillOpacity={0.12}
+                    dot={{ fill: 'var(--tint)', stroke: 'var(--cell)', strokeWidth: 1.5, r: 3 }}
+                    activeDot={{ r: 5, fill: 'var(--tint)', stroke: 'var(--cell)' }}
                     name={language === 'ro' ? 'Greutate (kg)' : 'Weight (kg)'}
                   />
                   {user?.target_weight && (
                     <Line
                       type="monotone"
                       dataKey="target"
-                      stroke="#10b981"
-                      strokeWidth={2}
+                      stroke="var(--label-2)"
+                      strokeWidth={1.5}
                       strokeDasharray="5 5"
                       dot={false}
                       name={language === 'ro' ? 'Țintă' : 'Target'}
@@ -345,48 +345,40 @@ export default function Progress() {
         )}
 
         {/* Daily Activity Charts */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid gap-6 md:grid-cols-2">
           {/* Meals & Water */}
-          <Card className="ios-card ios-shadow-lg rounded-[24px] border-[rgb(var(--ios-border))]">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-                <UtensilsCrossed className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                {language === 'ro' ? 'Mese și hidratare zilnică' : 'Daily Meals & Hydration'}
+              <CardTitle className={chartTitle}>
+                <UtensilsCrossed className={chartIcon} strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Mese și hidratare zilnică' : 'Daily Meals & Hydration'}</span>
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={dailyCompletionData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--ios-border))" />
+            <CardContent className="px-2 sm:px-4">
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={dailyCompletionData} margin={{ top: 8, right: 16, left: -20, bottom: 0 }}>
+                  <CartesianGrid {...chartGrid} />
                   <XAxis
                     dataKey="date"
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '11px' }}
+                    {...axisProps}
+                    tickMargin={8}
+                    minTickGap={16}
                   />
                   <YAxis
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '12px' }}
+                    {...axisProps}
+                    width={44}
                   />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'rgb(var(--ios-bg-primary))',
-                      border: '1px solid rgb(var(--ios-border))',
-                      borderRadius: '12px',
-                      color: 'rgb(var(--ios-text-primary))'
-                    }}
-                    itemStyle={{ color: 'rgb(var(--ios-text-primary))' }}
-                    labelStyle={{ color: 'rgb(var(--ios-text-secondary))' }}
-                  />
-                  <Legend />
+                  <Tooltip {...tooltipStyle} cursor={{ fill: 'var(--fill)' }} />
+                  <Legend {...legendProps} />
                   <Bar
                     dataKey="meals"
-                    fill="#10b981"
+                    fill="var(--tint)"
                     radius={[4, 4, 0, 0]}
                     name={language === 'ro' ? 'Mese (max 5)' : 'Meals (max 5)'}
                   />
                   <Bar
                     dataKey="water"
-                    fill="#06b6d4"
+                    fill="var(--label-3)"
                     radius={[4, 4, 0, 0]}
                     name={language === 'ro' ? 'Apă (pahare)' : 'Water (glasses)'}
                   />
@@ -396,56 +388,48 @@ export default function Progress() {
           </Card>
 
           {/* Calories & Exercise */}
-          <Card className="ios-card ios-shadow-lg rounded-[24px] border-[rgb(var(--ios-border))]">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-                <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                {language === 'ro' ? 'Calorii și exerciții' : 'Calories & Exercise'}
+              <CardTitle className={chartTitle}>
+                <Flame className={chartIcon} strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Calorii și exerciții' : 'Calories & Exercise'}</span>
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={dailyCompletionData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--ios-border))" />
+            <CardContent className="px-2 sm:px-4">
+              <ResponsiveContainer width="100%" height={260}>
+                <BarChart data={dailyCompletionData} margin={{ top: 8, right: 4, left: -8, bottom: 0 }}>
+                  <CartesianGrid {...chartGrid} />
                   <XAxis
                     dataKey="date"
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '11px' }}
+                    {...axisProps}
+                    tickMargin={8}
+                    minTickGap={16}
                   />
                   <YAxis
                     yAxisId="left"
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '12px' }}
+                    {...axisProps}
+                    width={48}
                   />
                   <YAxis
                     yAxisId="right"
                     orientation="right"
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '12px' }}
+                    {...axisProps}
+                    width={36}
                     domain={[0, 1]}
                   />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'rgb(var(--ios-bg-primary))',
-                      border: '1px solid rgb(var(--ios-border))',
-                      borderRadius: '12px',
-                      color: 'rgb(var(--ios-text-primary))'
-                    }}
-                    itemStyle={{ color: 'rgb(var(--ios-text-primary))' }}
-                    labelStyle={{ color: 'rgb(var(--ios-text-secondary))' }}
-                  />
-                  <Legend />
+                  <Tooltip {...tooltipStyle} cursor={{ fill: 'var(--fill)' }} />
+                  <Legend {...legendProps} />
                   <Bar
                     yAxisId="left"
                     dataKey="calories"
-                    fill="#f97316"
+                    fill="var(--tint)"
                     radius={[4, 4, 0, 0]}
                     name={language === 'ro' ? 'Calorii' : 'Calories'}
                   />
                   <Bar
                     yAxisId="right"
                     dataKey="exercise"
-                    fill="#a855f7"
+                    fill="var(--label-3)"
                     radius={[4, 4, 0, 0]}
                     name={language === 'ro' ? 'Exercițiu (da/nu)' : 'Exercise (yes/no)'}
                   />
@@ -457,60 +441,52 @@ export default function Progress() {
 
         {/* Weekly Adherence */}
         {weeklyData.length > 0 && (
-          <Card className="ios-card ios-shadow-lg rounded-[24px] border-[rgb(var(--ios-border))]">
+          <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-                <Calendar className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                {language === 'ro' ? 'Aderență săptămânală (%)' : 'Weekly Adherence (%)'}
+              <CardTitle className={chartTitle}>
+                <Calendar className={chartIcon} strokeWidth={1.75} aria-hidden="true" />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Aderență săptămânală (%)' : 'Weekly Adherence (%)'}</span>
               </CardTitle>
             </CardHeader>
-            <CardContent>
-              <ResponsiveContainer width="100%" height={300}>
-                <LineChart data={weeklyData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="rgb(var(--ios-border))" />
+            <CardContent className="px-2 sm:px-4">
+              <ResponsiveContainer width="100%" height={260}>
+                <LineChart data={weeklyData} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
+                  <CartesianGrid {...chartGrid} />
                   <XAxis
                     dataKey="week"
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '12px' }}
+                    {...axisProps}
+                    tickMargin={8}
                   />
                   <YAxis
-                    stroke="rgb(var(--ios-text-secondary))"
-                    style={{ fontSize: '12px' }}
+                    {...axisProps}
+                    width={44}
                     domain={[0, 100]}
                   />
-                  <Tooltip
-                    contentStyle={{
-                      backgroundColor: 'rgb(var(--ios-bg-primary))',
-                      border: '1px solid rgb(var(--ios-border))',
-                      borderRadius: '12px',
-                      color: 'rgb(var(--ios-text-primary))'
-                    }}
-                    itemStyle={{ color: 'rgb(var(--ios-text-primary))' }}
-                    labelStyle={{ color: 'rgb(var(--ios-text-secondary))' }}
-                  />
-                  <Legend />
+                  <Tooltip {...tooltipStyle} cursor={{ stroke: 'var(--separator)' }} />
+                  <Legend {...legendProps} />
                   <Line
                     type="monotone"
                     dataKey="meals"
-                    stroke="#10b981"
-                    strokeWidth={3}
-                    dot={{ r: 5 }}
+                    stroke="var(--tint)"
+                    strokeWidth={2.5}
+                    dot={{ r: 3, fill: 'var(--tint)', strokeWidth: 0 }}
                     name={language === 'ro' ? 'Mese' : 'Meals'}
                   />
                   <Line
                     type="monotone"
                     dataKey="water"
-                    stroke="#06b6d4"
-                    strokeWidth={3}
-                    dot={{ r: 5 }}
+                    stroke="var(--label-2)"
+                    strokeWidth={2}
+                    dot={{ r: 3, fill: 'var(--label-2)', strokeWidth: 0 }}
                     name={language === 'ro' ? 'Apă' : 'Water'}
                   />
                   <Line
                     type="monotone"
                     dataKey="exercise"
-                    stroke="#a855f7"
-                    strokeWidth={3}
-                    dot={{ r: 5 }}
+                    stroke="var(--label-3)"
+                    strokeWidth={2}
+                    strokeDasharray="5 4"
+                    dot={{ r: 3, fill: 'var(--label-3)', strokeWidth: 0 }}
                     name={language === 'ro' ? 'Exerciții' : 'Exercise'}
                   />
                 </LineChart>
@@ -520,136 +496,119 @@ export default function Progress() {
         )}
 
         {/* Achievements Section */}
-        <Card className="ios-card ios-shadow-lg bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border-[rgb(var(--ios-border))]">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-              <Award className="w-5 h-5 text-amber-600 dark:text-amber-400" />
-              {language === 'ro' ? 'Realizări' : 'Achievements'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid md:grid-cols-3 gap-4">
-              {parseFloat(mealAdherence) >= 80 && (
-                <div className="bg-[rgb(var(--ios-bg-primary))] rounded-xl p-4 border-2 border-emerald-200 dark:border-emerald-800">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center">
-                      <UtensilsCrossed className="w-6 h-6 text-emerald-600 dark:text-emerald-400" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-emerald-900 dark:text-emerald-100">
-                        {language === 'ro' ? 'Mâncare Disciplinată' : 'Meal Master'}
-                      </div>
-                      <div className="text-sm text-emerald-700 dark:text-emerald-300">
-                        {mealAdherence}% {language === 'ro' ? 'aderență' : 'adherence'}
-                      </div>
-                    </div>
+        <section className="min-w-0">
+          <h2 className="ios-section-header">
+            {language === 'ro' ? 'Realizări' : 'Achievements'}
+          </h2>
+          <div className="ios-list empty:hidden">
+            {parseFloat(mealAdherence) >= 80 && (
+              <div className={achRow}>
+                <div className={achIconWrap}>
+                  <UtensilsCrossed className={achIcon} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className={achTitle}>
+                    {language === 'ro' ? 'Mâncare Disciplinată' : 'Meal Master'}
+                  </div>
+                  <div className={achText}>
+                    {mealAdherence}% {language === 'ro' ? 'aderență' : 'adherence'}
                   </div>
                 </div>
-              )}
-
-              {parseFloat(waterAdherence) >= 70 && (
-                <div className="bg-[rgb(var(--ios-bg-primary))] rounded-xl p-4 border-2 border-cyan-200 dark:border-cyan-800">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-cyan-100 dark:bg-cyan-900/50 rounded-full flex items-center justify-center">
-                      <Droplets className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-cyan-900 dark:text-cyan-100">
-                        {language === 'ro' ? 'Campion Hidratare' : 'Hydration Hero'}
-                      </div>
-                      <div className="text-sm text-cyan-700 dark:text-cyan-300">
-                        {waterAdherence}% {language === 'ro' ? 'zile cu 8+ pahare' : 'days with 8+ glasses'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {parseFloat(exerciseAdherence) >= 60 && (
-                <div className="bg-[rgb(var(--ios-bg-primary))] rounded-xl p-4 border-2 border-purple-200 dark:border-purple-800">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/50 rounded-full flex items-center justify-center">
-                      <Dumbbell className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-purple-900 dark:text-purple-100">
-                        {language === 'ro' ? 'Fitness Warrior' : 'Fitness Warrior'}
-                      </div>
-                      <div className="text-sm text-purple-700 dark:text-purple-300">
-                        {exerciseAdherence}% {language === 'ro' ? 'aderență exerciții' : 'exercise adherence'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {parseFloat(totalWeightLost) >= 2 && (
-                <div className="bg-[rgb(var(--ios-bg-primary))] rounded-xl p-4 border-2 border-blue-200 dark:border-blue-800">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/50 rounded-full flex items-center justify-center">
-                      <TrendingDown className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-blue-900 dark:text-blue-100">
-                        {language === 'ro' ? 'Scădere Notabilă' : 'Significant Loss'}
-                      </div>
-                      <div className="text-sm text-blue-700 dark:text-blue-300">
-                        {totalWeightLost} kg {language === 'ro' ? 'pierdute' : 'lost'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {parseFloat(overallAdherence) >= 75 && (
-                <div className="bg-[rgb(var(--ios-bg-primary))] rounded-xl p-4 border-2 border-amber-200 dark:border-amber-800">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-amber-100 dark:bg-amber-900/50 rounded-full flex items-center justify-center">
-                      <Award className="w-6 h-6 text-amber-600 dark:text-amber-400" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-amber-900 dark:text-amber-100">
-                        {language === 'ro' ? 'Campion Consistent' : 'Consistency Champion'}
-                      </div>
-                      <div className="text-sm text-amber-700 dark:text-amber-300">
-                        {overallAdherence}% {language === 'ro' ? 'aderență totală' : 'overall adherence'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {filteredCheckIns.length >= 7 && (
-                <div className="bg-[rgb(var(--ios-bg-primary))] rounded-xl p-4 border-2 border-pink-200 dark:border-pink-800">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-pink-100 dark:bg-pink-900/50 rounded-full flex items-center justify-center">
-                      <Calendar className="w-6 h-6 text-pink-600 dark:text-pink-400" />
-                    </div>
-                    <div>
-                      <div className="font-bold text-pink-900 dark:text-pink-100">
-                        {language === 'ro' ? 'Tracking Dedicat' : 'Dedicated Tracker'}
-                      </div>
-                      <div className="text-sm text-pink-700 dark:text-pink-300">
-                        {filteredCheckIns.length} {language === 'ro' ? 'zile înregistrate' : 'days logged'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {[mealAdherence, waterAdherence, exerciseAdherence].every(v => parseFloat(v) < 50) && (
-              <div className="text-center py-8 text-[rgb(var(--ios-text-tertiary))]">
-                <Award className="w-16 h-16 mx-auto mb-4" />
-                <p className="font-medium">
-                  {language === 'ro'
-                    ? 'Continuă să urmărești progresul pentru a debloca realizări!'
-                    : 'Keep tracking your progress to unlock achievements!'}
-                </p>
               </div>
             )}
-          </CardContent>
-        </Card>
+
+            {parseFloat(waterAdherence) >= 70 && (
+              <div className={achRow}>
+                <div className={achIconWrap}>
+                  <Droplets className={achIcon} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className={achTitle}>
+                    {language === 'ro' ? 'Campion Hidratare' : 'Hydration Hero'}
+                  </div>
+                  <div className={achText}>
+                    {waterAdherence}% {language === 'ro' ? 'zile cu 8+ pahare' : 'days with 8+ glasses'}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {parseFloat(exerciseAdherence) >= 60 && (
+              <div className={achRow}>
+                <div className={achIconWrap}>
+                  <Dumbbell className={achIcon} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className={achTitle}>
+                    {language === 'ro' ? 'Fitness Warrior' : 'Fitness Warrior'}
+                  </div>
+                  <div className={achText}>
+                    {exerciseAdherence}% {language === 'ro' ? 'aderență exerciții' : 'exercise adherence'}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {parseFloat(totalWeightLost) >= 2 && (
+              <div className={achRow}>
+                <div className={achIconWrap}>
+                  <TrendingDown className={achIcon} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className={achTitle}>
+                    {language === 'ro' ? 'Scădere Notabilă' : 'Significant Loss'}
+                  </div>
+                  <div className={achText}>
+                    {totalWeightLost} kg {language === 'ro' ? 'pierdute' : 'lost'}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {parseFloat(overallAdherence) >= 75 && (
+              <div className={achRow}>
+                <div className={achIconWrap}>
+                  <Award className={achIcon} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className={achTitle}>
+                    {language === 'ro' ? 'Campion Consistent' : 'Consistency Champion'}
+                  </div>
+                  <div className={achText}>
+                    {overallAdherence}% {language === 'ro' ? 'aderență totală' : 'overall adherence'}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {filteredCheckIns.length >= 7 && (
+              <div className={achRow}>
+                <div className={achIconWrap}>
+                  <Calendar className={achIcon} strokeWidth={1.75} aria-hidden="true" />
+                </div>
+                <div className="min-w-0">
+                  <div className={achTitle}>
+                    {language === 'ro' ? 'Tracking Dedicat' : 'Dedicated Tracker'}
+                  </div>
+                  <div className={achText}>
+                    {filteredCheckIns.length} {language === 'ro' ? 'zile înregistrate' : 'days logged'}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {[mealAdherence, waterAdherence, exerciseAdherence].every(v => parseFloat(v) < 50) && (
+            <div className="bg-cell rounded-[22px] text-center px-6 py-10 mt-3">
+              <Award className="w-12 h-12 mx-auto mb-3 text-label-3" strokeWidth={1.75} aria-hidden="true" />
+              <p className="text-lg font-semibold text-label break-words">
+                {language === 'ro'
+                  ? 'Continuă să urmărești progresul pentru a debloca realizări!'
+                  : 'Keep tracking your progress to unlock achievements!'}
+              </p>
+            </div>
+          )}
+        </section>
       </div>
     </div>
   );

@@ -1,11 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import localApi from '@/api/localClient';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Select,
@@ -34,26 +34,6 @@ import {
   Eye, Edit, Trash2, Plus, RefreshCw, DollarSign, Euro, Banknote,
   Globe, Shield, Zap, Clock, BarChart3
 } from "lucide-react";
-
-// Switch component inline since it might not exist
-const Switch = ({ id, checked, onCheckedChange, ...props }) => (
-  <button
-    type="button"
-    role="switch"
-    aria-checked={checked}
-    onClick={() => onCheckedChange?.(!checked)}
-    className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 ${
-      checked ? 'bg-emerald-600' : 'bg-gray-200'
-    }`}
-    {...props}
-  >
-    <span
-      className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
-        checked ? 'translate-x-6' : 'translate-x-1'
-      }`}
-    />
-  </button>
-);
 
 const AdminPayments = () => {
   const [activeProcessor, setActiveProcessor] = useState(null);
@@ -172,17 +152,17 @@ const AdminPayments = () => {
 
   const getStatusBadge = (status) => {
     const variants = {
-      active: { color: 'bg-green-100 text-green-800', icon: CheckCircle },
-      inactive: { color: 'bg-gray-100 text-gray-800', icon: AlertCircle },
-      error: { color: 'bg-red-100 text-red-800', icon: AlertCircle }
+      active: { color: 'text-sys-green', icon: CheckCircle },
+      inactive: { color: 'text-label-2', icon: AlertCircle },
+      error: { color: 'text-sys-red', icon: AlertCircle }
     };
     
     const variant = variants[status] || variants.inactive;
     const Icon = variant.icon;
     
     return (
-      <Badge className={variant.color}>
-        <Icon className="w-3 h-3 mr-1" />
+      <Badge className={`border-0 shadow-none bg-fill hover:bg-fill text-xs font-medium ${variant.color}`}>
+        <Icon className="w-3 h-3 mr-1" strokeWidth={1.75} aria-hidden="true" />
         {status === 'active' ? 'Activ' : status === 'inactive' ? 'Inactiv' : 'Eroare'}
       </Badge>
     );
@@ -219,89 +199,81 @@ const AdminPayments = () => {
   return (
     <div className="space-y-6">
       {/* Header cu statistici generale */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <Card className="ios-card border-none ios-shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Volum Total Luna</p>
-                <p className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">
-                  {formatCurrency(totalStats.totalVolume, 'RON')}
-                </p>
-              </div>
-              <DollarSign className="w-8 h-8 text-green-600" />
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="bg-cell rounded-[22px] p-4 min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-footnote text-label-2 break-words">Volum Total Luna</p>
+              <p className="text-2xl font-bold tabular-nums text-label truncate">
+                {formatCurrency(totalStats.totalVolume, 'RON')}
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <DollarSign className="w-[22px] h-[22px] shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+        </div>
 
-        <Card className="ios-card border-none ios-shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Tranzacții Luna</p>
-                <p className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">
-                  {totalStats.totalTransactions}
-                </p>
-              </div>
-              <BarChart3 className="w-8 h-8 text-blue-600" />
+        <div className="bg-cell rounded-[22px] p-4 min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-footnote text-label-2 break-words">Tranzacții Luna</p>
+              <p className="text-2xl font-bold tabular-nums text-label truncate">
+                {totalStats.totalTransactions}
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <BarChart3 className="w-[22px] h-[22px] shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+        </div>
 
-        <Card className="ios-card border-none ios-shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Procesatori Activi</p>
-                <p className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">
-                  {totalStats.activeProcessors}/{paymentProcessors.length}
-                </p>
-              </div>
-              <CheckCircle className="w-8 h-8 text-emerald-600" />
+        <div className="bg-cell rounded-[22px] p-4 min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-footnote text-label-2 break-words">Procesatori Activi</p>
+              <p className="text-2xl font-bold tabular-nums text-label truncate">
+                {totalStats.activeProcessors}/{paymentProcessors.length}
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <CheckCircle className="w-[22px] h-[22px] shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+        </div>
 
-        <Card className="ios-card border-none ios-shadow-lg">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Comision Mediu</p>
-                <p className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">
-                  {totalStats.avgCommission.toFixed(1)}%
-                </p>
-              </div>
-              <TrendingUp className="w-8 h-8 text-purple-600" />
+        <div className="bg-cell rounded-[22px] p-4 min-w-0">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-footnote text-label-2 break-words">Comision Mediu</p>
+              <p className="text-2xl font-bold tabular-nums text-label truncate">
+                {totalStats.avgCommission.toFixed(1)}%
+              </p>
             </div>
-          </CardContent>
-        </Card>
+            <TrendingUp className="w-[22px] h-[22px] shrink-0 text-tint" strokeWidth={1.75} aria-hidden="true" />
+          </div>
+        </div>
       </div>
 
       {/* Tab-uri principale */}
       <Tabs defaultValue="processors" className="w-full">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="processors">
-            <CreditCard className="w-4 h-4 mr-2" />
-            Procesatori
+          <TabsTrigger value="processors" className="min-w-0">
+            <CreditCard className="w-4 h-4 mr-1.5 shrink-0 hidden sm:inline" strokeWidth={1.75} aria-hidden="true" />
+            <span className="truncate">Procesatori</span>
           </TabsTrigger>
-          <TabsTrigger value="transactions">
-            <Activity className="w-4 h-4 mr-2" />
-            Tranzacții
+          <TabsTrigger value="transactions" className="min-w-0">
+            <Activity className="w-4 h-4 mr-1.5 shrink-0 hidden sm:inline" strokeWidth={1.75} aria-hidden="true" />
+            <span className="truncate">Tranzacții</span>
           </TabsTrigger>
-          <TabsTrigger value="analytics">
-            <BarChart3 className="w-4 h-4 mr-2" />
-            Analiză
+          <TabsTrigger value="analytics" className="min-w-0">
+            <BarChart3 className="w-4 h-4 mr-1.5 shrink-0 hidden sm:inline" strokeWidth={1.75} aria-hidden="true" />
+            <span className="truncate">Analiză</span>
           </TabsTrigger>
         </TabsList>
 
         {/* Tab Procesatori */}
         <TabsContent value="processors" className="space-y-4">
-          <div className="flex justify-between items-center">
-            <h3 className="text-lg font-semibold">Procesatori de Plăți</h3>
+          <div className="flex flex-wrap justify-between items-center gap-3">
+            <h3 className="text-lg font-semibold text-label min-w-0 break-words">Procesatori de Plăți</h3>
             <Dialog open={showAddProcessor} onOpenChange={setShowAddProcessor}>
               <DialogTrigger asChild>
-                <Button className="bg-emerald-600 hover:bg-emerald-700">
-                  <Plus className="w-4 h-4 mr-2" />
+                <Button>
+                  <Plus className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
                   Adaugă Procesator
                 </Button>
               </DialogTrigger>
@@ -309,8 +281,8 @@ const AdminPayments = () => {
                 <DialogHeader>
                   <DialogTitle>Adaugă Procesator de Plăți</DialogTitle>
                 </DialogHeader>
-                <div className="grid grid-cols-2 gap-4 py-4">
-                  <div className="space-y-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4">
+                  <div className="space-y-2 min-w-0">
                     <Label>Nume Procesator</Label>
                     <Select>
                       <SelectTrigger>
@@ -326,7 +298,7 @@ const AdminPayments = () => {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label>Regiune</Label>
                     <Select>
                       <SelectTrigger>
@@ -340,32 +312,32 @@ const AdminPayments = () => {
                       </SelectContent>
                     </Select>
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label>API Key</Label>
                     <Input placeholder="Introdu API Key" />
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label>Secret Key</Label>
                     <Input type="password" placeholder="Introdu Secret Key" />
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label>Webhook URL</Label>
                     <Input placeholder="https://eatnfit.app/webhooks/..." />
                   </div>
-                  <div className="space-y-2">
+                  <div className="space-y-2 min-w-0">
                     <Label>Comision (%)</Label>
                     <Input type="number" step="0.1" placeholder="2.9" />
                   </div>
-                  <div className="flex items-center space-x-2 col-span-2">
+                  <div className="flex items-center justify-between gap-3 min-h-11 sm:col-span-2">
+                    <Label htmlFor="test-mode" className="min-w-0 break-words">Mod Test (Sandbox)</Label>
                     <Switch id="test-mode" />
-                    <Label htmlFor="test-mode">Mod Test (Sandbox)</Label>
                   </div>
                 </div>
-                <div className="flex justify-end space-x-2">
-                  <Button variant="outline" onClick={() => setShowAddProcessor(false)}>
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
+                  <Button variant="secondary" onClick={() => setShowAddProcessor(false)}>
                     Anulează
                   </Button>
-                  <Button className="bg-emerald-600 hover:bg-emerald-700">
+                  <Button>
                     Salvează Procesator
                   </Button>
                 </div>
@@ -375,194 +347,182 @@ const AdminPayments = () => {
 
           <div className="grid gap-4">
             {paymentProcessors.map((processor) => (
-              <Card key={processor.id} className="ios-card border-none ios-shadow-lg">
-                <CardContent className="p-6">
-                  <div className="flex items-start justify-between mb-4">
-                    <div className="flex items-center space-x-3">
-                      <div className="text-2xl">{processor.logo}</div>
-                      <div>
-                        <h4 className="font-semibold text-lg">{processor.name}</h4>
-                        <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
-                          {getRegionFlag(processor.region)} {processor.region}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      {getStatusBadge(processor.status)}
-                      <Button variant="outline" size="sm">
-                        <Settings className="w-4 h-4" />
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
-                    <div>
-                      <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Volum Luna</p>
-                      <p className="font-semibold">{formatCurrency(processor.monthlyVolume, processor.currency)}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Tranzacții</p>
-                      <p className="font-semibold">{processor.monthlyTransactions}</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Comision</p>
-                      <p className="font-semibold">{processor.commission}%</p>
-                    </div>
-                    <div>
-                      <p className="text-sm text-[rgb(var(--ios-text-secondary))]">Ultima Tranzacție</p>
-                      <p className="font-semibold text-xs">
-                        {processor.lastTransaction ? formatDate(processor.lastTransaction) : 'N/A'}
+              <div key={processor.id} className="bg-cell rounded-[22px] p-4 sm:p-5 min-w-0">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-11 h-11 shrink-0 rounded-full bg-fill flex items-center justify-center text-footnote font-semibold text-label-2">{processor.logo}</div>
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-lg text-label truncate">{processor.name}</h4>
+                      <p className="text-sm text-label-2 truncate">
+                        {getRegionFlag(processor.region)} {processor.region}
                       </p>
                     </div>
                   </div>
-
-                  <div className="flex flex-wrap gap-2 mb-4">
-                    {processor.methods.map((method) => (
-                      <Badge key={method} variant="secondary" className="text-xs">
-                        {method}
-                      </Badge>
-                    ))}
-                  </div>
-
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center space-x-4">
-                      <span className="text-[rgb(var(--ios-text-secondary))]">
-                        API: {processor.apiKey}
-                      </span>
-                      {processor.testMode && (
-                        <Badge variant="outline" className="text-orange-600">
-                          <Zap className="w-3 h-3 mr-1" />
-                          Test Mode
-                        </Badge>
-                      )}
-                    </div>
-                    <Button variant="outline" size="sm">
-                      <Eye className="w-4 h-4 mr-1" />
-                      Detalii
+                  <div className="flex items-center gap-2 shrink-0">
+                    {getStatusBadge(processor.status)}
+                    <Button variant="secondary" size="icon" aria-label="Setări procesator">
+                      <Settings className="w-5 h-5" strokeWidth={1.75} />
                     </Button>
                   </div>
-                </CardContent>
-              </Card>
+                </div>
+
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+                  <div className="min-w-0">
+                    <p className="text-footnote text-label-2 break-words">Volum Luna</p>
+                    <p className="font-semibold tabular-nums text-label truncate">{formatCurrency(processor.monthlyVolume, processor.currency)}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-footnote text-label-2 break-words">Tranzacții</p>
+                    <p className="font-semibold tabular-nums text-label truncate">{processor.monthlyTransactions}</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-footnote text-label-2 break-words">Comision</p>
+                    <p className="font-semibold tabular-nums text-label truncate">{processor.commission}%</p>
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-footnote text-label-2 break-words">Ultima Tranzacție</p>
+                    <p className="font-semibold text-footnote tabular-nums text-label break-words">
+                      {processor.lastTransaction ? formatDate(processor.lastTransaction) : 'N/A'}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {processor.methods.map((method) => (
+                    <Badge key={method} className="border-0 shadow-none bg-fill text-label-2 text-xs font-medium hover:bg-fill">
+                      {method}
+                    </Badge>
+                  ))}
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 min-w-0">
+                    <span className="text-label-2 font-mono text-footnote truncate min-w-0">
+                      API: {processor.apiKey}
+                    </span>
+                    {processor.testMode && (
+                      <Badge className="border-0 shadow-none bg-fill text-sys-orange text-xs font-medium hover:bg-fill">
+                        <Zap className="w-3 h-3 mr-1" strokeWidth={1.75} aria-hidden="true" />
+                        Test Mode
+                      </Badge>
+                    )}
+                  </div>
+                  <Button variant="outline" size="sm">
+                    <Eye className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                    Detalii
+                  </Button>
+                </div>
+              </div>
             ))}
           </div>
         </TabsContent>
 
         {/* Tab Tranzacții */}
         <TabsContent value="transactions" className="space-y-4">
-          <Card className="ios-card border-none ios-shadow-lg">
-            <CardHeader>
-              <CardTitle className="flex items-center justify-between">
-                <span>Tranzacții Recente</span>
-                <Button variant="outline" size="sm">
-                  <RefreshCw className="w-4 h-4 mr-2" />
-                  Actualizează
-                </Button>
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID Tranzacție</TableHead>
-                    <TableHead>Procesator</TableHead>
-                    <TableHead>Client</TableHead>
-                    <TableHead>Sumă</TableHead>
-                    <TableHead>Metodă</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Data</TableHead>
-                    <TableHead>Acțiuni</TableHead>
+          <div className="bg-cell rounded-[22px] min-w-0 overflow-hidden">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-4 sm:p-5">
+              <h3 className="text-lg font-semibold text-label min-w-0 break-words">Tranzacții Recente</h3>
+              <Button variant="outline" size="sm">
+                <RefreshCw className="w-4 h-4" strokeWidth={1.75} aria-hidden="true" />
+                Actualizează
+              </Button>
+            </div>
+            <div className="overflow-x-auto">
+              <Table className="min-w-[880px]">
+                <TableHeader className="[&_tr]:border-separator">
+                  <TableRow className="sticky top-0 bg-cell border-b border-separator hover:bg-cell">
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">ID Tranzacție</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Procesator</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Client</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Sumă</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Metodă</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Status</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Data</TableHead>
+                    <TableHead className="h-auto px-4 py-3 text-footnote font-semibold text-label-2">Acțiuni</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {transactions.map((tx) => (
-                    <TableRow key={tx.id}>
-                      <TableCell className="font-mono text-sm">{tx.id}</TableCell>
-                      <TableCell>
+                    <TableRow key={tx.id} className="border-b border-separator hover:bg-transparent">
+                      <TableCell className="px-4 py-3 font-mono text-sm text-label">{tx.id}</TableCell>
+                      <TableCell className="px-4 py-3 text-sm text-label">
                         {paymentProcessors.find(p => p.id === tx.processor)?.name}
                       </TableCell>
-                      <TableCell>{tx.customer}</TableCell>
-                      <TableCell className="font-semibold">
+                      <TableCell className="px-4 py-3 text-sm text-label break-words">{tx.customer}</TableCell>
+                      <TableCell className="px-4 py-3 text-sm font-semibold tabular-nums text-label whitespace-nowrap">
                         {formatCurrency(tx.amount, tx.currency)}
                       </TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{tx.method}</Badge>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <Badge className="border-0 shadow-none bg-fill text-label-2 text-xs font-medium hover:bg-fill">{tx.method}</Badge>
                       </TableCell>
-                      <TableCell>
-                        <Badge className={
-                          tx.status === 'completed' ? 'bg-green-100 text-green-800' :
-                          tx.status === 'pending' ? 'bg-yellow-100 text-yellow-800' :
-                          'bg-red-100 text-red-800'
-                        }>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <Badge className={`border-0 shadow-none bg-fill hover:bg-fill text-xs font-medium ${
+                          tx.status === 'completed' ? 'text-sys-green' :
+                          tx.status === 'pending' ? 'text-sys-orange' :
+                          'text-sys-red'
+                        }`}>
                           {tx.status === 'completed' ? 'Completată' :
                            tx.status === 'pending' ? 'În așteptare' : 'Eșuată'}
                         </Badge>
                       </TableCell>
-                      <TableCell>{formatDate(tx.date)}</TableCell>
-                      <TableCell>
-                        <Button variant="outline" size="sm">
-                          <Eye className="w-4 h-4" />
+                      <TableCell className="px-4 py-3 text-sm tabular-nums text-label-2 whitespace-nowrap">{formatDate(tx.date)}</TableCell>
+                      <TableCell className="px-4 py-3 text-sm">
+                        <Button variant="secondary" size="icon" aria-label={`Vezi tranzacția ${tx.id}`}>
+                          <Eye className="w-5 h-5" strokeWidth={1.75} />
                         </Button>
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </TabsContent>
 
         {/* Tab Analiză */}
         <TabsContent value="analytics" className="space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Card className="ios-card border-none ios-shadow-lg">
-              <CardHeader>
-                <CardTitle>Performanță pe Procesatori</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {paymentProcessors.map((processor) => (
-                    <div key={processor.id} className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <span className="text-lg">{processor.logo}</span>
-                        <span className="font-medium">{processor.name}</span>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold">{formatCurrency(processor.monthlyVolume, processor.currency)}</p>
-                        <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
-                          {processor.monthlyTransactions} tranzacții
-                        </p>
-                      </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-cell rounded-[22px] p-4 sm:p-5 min-w-0">
+              <h3 className="text-lg font-semibold text-label mb-4 break-words">Performanță pe Procesatori</h3>
+              <div className="space-y-4">
+                {paymentProcessors.map((processor) => (
+                  <div key={processor.id} className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-9 h-9 shrink-0 rounded-full bg-fill flex items-center justify-center text-xs font-semibold text-label-2">{processor.logo}</span>
+                      <span className="font-medium text-label truncate">{processor.name}</span>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                    <div className="text-right shrink-0">
+                      <p className="font-semibold tabular-nums text-label">{formatCurrency(processor.monthlyVolume, processor.currency)}</p>
+                      <p className="text-footnote tabular-nums text-label-2">
+                        {processor.monthlyTransactions} tranzacții
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
 
-            <Card className="ios-card border-none ios-shadow-lg">
-              <CardHeader>
-                <CardTitle>Comparație Comisioane</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {paymentProcessors
-                    .sort((a, b) => a.commission - b.commission)
-                    .map((processor) => (
-                    <div key={processor.id} className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <span className="text-lg">{processor.logo}</span>
-                        <span className="font-medium">{processor.name}</span>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-lg">{processor.commission}%</p>
-                        <p className="text-sm text-[rgb(var(--ios-text-secondary))]">
-                          ~{formatCurrency(processor.monthlyVolume * processor.commission / 100, processor.currency)} taxe
-                        </p>
-                      </div>
+            <div className="bg-cell rounded-[22px] p-4 sm:p-5 min-w-0">
+              <h3 className="text-lg font-semibold text-label mb-4 break-words">Comparație Comisioane</h3>
+              <div className="space-y-4">
+                {paymentProcessors
+                  .sort((a, b) => a.commission - b.commission)
+                  .map((processor) => (
+                  <div key={processor.id} className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-9 h-9 shrink-0 rounded-full bg-fill flex items-center justify-center text-xs font-semibold text-label-2">{processor.logo}</span>
+                      <span className="font-medium text-label truncate">{processor.name}</span>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
+                    <div className="text-right shrink-0">
+                      <p className="font-semibold text-lg tabular-nums text-label">{processor.commission}%</p>
+                      <p className="text-footnote tabular-nums text-label-2">
+                        ~{formatCurrency(processor.monthlyVolume * processor.commission / 100, processor.currency)} taxe
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </TabsContent>
       </Tabs>

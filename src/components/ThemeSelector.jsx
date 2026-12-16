@@ -2,45 +2,34 @@ import React from 'react';
 import { useTheme } from './ThemeContext';
 import { Sun, Moon } from 'lucide-react';
 
+// HIG segmented control: 32px track, 44px hit region per segment
 export default function ThemeSelector() {
   const { themeMode, setThemeMode } = useTheme();
 
-  const baseBtn =
-    'flex items-center justify-center min-w-[2.1rem] h-8 rounded-full text-xs font-medium transition-colors';
-
-  const getClasses = (mode) =>
-    `${baseBtn} ${
-      themeMode === mode
-        ? 'bg-emerald-500 text-white shadow'
-        : 'text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
-    }`;
+  const options = [
+    { mode: 'auto', label: 'Auto (sistem)', content: <span className="text-footnote font-medium leading-none">Auto</span> },
+    { mode: 'light', label: 'Luminos', content: <Sun className="w-4 h-4" /> },
+    { mode: 'dark', label: 'Întunecat', content: <Moon className="w-4 h-4" /> },
+  ];
 
   return (
-    <div className="flex items-center gap-1 px-1.5 py-1 rounded-full bg-gray-100/80 dark:bg-gray-800/80 ios-glass border border-[rgb(var(--ios-border))]">
-      <button
-        type="button"
-        className={getClasses('auto')}
-        onClick={() => setThemeMode('auto')}
-        title="Auto (sistem)"
-      >
-        <span className="text-[0.7rem] leading-none">Auto</span>
-      </button>
-      <button
-        type="button"
-        className={getClasses('light')}
-        onClick={() => setThemeMode('light')}
-        title="Luminos"
-      >
-        <Sun className="w-4 h-4" />
-      </button>
-      <button
-        type="button"
-        className={getClasses('dark')}
-        onClick={() => setThemeMode('dark')}
-        title="Întunecat"
-      >
-        <Moon className="w-4 h-4" />
-      </button>
+    <div className="inline-flex items-center gap-0.5 p-0.5 rounded-[9px] bg-fill" role="radiogroup" aria-label="Aspect">
+      {options.map(({ mode, label, content }) => (
+        <button
+          key={mode}
+          type="button"
+          role="radio"
+          aria-checked={themeMode === mode}
+          aria-label={label}
+          title={label}
+          onClick={() => setThemeMode(mode)}
+          className={`relative min-w-11 h-8 px-2 rounded-[7px] flex items-center justify-center text-label transition-colors before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] ${
+            themeMode === mode ? 'bg-cell shadow-[0_1px_2px_rgba(0,0,0,0.12),0_3px_8px_rgba(0,0,0,0.06)] dark:bg-[#636366]' : ''
+          }`}
+        >
+          {content}
+        </button>
+      ))}
     </div>
   );
 }

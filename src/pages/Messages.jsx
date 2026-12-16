@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 import localApi from "@/api/localClient";
 import { api as base44 } from "@/api/apiAdapter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { MessageCircle, Send } from "lucide-react";
@@ -128,86 +127,83 @@ export default function Messages() {
   };
 
   return (
-    <div className="p-4 md:p-8 min-h-screen">
-      <div className="max-w-6xl mx-auto">
-        <div className="mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">{t('myMessages')}</h1>
-          <p className="text-gray-500 mt-1">{t('chatWithFriends')}</p>
+    <div className="px-4 sm:px-6 lg:px-8 py-6 min-h-screen bg-grouped">
+      <div className="max-w-5xl w-full space-y-6">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold text-label break-words">{t('myMessages')}</h1>
+          <p className="text-sm text-label-2 mt-1">{t('chatWithFriends')}</p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-6">
+        <div className="grid md:grid-cols-3 gap-4 md:gap-6">
           {/* Friends List */}
-          <Card className="border-none shadow-xl">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MessageCircle className="w-5 h-5 text-emerald-600" />
-                {t('friends')}
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
+          <section className="min-w-0">
+            <h2 className="ios-section-header flex items-center gap-2">
+              <MessageCircle className="w-4 h-4 text-label-2" strokeWidth={1.75} />
+              {t('friends')}
+            </h2>
+            <div className="ios-list">
               {friendships.map((friendship) => {
                 const friendEmail = getFriendEmail(friendship);
                 const friendData = getFriendData(friendEmail);
                 const unreadCount = getUnreadCount(friendEmail);
-                
+                const isSelected = selectedFriend === friendEmail;
+
                 return (
-                  <div
+                  <button
+                    type="button"
                     key={friendship.id}
                     onClick={() => setSelectedFriend(friendEmail)}
-                    className={`p-3 rounded-xl cursor-pointer transition-all ${
-                      selectedFriend === friendEmail
-                        ? 'bg-emerald-100 border-2 border-emerald-300'
-                        : 'bg-gray-50 hover:bg-gray-100'
+                    aria-pressed={isSelected}
+                    className={`w-full text-left min-h-11 px-4 py-3 transition-colors ${
+                      isSelected ? 'bg-tint-soft' : 'hover:bg-fill'
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 bg-gradient-to-br from-purple-400 to-purple-600 rounded-full flex items-center justify-center relative">
-                        <span className="text-white font-bold text-sm">
+                      <div className="w-10 h-10 bg-fill rounded-full flex items-center justify-center relative shrink-0">
+                        <span className="text-label-2 font-semibold text-callout">
                           {friendData?.full_name?.[0]?.toUpperCase() || 'U'}
                         </span>
                         {unreadCount > 0 && (
-                          <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 rounded-full flex items-center justify-center text-xs text-white font-bold">
+                          <div className="absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-sys-red rounded-full flex items-center justify-center text-xs text-white font-semibold">
                             {unreadCount}
                           </div>
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="font-medium text-gray-900 truncate">
+                        <div className="text-base font-semibold text-label truncate">
                           {friendData?.full_name}
                         </div>
-                        <div className="text-xs text-gray-500 truncate">
+                        <div className="text-footnote text-label-2 truncate">
                           {friendEmail}
                         </div>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
           {/* Chat Area */}
-          <Card className="md:col-span-2 border-none shadow-xl">
+          <div className="md:col-span-2 min-w-0 bg-cell rounded-[22px] overflow-hidden">
             {selectedFriend ? (
               <>
-                <CardHeader className="border-b">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-gradient-to-br from-emerald-400 to-emerald-600 rounded-full flex items-center justify-center">
-                      <span className="text-white font-bold">
-                        {getFriendData(selectedFriend)?.full_name?.[0]?.toUpperCase() || 'U'}
-                      </span>
-                    </div>
-                    <div>
-                      <div className="font-semibold text-gray-900">
-                        {getFriendData(selectedFriend)?.full_name}
-                      </div>
-                      <div className="text-sm text-gray-500">{selectedFriend}</div>
-                    </div>
+                <div className="flex items-center gap-3 px-4 py-3 border-b border-separator">
+                  <div className="w-11 h-11 bg-fill rounded-full flex items-center justify-center shrink-0">
+                    <span className="text-label-2 font-semibold">
+                      {getFriendData(selectedFriend)?.full_name?.[0]?.toUpperCase() || 'U'}
+                    </span>
                   </div>
-                </CardHeader>
-                <CardContent className="p-0">
+                  <div className="min-w-0">
+                    <div className="text-base font-semibold text-label truncate">
+                      {getFriendData(selectedFriend)?.full_name}
+                    </div>
+                    <div className="text-footnote text-label-2 truncate">{selectedFriend}</div>
+                  </div>
+                </div>
+                <div>
                   {/* Messages */}
-                  <div className="h-96 overflow-y-auto p-4 space-y-3">
+                  <div className="h-96 overflow-y-auto overscroll-contain px-3 py-4 space-y-2">
                     {messages.map((message) => {
                       const isOwn = message.sender_email === user?.email;
                       return (
@@ -216,15 +212,15 @@ export default function Messages() {
                           className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
                         >
                           <div
-                            className={`max-w-xs px-4 py-2 rounded-2xl ${
+                            className={`max-w-[75%] min-w-0 px-3.5 py-2 rounded-[18px] ${
                               isOwn
-                                ? 'bg-emerald-500 text-white'
-                                : 'bg-gray-100 text-gray-900'
+                                ? 'bg-tint-fill text-white rounded-br-[6px]'
+                                : 'bg-fill text-label rounded-bl-[6px]'
                             }`}
                           >
-                            <div className="text-sm">{message.content}</div>
-                            <div className={`text-xs mt-1 ${
-                              isOwn ? 'text-emerald-100' : 'text-gray-500'
+                            <div className="text-base break-words whitespace-pre-wrap">{message.content}</div>
+                            <div className={`text-xs mt-0.5 ${
+                              isOwn ? 'text-white/85 text-right' : 'text-label-2'
                             }`}>
                               {format(new Date(message.created_date), 'HH:mm', { locale: ro })}
                             </div>
@@ -235,30 +231,30 @@ export default function Messages() {
                   </div>
 
                   {/* Input */}
-                  <form onSubmit={handleSend} className="border-t p-4">
-                    <div className="flex gap-2">
+                  <form onSubmit={handleSend} className="border-t border-separator px-3 py-2">
+                    <div className="flex items-center gap-2">
                       <Input
                         value={messageText}
                         onChange={(e) => setMessageText(e.target.value)}
                         placeholder={t('typeMessage')}
-                        className="flex-1"
+                        className="flex-1 min-w-0 rounded-full"
                       />
-                      <Button type="submit" className="bg-emerald-600">
-                        <Send className="w-4 h-4" />
+                      <Button type="submit" size="icon" aria-label={t('send') || 'Send'}>
+                        <Send className="w-5 h-5" strokeWidth={1.75} />
                       </Button>
                     </div>
                   </form>
-                </CardContent>
+                </div>
               </>
             ) : (
-              <CardContent className="h-full flex items-center justify-center py-20">
-                <div className="text-center text-gray-500">
-                  <MessageCircle className="w-16 h-16 mx-auto mb-4 text-gray-300" />
-                  <p>{t('selectConversation')}</p>
+              <div className="h-full flex items-center justify-center py-16 px-4">
+                <div className="text-center">
+                  <MessageCircle className="w-12 h-12 mx-auto mb-3 text-label-3" strokeWidth={1.75} />
+                  <p className="text-lg font-semibold text-label">{t('selectConversation')}</p>
                 </div>
-              </CardContent>
+              </div>
             )}
-          </Card>
+          </div>
         </div>
       </div>
     </div>

@@ -1,16 +1,15 @@
 import React, { useState, useEffect, useMemo } from "react";
 import localApi from "@/api/localClient";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
 import { 
   Calendar as CalendarIcon, 
   CheckCircle2, 
-  Circle, 
   Shuffle,
   Save,
   X,
@@ -365,18 +364,25 @@ export default function Calendar() {
     });
   };
 
+  // Presentational styles for the day number circle (iOS Calendar style)
   const statusColors = {
-    complete: 'bg-emerald-500 text-white border-emerald-600',
-    incomplete: 'bg-red-500/20 text-red-400 border-red-600',
-    today: 'bg-blue-500 text-white border-blue-600',
-    future: 'bg-gray-700 text-gray-400 border-gray-600',
+    complete: 'bg-tint-soft text-tint-text font-semibold',
+    incomplete: 'text-sys-red',
+    today: 'bg-tint-fill text-white font-semibold',
+    future: 'text-label',
   };
 
-  const statusIcons = {
-    complete: <CheckCircle2 className="w-4 h-4" />,
-    incomplete: <Circle className="w-4 h-4" />,
-    today: <Circle className="w-4 h-4 fill-current" />,
-    future: <Circle className="w-4 h-4" />,
+  const phaseDotColors = {
+    1: 'bg-sys-orange',
+    2: 'bg-tint',
+    3: 'bg-sys-purple',
+  };
+
+  const statusLabels = {
+    complete: language === 'ro' ? 'Complet (toate mesele)' : 'Complete (all meals)',
+    incomplete: language === 'ro' ? 'Necomplet (zi trecută)' : 'Incomplete (past day)',
+    today: '',
+    future: language === 'ro' ? 'Zi viitoare' : 'Future day',
   };
 
   const meals = [
@@ -389,15 +395,13 @@ export default function Calendar() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/20">
-        <div className="text-center">
-          <div className="w-20 h-20 bg-gradient-to-br from-emerald-500 to-emerald-600 rounded-full flex items-center justify-center mx-auto mb-6 shadow-xl">
-            <Loader2 className="w-10 h-10 text-white animate-spin" />
-          </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+      <div className="min-h-[60vh] flex items-center justify-center bg-grouped px-4">
+        <div className="text-center" role="status" aria-live="polite">
+          <Loader2 className="w-8 h-8 text-tint animate-spin mx-auto mb-4" strokeWidth={1.75} />
+          <h1 className="text-lg font-semibold text-label mb-1">
             Se încarcă...
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
+          <p className="text-sm text-label-2">
             Verificăm datele tale...
           </p>
         </div>
@@ -405,18 +409,20 @@ export default function Calendar() {
     );
   }
 
+  const todayStr = format(new Date(), 'yyyy-MM-dd');
+
   return (
-    <div className="p-4 md:p-8 min-h-screen max-w-full overflow-x-hidden">
-      <div className="max-w-6xl mx-auto space-y-6">
+    <div className="min-h-screen bg-grouped max-w-full overflow-x-hidden">
+      <div className="max-w-5xl w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6">
         {/* Header with Program Lifecycle Actions */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <h1 className="text-3xl font-bold text-[rgb(var(--ios-text-primary))]">
+        <header className="space-y-4 min-w-0">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold text-label break-words">
               {language === 'ro' ? 'Calendar Program (28 Zile)' : 'Program Calendar (28 Days)'}
             </h1>
-            <p className="text-[rgb(var(--ios-text-secondary))] mt-1">
-              {language === 'ro' 
-                ? 'Selectează o zi pentru a marca mesele ca fiind completate' 
+            <p className="text-sm text-label-2 mt-1">
+              {language === 'ro'
+                ? 'Selectează o zi pentru a marca mesele ca fiind completate'
                 : 'Select a day to mark meals as completed'}
             </p>
           </div>
@@ -427,64 +433,63 @@ export default function Calendar() {
                 setRestartStartDate(format(new Date(), 'yyyy-MM-dd'));
                 setShowRestartModal(true);
               }}
-              className="btn-pill-green rounded-full px-5 h-10 shadow-sm font-semibold"
+              className="max-w-full"
             >
-              <RotateCcw className="w-4 h-4 mr-2" />
-              {language === 'ro' ? 'Ciclu Nou (28 Zile)' : 'New Cycle (28 Days)'}
+              <RotateCcw strokeWidth={1.75} />
+              <span className="truncate">{language === 'ro' ? 'Ciclu Nou (28 Zile)' : 'New Cycle (28 Days)'}</span>
             </Button>
             {hasActiveProgram && (
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => setShowAbandonModal(true)}
-                className="rounded-full px-4 h-10 border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 font-medium"
+                className="max-w-full text-sys-red"
               >
-                <Square className="w-4 h-4 mr-1.5" />
-                {language === 'ro' ? 'Abandonează Programul' : 'Abandon Program'}
+                <Square strokeWidth={1.75} />
+                <span className="truncate">{language === 'ro' ? 'Abandonează Programul' : 'Abandon Program'}</span>
               </Button>
             )}
           </div>
-        </div>
+        </header>
 
         {/* Program Lifecycle Banner */}
         {isProgramExpired && (
-          <Card className="rounded-[20px] border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-amber-500/5 to-transparent dark:from-amber-950/40 dark:via-amber-950/20 dark:to-transparent p-5 shadow-sm">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge variant="outline" className="bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/40 font-semibold px-2.5 py-0.5 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3.5 h-3.5" />
-                    {language === 'ro' ? 'Program Neterminat / Expirat' : 'Unfinished / Expired Program'}
-                  </Badge>
-                  {startDateObj && (
-                    <span className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium flex items-center gap-1">
-                      <Clock className="w-3.5 h-3.5" />
-                      {format(startDateObj, 'd MMM yyyy', { locale: ro })} — {format(addDays(startDateObj, 27), 'd MMM yyyy', { locale: ro })}
-                    </span>
-                  )}
+          <Card className="p-4 sm:p-5 min-w-0">
+            <div className="space-y-3">
+              <div className="space-y-1.5 min-w-0">
+                <div className="flex items-center gap-2 text-sys-orange font-semibold text-sm min-w-0">
+                  <AlertTriangle className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+                  <span className="min-w-0 break-words">{language === 'ro' ? 'Program Neterminat / Expirat' : 'Unfinished / Expired Program'}</span>
                 </div>
-                <p className="text-sm text-[rgb(var(--ios-text-primary))] font-medium">
-                  {language === 'ro' 
-                    ? 'Programul anterior a depășit cele 28 de zile și a rămas neterminat. Poți încheia/abandona ciclul vechi sau poți începe unul nou de azi.' 
+                {startDateObj && (
+                  <div className="text-footnote text-label-2 flex items-center gap-1.5">
+                    <Clock className="w-4 h-4 shrink-0 text-label-3" strokeWidth={1.75} />
+                    <span className="min-w-0">{format(startDateObj, 'd MMM yyyy', { locale: ro })} — {format(addDays(startDateObj, 27), 'd MMM yyyy', { locale: ro })}</span>
+                  </div>
+                )}
+                <p className="text-sm text-label break-words">
+                  {language === 'ro'
+                    ? 'Programul anterior a depășit cele 28 de zile și a rămas neterminat. Poți încheia/abandona ciclul vechi sau poți începe unul nou de azi.'
                     : 'The previous 28-day program expired and remained unfinished. You can abandon the old cycle or start a fresh one today.'}
                 </p>
               </div>
-              <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
                 <Button
+                  size="sm"
                   onClick={() => {
                     setRestartStartDate(format(new Date(), 'yyyy-MM-dd'));
                     setShowRestartModal(true);
                   }}
-                  className="btn-pill-green rounded-full px-5 h-9 text-xs shadow-sm font-semibold"
                 >
-                  <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
+                  <RotateCcw strokeWidth={1.75} />
                   {language === 'ro' ? 'Începe de Azi' : 'Start Today'}
                 </Button>
                 <Button
-                  variant="outline"
+                  size="sm"
+                  variant="secondary"
                   onClick={() => setShowAbandonModal(true)}
-                  className="rounded-full px-3.5 h-9 text-xs border-[rgb(var(--ios-border))] text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30"
+                  className="text-sys-red"
                 >
-                  <Square className="w-3.5 h-3.5 mr-1" />
+                  <Square strokeWidth={1.75} />
                   {language === 'ro' ? 'Abandonează' : 'Abandon'}
                 </Button>
               </div>
@@ -493,190 +498,182 @@ export default function Calendar() {
         )}
 
         {isProgramAbandoned && (
-          <Card className="rounded-[20px] border-blue-500/40 bg-gradient-to-r from-blue-500/10 via-blue-500/5 to-transparent dark:from-blue-950/40 dark:via-blue-950/20 dark:to-transparent p-5 shadow-sm">
-            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/40 font-semibold px-2.5 py-0.5">
-                    {language === 'ro' ? 'Fără Program Activ' : 'No Active Program'}
-                  </Badge>
+          <Card className="p-4 sm:p-5 min-w-0">
+            <div className="space-y-3">
+              <div className="space-y-1.5 min-w-0">
+                <div className="text-sm font-semibold text-label-2">
+                  {language === 'ro' ? 'Fără Program Activ' : 'No Active Program'}
                 </div>
-                <p className="text-sm text-[rgb(var(--ios-text-primary))] font-medium">
+                <p className="text-sm text-label break-words">
                   {language === 'ro'
                     ? 'Programul anterior a fost oprit/abandonat. Când ești pregătit, pornește un nou ciclu de 28 de zile.'
                     : 'The previous program was stopped/abandoned. When ready, start a new 28-day cycle.'}
                 </p>
               </div>
-              <div className="flex items-center gap-2 w-full md:w-auto shrink-0">
-                <Button
-                  onClick={() => {
-                    setRestartStartDate(format(new Date(), 'yyyy-MM-dd'));
-                    setShowRestartModal(true);
-                  }}
-                  className="btn-pill-green rounded-full px-5 h-9 text-xs shadow-sm font-semibold"
-                >
-                  <Play className="w-3.5 h-3.5 mr-1.5" />
-                  {language === 'ro' ? 'Începe ciclu nou (28 Zile)' : 'Start 28-Day Cycle'}
-                </Button>
-              </div>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setRestartStartDate(format(new Date(), 'yyyy-MM-dd'));
+                  setShowRestartModal(true);
+                }}
+                className="max-w-full"
+              >
+                <Play strokeWidth={1.75} />
+                <span className="truncate">{language === 'ro' ? 'Începe ciclu nou (28 Zile)' : 'Start 28-Day Cycle'}</span>
+              </Button>
             </div>
           </Card>
         )}
 
         {isProgramActive && (
-          <Card className="rounded-[20px] border-emerald-500/30 bg-gradient-to-r from-emerald-500/10 via-emerald-500/5 to-transparent dark:from-emerald-950/30 dark:to-transparent p-4 shadow-sm">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
-              <div className="flex items-center gap-2">
-                <Badge variant="outline" className="bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/40 font-bold px-2.5 py-0.5">
+          <Card className="p-4 min-w-0">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 min-w-0">
+                <span className="text-base font-semibold text-tint-text">
                   {language === 'ro' ? `Ziua ${daysPassed} din 28` : `Day ${daysPassed} of 28`}
-                </Badge>
+                </span>
                 {startDateObj && (
-                  <span className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
+                  <span className="text-footnote text-label-2">
                     {format(startDateObj, 'd MMM yyyy', { locale: ro })} — {format(addDays(startDateObj, 27), 'd MMM yyyy', { locale: ro })}
                   </span>
                 )}
               </div>
-              <span className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+              <span className="text-footnote text-label-2">
                 {language === 'ro' ? 'Program în derulare activă' : 'Active program in progress'}
               </span>
             </div>
           </Card>
         )}
 
-        {/* Legend */}
-        <Card className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))]">
-          <CardContent className="p-4">
-            <div className="flex flex-wrap gap-4 text-sm">
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full bg-emerald-500"></div>
-                <span className="text-[rgb(var(--ios-text-secondary))]">
-                  {language === 'ro' ? 'Complet (toate mesele)' : 'Complete (all meals)'}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full bg-red-500/20 border-2 border-red-600"></div>
-                <span className="text-[rgb(var(--ios-text-secondary))]">
-                  {language === 'ro' ? 'Necomplet (zi trecută)' : 'Incomplete (past day)'}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full border-2 border-blue-500"></div>
-                <span className="text-[rgb(var(--ios-text-secondary))]">
-                  {language === 'ro' ? 'Zi viitoare' : 'Future day'}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 rounded-full bg-blue-500"></div>
-                <span className="text-[rgb(var(--ios-text-secondary))]">
-                  {language === 'ro' ? 'Ziua Selectată' : 'Selected day'}
-                </span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
         {/* Calendar Grid */}
-        <div className="grid grid-cols-4 md:grid-cols-7 gap-3">
-          {days.map((day) => {
-            const isSelected = selectedDay?.dayNumber === day.dayNumber;
-            
-            return (
-              <Card
-                key={day.dayNumber}
-                className={`ios-card cursor-pointer hover:shadow-xl transition-all ${
-                  isSelected ? 'ring-2 ring-blue-500' : ''
-                } ${statusColors[day.status]}`}
-                onClick={() => handleDayClick(day)}
-              >
-                <CardContent className="p-4 text-center">
-                  <div className="text-xs mb-1 opacity-75">
-                    {format(day.date, 'd MMM', { locale: ro })}
-                  </div>
-                  <div className="text-2xl font-bold mb-2">
-                    {day.dayNumber}
-                  </div>
-                  {isSelected ? (
-                    <div className="text-xs font-semibold">
-                      {language === 'ro' ? 'SELECTAT' : 'SELECTED'}
-                    </div>
-                  ) : (
-                    <div className="flex justify-center">
-                      {statusIcons[day.status]}
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
+        <section className="space-y-2 min-w-0">
+          <Card className="p-1.5 sm:p-3 min-w-0">
+            <div className="grid grid-cols-4 min-[360px]:grid-cols-7 gap-y-1">
+              {days.map((day) => {
+                const isSelected = selectedDay?.dayNumber === day.dayNumber;
+                const isToday = format(day.date, 'yyyy-MM-dd') === todayStr;
+                const circleClass = isToday ? statusColors.today : statusColors[day.status];
+
+                return (
+                  <button
+                    type="button"
+                    key={day.dayNumber}
+                    onClick={() => handleDayClick(day)}
+                    aria-current={isToday ? 'date' : undefined}
+                    aria-label={`${language === 'ro' ? 'Ziua' : 'Day'} ${day.dayNumber}, ${format(day.date, 'd MMMM yyyy', { locale: ro })}${statusLabels[day.status] ? `, ${statusLabels[day.status]}` : ''}`}
+                    className="flex flex-col items-center justify-start gap-0.5 min-w-0 min-h-[64px] py-1.5 rounded-[12px] transition-colors hover:bg-fill active:bg-fill-2"
+                  >
+                    <span className="text-xs text-label-2 truncate max-w-full">
+                      {format(day.date, 'd MMM', { locale: ro })}
+                    </span>
+                    <span
+                      className={`w-9 h-9 rounded-full flex items-center justify-center text-base ${circleClass} ${
+                        isSelected ? 'ring-2 ring-tint ring-offset-2 ring-offset-card' : ''
+                      }`}
+                    >
+                      {day.dayNumber}
+                    </span>
+                    <span className={`w-1.5 h-1.5 rounded-full ${phaseDotColors[day.phase] || 'bg-label-3'}`} aria-hidden="true" />
+                    {isSelected && (
+                      <span className="sr-only">{language === 'ro' ? 'SELECTAT' : 'SELECTED'}</span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </Card>
+
+          {/* Legend */}
+          <div className="flex flex-wrap gap-x-4 gap-y-2 px-1 text-footnote text-label-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-4 h-4 rounded-full bg-tint-soft ring-1 ring-tint shrink-0" aria-hidden="true" />
+              <span>{language === 'ro' ? 'Complet (toate mesele)' : 'Complete (all meals)'}</span>
+            </div>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-4 h-4 rounded-full ring-1 ring-sys-red shrink-0" aria-hidden="true" />
+              <span>{language === 'ro' ? 'Necomplet (zi trecută)' : 'Incomplete (past day)'}</span>
+            </div>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-4 h-4 rounded-full ring-1 ring-separator shrink-0" aria-hidden="true" />
+              <span>{language === 'ro' ? 'Zi viitoare' : 'Future day'}</span>
+            </div>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="w-4 h-4 rounded-full ring-2 ring-tint ring-offset-1 ring-offset-grouped shrink-0" aria-hidden="true" />
+              <span>{language === 'ro' ? 'Ziua Selectată' : 'Selected day'}</span>
+            </div>
+            {[1, 2, 3].map((p) => (
+              <div key={p} className="flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${phaseDotColors[p]}`} aria-hidden="true" />
+                <span>{language === 'ro' ? 'Faza' : 'Phase'} {p}</span>
+              </div>
+            ))}
+          </div>
+        </section>
 
         {/* Quick Actions Dialog (pentru zile trecute) */}
         <Dialog open={showQuickActionDialog} onOpenChange={setShowQuickActionDialog}>
           <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <CalendarIcon className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                {language === 'ro' ? 'Zi Trecută' : 'Past Day'} - {pendingDay && format(pendingDay.date, 'd MMMM yyyy', { locale: ro })}
+              <DialogTitle className="flex items-center gap-2 text-left">
+                <CalendarIcon className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                <span className="min-w-0 break-words">
+                  {language === 'ro' ? 'Zi Trecută' : 'Past Day'} - {pendingDay && format(pendingDay.date, 'd MMMM yyyy', { locale: ro })}
+                </span>
               </DialogTitle>
             </DialogHeader>
 
-            <div className="space-y-3 mt-4">
-              <p className="text-sm text-[rgb(var(--ios-text-secondary))] mb-4">
-                {language === 'ro' 
-                  ? 'Alege o acțiune rapidă sau editează manual:' 
+            <div className="space-y-3">
+              <p className="text-sm text-label-2">
+                {language === 'ro'
+                  ? 'Alege o acțiune rapidă sau editează manual:'
                   : 'Choose a quick action or edit manually:'}
               </p>
 
               {/* Marchează Zi Completă */}
               <Button
                 onClick={handleMarkDayComplete}
-                className="w-full h-auto py-4 bg-gradient-to-r from-emerald-500 to-green-600 hover:from-emerald-600 hover:to-green-700"
+                size="lg"
+                className="w-full h-auto py-3 justify-start whitespace-normal"
                 disabled={updateCheckInMutation.isPending}
               >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2 className="w-6 h-6" />
-                    <div className="text-left">
-                      <div className="font-bold">
-                        {language === 'ro' ? 'Marchează Completă' : 'Mark Complete'}
-                      </div>
-                      <div className="text-xs opacity-90">
-                        {language === 'ro' ? 'Toate mesele + exercițiu bifate' : 'All meals + exercise checked'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <CheckCircle2 strokeWidth={1.75} />
+                <span className="text-left min-w-0">
+                  <span className="block font-semibold">
+                    {language === 'ro' ? 'Marchează Completă' : 'Mark Complete'}
+                  </span>
+                  <span className="block text-footnote font-normal opacity-90">
+                    {language === 'ro' ? 'Toate mesele + exercițiu bifate' : 'All meals + exercise checked'}
+                  </span>
+                </span>
               </Button>
 
               {/* Șterge Tot */}
               <Button
                 onClick={handleClearDay}
-                variant="destructive"
-                className="w-full h-auto py-4"
+                variant="secondary"
+                size="lg"
+                className="w-full h-auto py-3 justify-start whitespace-normal text-sys-red"
                 disabled={updateCheckInMutation.isPending}
               >
-                <div className="flex items-center justify-between w-full">
-                  <div className="flex items-center gap-3">
-                    <Trash2 className="w-6 h-6" />
-                    <div className="text-left">
-                      <div className="font-bold">
-                        {language === 'ro' ? 'Șterge Tot' : 'Clear All'}
-                      </div>
-                      <div className="text-xs opacity-90">
-                        {language === 'ro' ? 'Resetează ziua completă' : 'Reset entire day'}
-                      </div>
-                    </div>
-                  </div>
-                </div>
+                <Trash2 strokeWidth={1.75} />
+                <span className="text-left min-w-0">
+                  <span className="block font-semibold">
+                    {language === 'ro' ? 'Șterge Tot' : 'Clear All'}
+                  </span>
+                  <span className="block text-footnote font-normal">
+                    {language === 'ro' ? 'Resetează ziua completă' : 'Reset entire day'}
+                  </span>
+                </span>
               </Button>
 
               {/* Editare Manuală */}
               <Button
                 onClick={handleOpenEditDialog}
                 variant="outline"
-                className="w-full flex items-center justify-center gap-2"
+                size="lg"
+                className="w-full"
               >
-                <Edit3 className="w-4 h-4" />
+                <Edit3 strokeWidth={1.75} />
                 <span>{language === 'ro' ? 'Editare Manuală' : 'Manual Edit'}</span>
               </Button>
 
@@ -699,103 +696,116 @@ export default function Calendar() {
         <Dialog open={selectedDay !== null} onOpenChange={() => setSelectedDay(null)}>
           <DialogContent className="max-w-2xl">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <CalendarIcon className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                {language === 'ro' ? 'Ziua' : 'Day'} {selectedDay?.dayNumber} - {selectedDay && format(selectedDay.date, 'EEEE, d MMMM yyyy', { locale: ro })}
+              <DialogTitle className="flex items-start gap-2 text-left">
+                <CalendarIcon className="w-5 h-5 text-tint shrink-0 mt-0.5" strokeWidth={1.75} />
+                <span className="min-w-0 break-words">
+                  {language === 'ro' ? 'Ziua' : 'Day'} {selectedDay?.dayNumber} - {selectedDay && format(selectedDay.date, 'EEEE, d MMMM yyyy', { locale: ro })}
+                </span>
               </DialogTitle>
-              <div className="text-sm text-[rgb(var(--ios-text-secondary))]">
-                Faza {selectedDay?.phase} • 
-                {selectedDay?.phase === 1 && (language === 'ro' ? ' Destresare' : ' Unwind')}
-                {selectedDay?.phase === 2 && (language === 'ro' ? ' Deblocare' : ' Unlock')}
-                {selectedDay?.phase === 3 && (language === 'ro' ? ' Ardere' : ' Unleash')}
+              <div className="text-sm text-label-2 flex items-center gap-2 text-left">
+                <span className={`w-2 h-2 rounded-full shrink-0 ${phaseDotColors[selectedDay?.phase] || 'bg-label-3'}`} aria-hidden="true" />
+                <span>
+                  Faza {selectedDay?.phase} •
+                  {selectedDay?.phase === 1 && (language === 'ro' ? ' Destresare' : ' Unwind')}
+                  {selectedDay?.phase === 2 && (language === 'ro' ? ' Deblocare' : ' Unlock')}
+                  {selectedDay?.phase === 3 && (language === 'ro' ? ' Ardere' : ' Unleash')}
+                </span>
               </div>
             </DialogHeader>
 
             {editingCheckIn && (
-              <div className="space-y-4 mt-4">
+              <div className="space-y-4 min-w-0">
                 {/* Meals List */}
-                {meals.map((meal) => {
-                  const isCompleted = editingCheckIn[meal.key];
-                  const selectedOption = editingCheckIn[meal.optionKey];
-                  
-                  return (
-                    <div key={meal.key} className="p-4 bg-[rgb(var(--ios-bg-tertiary))] rounded-[14px] border border-[rgb(var(--ios-border))]">
-                      <div className="flex items-center justify-between gap-3">
-                        <div className="flex items-center gap-3 flex-1">
-                          <button
-                            onClick={() => handleMealToggle(meal.key)}
-                            className={`w-8 h-8 rounded-full border-2 flex items-center justify-center transition-all ${
-                              isCompleted 
-                                ? 'bg-emerald-500 border-emerald-600' 
-                                : 'border-gray-400 dark:border-gray-600'
+                <div className="rounded-[14px] bg-cell-2 overflow-hidden divide-y divide-separator">
+                  {meals.map((meal) => {
+                    const isCompleted = editingCheckIn[meal.key];
+                    const selectedOption = editingCheckIn[meal.optionKey];
+
+                    return (
+                      <div key={meal.key} className="flex items-center gap-2 pl-1 pr-3 py-2 min-h-11">
+                        <button
+                          type="button"
+                          onClick={() => handleMealToggle(meal.key)}
+                          aria-pressed={!!isCompleted}
+                          aria-label={meal.label}
+                          className="w-11 h-11 shrink-0 flex items-center justify-center rounded-full"
+                        >
+                          <span
+                            className={`w-[26px] h-[26px] rounded-full flex items-center justify-center transition-colors ${
+                              isCompleted
+                                ? 'bg-tint-fill text-white'
+                                : 'border-[1.5px] border-label-3'
                             }`}
                           >
-                            {isCompleted && <CheckCircle2 className="w-5 h-5 text-white" />}
-                          </button>
-                          
-                          <div className="flex-1">
-                            <div className="font-semibold text-[rgb(var(--ios-text-primary))]">
-                              {meal.label}
-                            </div>
-                            {selectedOption && (
-                              <div className="text-sm text-emerald-600 dark:text-emerald-400 mt-1 flex items-center gap-1">
-                                <Check className="w-3.5 h-3.5" />
-                                <span>{selectedOption}</span>
-                              </div>
-                            )}
-                            {!selectedOption && (
-                              <div className="text-xs text-[rgb(var(--ios-text-tertiary))] mt-1">
-                                {language === 'ro' ? 'Nicio opțiune selectată' : 'No option selected'}
-                              </div>
-                            )}
+                            {isCompleted && <Check className="w-4 h-4" strokeWidth={2.5} />}
+                          </span>
+                        </button>
+
+                        <div className="flex-1 min-w-0">
+                          <div className="text-base font-semibold text-label truncate">
+                            {meal.label}
                           </div>
+                          {selectedOption && (
+                            <div className="text-footnote text-tint-text flex items-start gap-1 min-w-0">
+                              <Check className="w-3.5 h-3.5 shrink-0 mt-0.5" strokeWidth={2} />
+                              <span className="min-w-0 break-words">{selectedOption}</span>
+                            </div>
+                          )}
+                          {!selectedOption && (
+                            <div className="text-footnote text-label-2">
+                              {language === 'ro' ? 'Nicio opțiune selectată' : 'No option selected'}
+                            </div>
+                          )}
                         </div>
 
                         <Button
                           variant="outline"
                           size="sm"
                           onClick={() => handleRandomMeal(meal.type, meal.optionKey)}
-                          className="flex-shrink-0"
+                          className="shrink-0 px-3 min-[400px]:px-4"
+                          aria-label={language === 'ro' ? 'Aleatoriu' : 'Random'}
                         >
-                          <Shuffle className="w-4 h-4 mr-1" />
-                          {language === 'ro' ? 'Aleatoriu' : 'Random'}
+                          <Shuffle strokeWidth={1.75} />
+                          <span className="hidden min-[400px]:inline">{language === 'ro' ? 'Aleatoriu' : 'Random'}</span>
                         </Button>
                       </div>
-                    </div>
-                  );
-                })}
+                    );
+                  })}
+                </div>
 
                 {/* Save/Cancel Buttons */}
-                <div className="flex gap-3 mt-6">
+                <div className="flex gap-3">
                   <Button
-                    variant="outline"
+                    variant="secondary"
                     onClick={() => {
                       setSelectedDay(null);
                       setEditingCheckIn(null);
                     }}
-                    className="flex-1"
+                    className="flex-1 min-w-0"
                   >
-                    <X className="w-4 h-4 mr-2" />
-                    {language === 'ro' ? 'Anulează' : 'Cancel'}
+                    <X strokeWidth={1.75} />
+                    <span className="truncate">{language === 'ro' ? 'Anulează' : 'Cancel'}</span>
                   </Button>
                   <Button
                     onClick={handleSave}
                     disabled={updateCheckInMutation.isPending}
-                    className="flex-1 bg-gradient-to-r from-emerald-500 to-emerald-600"
+                    className="flex-1 min-w-0"
                   >
-                    <Save className="w-4 h-4 mr-2" />
-                    {updateCheckInMutation.isPending 
-                      ? (language === 'ro' ? 'Se salvează...' : 'Saving...') 
-                      : (language === 'ro' ? 'Salvează' : 'Save')}
+                    <Save strokeWidth={1.75} />
+                    <span className="truncate">
+                      {updateCheckInMutation.isPending
+                        ? (language === 'ro' ? 'Se salvează...' : 'Saving...')
+                        : (language === 'ro' ? 'Salvează' : 'Save')}
+                    </span>
                   </Button>
                 </div>
 
                 {/* Info */}
-                <div className="text-xs text-[rgb(var(--ios-text-tertiary))] text-center pt-2 border-t border-[rgb(var(--ios-border))] flex items-center justify-center gap-1.5">
-                  <Save className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>
-                    {language === 'ro' 
-                      ? 'Modificările se salvează automat în baza de date locală' 
+                <div className="text-footnote text-label-2 text-center flex items-center justify-center gap-1.5">
+                  <Save className="w-4 h-4 text-label-3 shrink-0" strokeWidth={1.75} />
+                  <span className="min-w-0">
+                    {language === 'ro'
+                      ? 'Modificările se salvează automat în baza de date locală'
                       : 'Changes are automatically saved to database'}
                   </span>
                 </div>
@@ -806,22 +816,22 @@ export default function Calendar() {
 
         {/* MODAL: START / RESTART PROGRAM (28 ZILE) */}
         <Dialog open={showRestartModal} onOpenChange={setShowRestartModal}>
-          <DialogContent className="max-w-md rounded-[24px]">
+          <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl font-bold">
-                <RotateCcw className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                {language === 'ro' ? 'Începe un ciclu nou (28 Zile)' : 'Start a New 28-Day Cycle'}
+              <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-left">
+                <RotateCcw className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Începe un ciclu nou (28 Zile)' : 'Start a New 28-Day Cycle'}</span>
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-left">
                 {language === 'ro'
                   ? 'Setează data de început pentru noul tău program de 28 de zile (Fast Metabolism Diet).'
                   : 'Set the starting date for your new 28-day program (Fast Metabolism Diet).'}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 my-2">
+            <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="restart-date" className="text-sm font-semibold text-[rgb(var(--ios-text-primary))]">
+                <Label htmlFor="restart-date" className="text-sm font-semibold text-label">
                   {language === 'ro' ? 'Data de început (Ziua 1)' : 'Start Date (Day 1)'}
                 </Label>
                 <Input
@@ -829,55 +839,52 @@ export default function Calendar() {
                   type="date"
                   value={restartStartDate}
                   onChange={(e) => setRestartStartDate(e.target.value)}
-                  className="rounded-xl border-[rgb(var(--ios-border))]"
                 />
-                <p className="text-xs text-[rgb(var(--ios-text-tertiary))]">
+                <p className="text-footnote text-label-2">
                   {language === 'ro' ? 'Implicit este selectată data de azi.' : 'Today is selected by default.'}
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-[rgb(var(--ios-border))] flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  id="clear-checkins-restart"
-                  checked={clearCheckinsOnRestart}
-                  onChange={(e) => setClearCheckinsOnRestart(e.target.checked)}
-                  className="mt-0.5 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer"
-                />
-                <label htmlFor="clear-checkins-restart" className="text-xs text-[rgb(var(--ios-text-secondary))] cursor-pointer">
-                  <span className="font-semibold text-[rgb(var(--ios-text-primary))] block">
+              <div className="p-4 rounded-[14px] bg-cell-2 flex items-center gap-3">
+                <label htmlFor="clear-checkins-restart" className="flex-1 min-w-0 text-footnote text-label-2 cursor-pointer">
+                  <span className="text-base font-semibold text-label block">
                     {language === 'ro' ? 'Start curat (recomandat)' : 'Clean start (recommended)'}
                   </span>
                   {language === 'ro'
                     ? 'Șterge bifele și mesele din ciclul anterior pentru a începe cu un calendar proaspăt.'
                     : 'Clear meal check-ins from the previous cycle to start with a fresh calendar.'}
                 </label>
+                <Switch
+                  id="clear-checkins-restart"
+                  checked={clearCheckinsOnRestart}
+                  onCheckedChange={(checked) => setClearCheckinsOnRestart(checked)}
+                />
               </div>
             </div>
 
-            <div className="flex gap-2 justify-end pt-3 border-t border-[rgb(var(--ios-border))]">
+            <div className="flex gap-3">
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => setShowRestartModal(false)}
                 disabled={isActionLoading}
-                className="rounded-full px-5"
+                className="flex-1 min-w-0"
               >
                 {language === 'ro' ? 'Anulează' : 'Cancel'}
               </Button>
               <Button
                 onClick={handleRestartProgram}
                 disabled={isActionLoading || !restartStartDate}
-                className="btn-pill-green rounded-full px-5 shadow-sm"
+                className="flex-1 min-w-0"
               >
                 {isActionLoading ? (
                   <>
-                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    {language === 'ro' ? 'Se pornește...' : 'Starting...'}
+                    <RefreshCw className="animate-spin" strokeWidth={1.75} />
+                    <span className="truncate">{language === 'ro' ? 'Se pornește...' : 'Starting...'}</span>
                   </>
                 ) : (
                   <>
-                    <Check className="w-4 h-4 mr-1.5" />
-                    {language === 'ro' ? 'Pornește Ciclul' : 'Start Cycle'}
+                    <Check strokeWidth={1.75} />
+                    <span className="truncate">{language === 'ro' ? 'Pornește Ciclul' : 'Start Cycle'}</span>
                   </>
                 )}
               </Button>
@@ -887,73 +894,72 @@ export default function Calendar() {
 
         {/* MODAL: ABANDON PROGRAM */}
         <Dialog open={showAbandonModal} onOpenChange={setShowAbandonModal}>
-          <DialogContent className="max-w-md rounded-[24px]">
+          <DialogContent className="max-w-md">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-xl font-bold text-red-600 dark:text-red-400">
-                <Square className="w-5 h-5" />
-                {language === 'ro' ? 'Abandonează / Încheie Programul' : 'Abandon / End Program'}
+              <DialogTitle className="flex items-center gap-2 text-lg font-semibold text-sys-red text-left">
+                <Square className="w-5 h-5 shrink-0" strokeWidth={1.75} />
+                <span className="min-w-0 break-words">{language === 'ro' ? 'Abandonează / Încheie Programul' : 'Abandon / End Program'}</span>
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-left">
                 {language === 'ro'
                   ? 'Programul tău curent va fi oprit așa cum a rămas (neterminat). Nu vei mai avea un ciclu activ.'
                   : 'Your current program will be stopped as it was left (unfinished). You will no longer have an active cycle.'}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 my-2">
-              <div className="p-3.5 rounded-xl bg-red-50 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 space-y-1 text-xs text-red-700 dark:text-red-300">
-                <div className="font-semibold text-sm">
+            <div className="space-y-4">
+              <div className="p-4 rounded-[14px] bg-cell-2 space-y-1.5 text-sm text-label">
+                <div className="font-semibold">
                   {language === 'ro' ? 'Ce se va întâmpla:' : 'What will happen:'}
                 </div>
-                <ul className="list-disc list-inside space-y-0.5 text-xs">
+                <ul className="list-disc pl-5 space-y-1 text-sm text-label-2">
                   <li>{language === 'ro' ? 'Ciclul vechi este arhivat ca abandonat/încheiat.' : 'The old cycle is archived as abandoned/ended.'}</li>
                   <li>{language === 'ro' ? 'Zilele trecute nu vor mai fi marcate cu erori roșii.' : 'Past days will no longer show red incomplete errors.'}</li>
                   <li>{language === 'ro' ? 'Poți începe oricând un ciclu nou de la Ziua 1.' : 'You can start a new cycle from Day 1 at any time.'}</li>
                 </ul>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-gray-50 dark:bg-gray-800/50 border border-[rgb(var(--ios-border))] flex items-start gap-3">
-                <input
-                  type="checkbox"
-                  id="clear-checkins-abandon"
-                  checked={clearCheckinsOnAbandon}
-                  onChange={(e) => setClearCheckinsOnAbandon(e.target.checked)}
-                  className="mt-0.5 rounded border-gray-300 text-red-600 focus:ring-red-500 w-4 h-4 cursor-pointer"
-                />
-                <label htmlFor="clear-checkins-abandon" className="text-xs text-[rgb(var(--ios-text-secondary))] cursor-pointer">
-                  <span className="font-semibold text-[rgb(var(--ios-text-primary))] block">
+              <div className="p-4 rounded-[14px] bg-cell-2 flex items-center gap-3">
+                <label htmlFor="clear-checkins-abandon" className="flex-1 min-w-0 text-footnote text-label-2 cursor-pointer">
+                  <span className="text-base font-semibold text-label block">
                     {language === 'ro' ? 'Curăță istoricul meselor din acest program' : 'Clear meal history from this program'}
                   </span>
                   {language === 'ro'
                     ? 'Opțional: elimină bifele de mese asociate acestui ciclu abandonat.'
                     : 'Optional: clear meal check-ins associated with this abandoned cycle.'}
                 </label>
+                <Switch
+                  id="clear-checkins-abandon"
+                  checked={clearCheckinsOnAbandon}
+                  onCheckedChange={(checked) => setClearCheckinsOnAbandon(checked)}
+                />
               </div>
             </div>
 
-            <div className="flex gap-2 justify-end pt-3 border-t border-[rgb(var(--ios-border))]">
+            <div className="flex gap-3">
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => setShowAbandonModal(false)}
                 disabled={isActionLoading}
-                className="rounded-full px-5"
+                className="flex-1 min-w-0"
               >
                 {language === 'ro' ? 'Anulează' : 'Cancel'}
               </Button>
               <Button
+                variant="destructive"
                 onClick={handleAbandonProgram}
                 disabled={isActionLoading}
-                className="rounded-full px-5 bg-red-600 hover:bg-red-700 text-white font-semibold shadow-sm"
+                className="flex-1 min-w-0"
               >
                 {isActionLoading ? (
                   <>
-                    <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    {language === 'ro' ? 'Se procesează...' : 'Processing...'}
+                    <RefreshCw className="animate-spin" strokeWidth={1.75} />
+                    <span className="truncate">{language === 'ro' ? 'Se procesează...' : 'Processing...'}</span>
                   </>
                 ) : (
                   <>
-                    <Square className="w-4 h-4 mr-1.5" />
-                    {language === 'ro' ? 'Confirmă Abandonarea' : 'Confirm Abandon'}
+                    <Square strokeWidth={1.75} />
+                    <span className="truncate">{language === 'ro' ? 'Confirmă Abandonarea' : 'Confirm Abandon'}</span>
                   </>
                 )}
               </Button>
@@ -962,15 +968,12 @@ export default function Calendar() {
         </Dialog>
 
         {/* Info */}
-        <Card className="ios-card ios-shadow-lg rounded-[20px] border-[rgb(var(--ios-border))]">
-          <CardContent className="p-6 text-center text-[rgb(var(--ios-text-secondary))]">
-            {language === 'ro' 
-              ? 'Calendarul afișează progresul pe întregul ciclu de 28 de zile. Click pe o zi pentru a o edita.' 
-              : 'Calendar displays progress for the entire 28-day cycle. Click on a day to edit it.'}
-          </CardContent>
-        </Card>
+        <p className="text-footnote text-label-2 text-center px-4">
+          {language === 'ro'
+            ? 'Calendarul afișează progresul pe întregul ciclu de 28 de zile. Click pe o zi pentru a o edita.'
+            : 'Calendar displays progress for the entire 28-day cycle. Click on a day to edit it.'}
+        </p>
       </div>
     </div>
   );
 }
-

@@ -2,7 +2,6 @@ import React, { useState, useEffect, useMemo, useCallback } from "react";
 import localApi from "@/api/localClient";
 import { api as base44 } from "@/api/apiAdapter"; // Pentru compatibilitate cu cod vechi
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import {
@@ -41,9 +40,9 @@ import { getPhaseInfo, getCurrentPhase, isRecipeValidForPhase } from "../utils/p
 const getPhaseInfoWithColors = (phase, language) => {
   const baseInfo = getPhaseInfo(phase, language);
   const colorMap = {
-    1: { color: "from-red-400 to-orange-500", bgColor: "bg-orange-50", textColor: "text-orange-700" },
-    2: { color: "from-emerald-400 to-green-600", bgColor: "bg-emerald-50", textColor: "text-emerald-700" },
-    3: { color: "from-purple-400 to-pink-500", bgColor: "bg-purple-50", textColor: "text-purple-700" }
+    1: { color: "bg-sys-orange", bgColor: "bg-fill", textColor: "text-sys-orange" },
+    2: { color: "bg-tint", bgColor: "bg-fill", textColor: "text-tint-text" },
+    3: { color: "bg-sys-purple", bgColor: "bg-fill", textColor: "text-sys-purple" }
   };
   
   // Extract localized strings from baseInfo
@@ -801,314 +800,320 @@ export default function DailyPlan() {
   }), []);
 
   return (
-    <div className="p-4 md:p-8 min-h-screen max-w-full overflow-x-hidden">
-      <div className="max-w-4xl mx-auto space-y-6">
+    <div className="px-4 sm:px-6 lg:px-8 py-6 min-h-screen max-w-full overflow-x-hidden bg-grouped">
+      <div className="max-w-5xl w-full space-y-6">
         {/* Header with Date Navigation */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-[rgb(var(--ios-text-primary))]">{language === 'ro' ? 'Planul Zilei' : 'Daily Plan'}</h1>
-            <p className="text-xs sm:text-sm text-[rgb(var(--ios-text-secondary))] mt-0.5 sm:mt-1 capitalize">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-3xl font-bold text-label break-words">{language === 'ro' ? 'Planul Zilei' : 'Daily Plan'}</h1>
+            <p className="text-sm text-label-2 mt-1 capitalize">
               {format(selectedDate, "EEEE, d MMMM yyyy", { locale: language === 'ro' ? ro : enUS })}
             </p>
           </div>
-          <div className="flex items-center gap-1.5 sm:gap-2 self-start sm:self-auto">
+          <div className="flex items-center gap-2 self-start sm:self-auto">
             <Button
-              variant="outline"
+              variant="secondary"
               size="icon"
               onClick={() => setShowPreferencesModal(true)}
               title={language === 'ro' ? 'Preferințe alimentare' : 'Dietary preferences'}
-              className="border-[rgb(var(--ios-border))]"
+              aria-label={language === 'ro' ? 'Preferințe alimentare' : 'Dietary preferences'}
             >
-              <Settings className="w-4 h-4" />
+              <Settings className="text-label-2" strokeWidth={1.75} />
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="icon"
               onClick={() => setSelectedDate(addDays(selectedDate, -1))}
               disabled={user?.start_date && differenceInDays(selectedDate, new Date(user.start_date)) <= 0}
-              className="border-[rgb(var(--ios-border))]"
+              aria-label={language === 'ro' ? 'Ziua anterioară' : 'Previous day'}
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="text-tint" strokeWidth={1.75} />
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
+              size="sm"
               onClick={() => setSelectedDate(new Date())}
-              className="border-[rgb(var(--ios-border))]"
             >
               {t('today')}
             </Button>
             <Button
-              variant="outline"
+              variant="secondary"
               size="icon"
               onClick={() => setSelectedDate(addDays(selectedDate, 1))}
               disabled={differenceInDays(selectedDate, new Date()) >= 0}
-              className="border-[rgb(var(--ios-border))]"
+              aria-label={language === 'ro' ? 'Ziua următoare' : 'Next day'}
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="text-tint" strokeWidth={1.75} />
             </Button>
           </div>
         </div>
 
         {/* Dietary Preferences Badge */}
         {(user?.is_vegetarian || user?.is_vegan || (user?.allergies && user.allergies.length > 0) || (user?.favorite_foods && user.favorite_foods.length > 0)) && (
-          <Card className="border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-900/20">
-            <CardContent className="p-4">
-              <div className="flex items-center gap-2 flex-wrap">
-                <Leaf className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span className="text-sm font-medium text-emerald-800 dark:text-emerald-200">
-                  {language === 'ro' ? 'Filtre active:' : 'Active filters:'}
-                </span>
-                {user.is_vegan && (
-                  <Badge className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200">
-                    {language === 'ro' ? 'Vegan' : 'Vegan'}
-                  </Badge>
-                )}
-                {user.is_vegetarian && !user.is_vegan && (
-                  <Badge className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200">
-                    {language === 'ro' ? 'Vegetarian' : 'Vegetarian'}
-                  </Badge>
-                )}
-                {user.allergies && user.allergies.map(allergy => (
-                  <Badge key={allergy} className="bg-orange-100 dark:bg-orange-900/50 text-orange-800 dark:text-orange-200">
-                    {language === 'ro' ? 'Fără' : 'No'} {allergy}
-                  </Badge>
-                ))}
-                {user.favorite_foods && user.favorite_foods.length > 0 && (
-                  <Badge className="bg-pink-100 dark:bg-pink-900/50 text-pink-800 dark:text-pink-200">
-                    <Heart className="w-3 h-3 mr-1" />
-                    {user.favorite_foods.length} {language === 'ro' ? 'favorite' : 'favorites'}
-                  </Badge>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+          <div className="bg-cell rounded-[14px] px-4 py-3">
+            <div className="flex items-center gap-2 flex-wrap min-w-0">
+              <Leaf className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+              <span className="text-sm font-semibold text-label">
+                {language === 'ro' ? 'Filtre active:' : 'Active filters:'}
+              </span>
+              {user.is_vegan && (
+                <Badge className="border-0 bg-tint-soft text-tint-text text-footnote font-medium">
+                  {language === 'ro' ? 'Vegan' : 'Vegan'}
+                </Badge>
+              )}
+              {user.is_vegetarian && !user.is_vegan && (
+                <Badge className="border-0 bg-tint-soft text-tint-text text-footnote font-medium">
+                  {language === 'ro' ? 'Vegetarian' : 'Vegetarian'}
+                </Badge>
+              )}
+              {user.allergies && user.allergies.map(allergy => (
+                <Badge key={allergy} className="border-0 bg-fill text-label text-footnote font-medium">
+                  {language === 'ro' ? 'Fără' : 'No'} {allergy}
+                </Badge>
+              ))}
+              {user.favorite_foods && user.favorite_foods.length > 0 && (
+                <Badge className="border-0 bg-fill text-label text-footnote font-medium">
+                  <Heart className="w-3 h-3 mr-1 text-tint" strokeWidth={1.75} />
+                  {user.favorite_foods.length} {language === 'ro' ? 'favorite' : 'favorites'}
+                </Badge>
+              )}
+            </div>
+          </div>
         )}
 
         {/* Phase Info */}
-        <Card className="ios-card border-none ios-shadow-lg rounded-[24px]">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div>
-                <h2 className={`text-2xl font-bold ${phase?.textColor || ''}`}>
-                  {phase?.name || ''}
-                </h2>
-                <p className="text-[rgb(var(--ios-text-secondary))] mt-1">{language === 'ro' ? 'Ziua' : 'Day'} {currentDay} {language === 'ro' ? 'din' : 'of'} 28</p>
+        <section className="bg-cell rounded-[22px] p-4 sm:p-5">
+          <div className="flex items-start justify-between gap-3 mb-4">
+            <div className="min-w-0">
+              <h2 className={`text-xl font-bold break-words ${phase?.textColor || ''}`}>
+                {phase?.name || ''}
+              </h2>
+              <p className="text-sm text-label-2 mt-1">{language === 'ro' ? 'Ziua' : 'Day'} {currentDay} {language === 'ro' ? 'din' : 'of'} 28</p>
+            </div>
+            <div className="shrink-0 inline-flex items-center gap-1.5 rounded-full bg-fill px-2.5 py-1">
+              <span className={`w-2 h-2 rounded-full ${phase.color}`} aria-hidden="true" />
+              <span className={`text-footnote font-semibold ${phase.textColor}`}>{currentPhase}</span>
+            </div>
+          </div>
+          <Progress 
+            value={(currentDay / 28) * 100} 
+            className="h-1.5 mb-2"
+            indicatorClassName={phase.color}
+          />
+          <div className="text-footnote text-label-2 mb-4 text-right">
+            {language === 'ro' ? 'Ziua ' : 'Day '} {currentDay}/28
+          </div>
+          <div className="space-y-2">
+            {phase.guidelines[language].map((guideline, i) => (
+              <div key={i} className="flex items-start gap-2 min-w-0">
+                <CheckCircle2 className={`w-5 h-5 ${phase.textColor} flex-shrink-0`} strokeWidth={1.75} />
+                <span className="text-sm text-label min-w-0 break-words">{guideline}</span>
               </div>
-              <div className={`w-16 h-16 bg-gradient-to-br ${phase.color} rounded-2xl flex items-center justify-center shadow-lg`}>
-                <span className="text-3xl font-bold text-white">{currentPhase}</span>
-              </div>
-            </div>
-            <Progress 
-              value={(currentDay / 28) * 100} 
-              className="h-2 mb-2 bg-emerald-100 dark:bg-emerald-900/30"
-              indicatorClassName="bg-gradient-to-r from-red-500 via-amber-400 to-emerald-500"
-            />
-            <div className="text-xs font-semibold text-[rgb(var(--ios-text-secondary))] mb-4 text-center">
-              {language === 'ro' ? 'Ziua ' : 'Day '} {currentDay}/28
-            </div>
-            <div className="space-y-2">
-              {phase.guidelines[language].map((guideline, i) => (
-                <div key={i} className="flex items-start gap-2">
-                  <CheckCircle2 className={`w-5 h-5 ${phase.textColor} flex-shrink-0 mt-0.5`} />
-                  <span className="text-sm text-[rgb(var(--ios-text-secondary))]">{guideline}</span>
-                </div>
-              ))}
-            </div>
+            ))}
+          </div>
 
-            {/* Alimente Permise / Interzise - 2 COLOANE */}
-            <div className="mt-4 pt-4 border-t border-[rgb(var(--ios-border))]">
-              <div className="grid md:grid-cols-2 gap-6">
-                {/* Coloana 1: CE POȚI MÂNCA */}
-                <div>
-                  <h3 className="font-semibold text-sm text-[rgb(var(--ios-text-primary))] mb-3">
-                    {language === 'ro' ? 'ALIMENTE PERMISE:' : 'ALLOWED FOODS:'}
-                  </h3>
-                  <div className="space-y-1">
-                    {phase.allowedFoods[language].yes.map((food, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <span className="text-emerald-500 mt-0.5">•</span>
-                        <span className="text-xs text-[rgb(var(--ios-text-secondary))]">{food}</span>
-                      </div>
-                    ))}
-                  </div>
+          {/* Alimente Permise / Interzise - 2 COLOANE */}
+          <div className="mt-4 pt-4 border-t border-separator">
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Coloana 1: CE POȚI MÂNCA */}
+              <div className="min-w-0">
+                <h3 className="font-semibold text-sm text-label mb-2">
+                  {language === 'ro' ? 'ALIMENTE PERMISE:' : 'ALLOWED FOODS:'}
+                </h3>
+                <div className="space-y-1">
+                  {phase.allowedFoods[language].yes.map((food, i) => (
+                    <div key={i} className="flex items-start gap-2 min-w-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-tint mt-2 shrink-0" aria-hidden="true" />
+                      <span className="text-sm text-label-2 min-w-0 break-words">{food}</span>
+                    </div>
+                  ))}
                 </div>
-                
-                {/* Coloana 2: CE TREBUIE EVITAT */}
-                <div>
-                  <h3 className="font-semibold text-sm text-[rgb(var(--ios-text-primary))] mb-3">
-                    {language === 'ro' ? 'ALIMENTE DE EVITAT:' : 'FOODS TO AVOID:'}
-                  </h3>
-                  <div className="space-y-1">
-                    {phase.allowedFoods[language].no.map((food, i) => (
-                      <div key={i} className="flex items-start gap-2">
-                        <span className="text-red-500 mt-0.5">•</span>
-                        <span className="text-xs text-[rgb(var(--ios-text-secondary))]">{food}</span>
-                      </div>
-                    ))}
-                  </div>
+              </div>
+              
+              {/* Coloana 2: CE TREBUIE EVITAT */}
+              <div className="min-w-0">
+                <h3 className="font-semibold text-sm text-label mb-2">
+                  {language === 'ro' ? 'ALIMENTE DE EVITAT:' : 'FOODS TO AVOID:'}
+                </h3>
+                <div className="space-y-1">
+                  {phase.allowedFoods[language].no.map((food, i) => (
+                    <div key={i} className="flex items-start gap-2 min-w-0">
+                      <span className="w-1.5 h-1.5 rounded-full bg-sys-red mt-2 shrink-0" aria-hidden="true" />
+                      <span className="text-sm text-label-2 min-w-0 break-words">{food}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
+
+        {/* Today's meals – inset grouped list (signature) */}
+        <section>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="ios-section-header min-w-0 truncate">{language === 'ro' ? 'Mese completate' : 'Meals completed'}</h2>
+            <span className="px-4 pb-1.5 text-footnote text-label-2 tabular-nums shrink-0">{completedMeals}/5</span>
+          </div>
+          <div className="ios-list">
+            {meals.map((meal) => {
+              const MealIcon = meal.icon;
+              const isCompleted = checkIn?.[meal.key];
+              const optionName = checkIn?.[`${meal.mealType}_option`];
+              const mealCalories = checkIn?.[`${meal.mealType}_calories`] || 0;
+              return (
+                <a
+                  key={meal.key}
+                  href={`#meal-${meal.mealType}`}
+                  className="flex items-center gap-3 min-h-11 px-4 py-3 active:bg-fill"
+                >
+                  <MealIcon className={`w-6 h-6 shrink-0 ${isCompleted ? 'text-tint' : 'text-label-2'}`} strokeWidth={1.75} />
+                  <div className="flex-1 min-w-0">
+                    <div className="text-footnote text-label-2 truncate">{meal.label}</div>
+                    <div className={`text-base truncate ${optionName ? 'text-label' : 'text-label-2'}`}>
+                      {optionName || (language === 'ro' ? 'Alege o opțiune' : 'Choose an option')}
+                    </div>
+                  </div>
+                  <span className="text-base text-label-2 tabular-nums shrink-0">
+                    {optionName ? `${Math.round(mealCalories)} kcal` : ''}
+                  </span>
+                  {isCompleted
+                    ? <CheckCircle2 className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                    : <Circle className="w-5 h-5 text-label-3 shrink-0" strokeWidth={1.75} />}
+                </a>
+              );
+            })}
+          </div>
+        </section>
 
         {/* 4 CARDURI BILANȚ CALORIC - PE 1 RÂND */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
           {/* Card 1: Calorii Nete */}
-          <Card className="ios-card ios-shadow-lg rounded-[20px] overflow-hidden relative border-[rgb(var(--ios-border))]">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-orange-400/20 to-red-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-4 relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-orange-500 to-red-500 rounded-[12px] flex items-center justify-center shadow-lg">
-                  <Flame className="w-5 h-5 text-white" />
+          <div className="bg-cell rounded-[22px] p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <Flame className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+              <div className="text-footnote font-semibold px-2 py-0.5 rounded-full bg-fill text-label-2 tabular-nums truncate">
+                {caloriesRemaining > 0 ? `+${caloriesRemaining}` : Math.abs(caloriesRemaining)}
+              </div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl font-bold text-label tabular-nums">{netCalories}</div>
+              <div className="text-footnote text-label-2 break-words">
+                {language === 'ro' ? 'Calorii nete' : 'Net calories'}
+              </div>
+              <div className="space-y-0.5 pt-1">
+                <div className="flex items-center justify-between gap-2 text-footnote">
+                  <span className="text-label-2 truncate">{language === 'ro' ? 'Consumate' : 'Consumed'}</span>
+                  <span className="font-semibold text-label tabular-nums">{caloriesConsumed}</span>
                 </div>
-                <div className="text-xs font-bold px-2 py-1 rounded-full bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300">
-                  {caloriesRemaining > 0 ? `+${caloriesRemaining}` : Math.abs(caloriesRemaining)}
+                <div className="flex items-center justify-between gap-2 text-footnote">
+                  <span className="text-label-2 truncate">{language === 'ro' ? 'Arse' : 'Burned'}</span>
+                  <span className="font-semibold text-label tabular-nums">{caloriesBurned}</span>
                 </div>
               </div>
-              <div className="space-y-1">
-                <div className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">{netCalories}</div>
-                <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                  {language === 'ro' ? 'Calorii nete' : 'Net calories'}
-                </div>
-                <div className="space-y-0.5 mt-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Consumate' : 'Consumed'}</span>
-                    <span className="font-bold text-orange-600 dark:text-orange-400">{caloriesConsumed}</span>
-                  </div>
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Arse' : 'Burned'}</span>
-                    <span className="font-bold text-purple-600 dark:text-purple-400">{caloriesBurned}</span>
-                  </div>
-                </div>
-              </div>
-          </CardContent>
-        </Card>
+            </div>
+          </div>
 
           {/* Card 2: Mese Completate */}
-          <Card className="ios-card border-none ios-shadow-lg rounded-[20px] overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-emerald-400/20 to-green-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-4 relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-green-500 rounded-[12px] flex items-center justify-center shadow-lg">
-                  <UtensilsCrossed className="w-5 h-5 text-white" />
-                </div>
-                <div className="text-xs font-bold px-2 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300">
-                  {Math.round((completedMeals / 5) * 100)}%
-                </div>
+          <div className="bg-cell rounded-[22px] p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <UtensilsCrossed className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+              <div className="text-footnote font-semibold px-2 py-0.5 rounded-full bg-fill text-label-2 tabular-nums">
+                {Math.round((completedMeals / 5) * 100)}%
               </div>
-              <div className="space-y-1">
-                <div className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">{completedMeals}/5</div>
-                <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                  {language === 'ro' ? 'Mese completate' : 'Meals completed'}
-                </div>
-                <div className="flex gap-1 mt-2">
-                  {[...Array(5)].map((_, i) => (
-                    <div
-                      key={i}
-                      className={`flex-1 h-1.5 rounded-full transition-all duration-300 ${
-                        i < completedMeals
-                          ? 'bg-emerald-500 dark:bg-emerald-400'
-                          : 'bg-gray-200 dark:bg-gray-700'
-                      }`}
-                    />
-                  ))}
-                </div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl font-bold text-label tabular-nums">{completedMeals}/5</div>
+              <div className="text-footnote text-label-2 break-words">
+                {language === 'ro' ? 'Mese completate' : 'Meals completed'}
               </div>
-            </CardContent>
-          </Card>
+              <div className="flex gap-1 pt-2">
+                {[...Array(5)].map((_, i) => (
+                  <div
+                    key={i}
+                    className={`flex-1 h-1.5 rounded-full transition-colors ${
+                      i < completedMeals ? 'bg-tint' : 'bg-fill-2'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
 
           {/* Card 3: Pahare Apă */}
-          <Card className="ios-card border-none ios-shadow-lg rounded-[20px] overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-cyan-400/20 to-blue-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-4 relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-cyan-500 to-blue-500 rounded-[12px] flex items-center justify-center shadow-lg">
-                  <Droplets className="w-5 h-5 text-white" />
-                </div>
-                <div className="text-xs font-bold px-2 py-1 rounded-full bg-cyan-100 dark:bg-cyan-900/30 text-cyan-700 dark:text-cyan-300">
-                  {checkIn?.water_intake || 0}/8
-                </div>
+          <div className="bg-cell rounded-[22px] p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <Droplets className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+              <div className="text-footnote font-semibold px-2 py-0.5 rounded-full bg-fill text-label-2 tabular-nums">
+                {checkIn?.water_intake || 0}/8
               </div>
-              <div className="space-y-1">
-                <div className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">
-                  {checkIn?.water_intake || 0}
-                </div>
-                <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                  {language === 'ro' ? 'Pahare de apă' : 'Glasses of water'}
-                </div>
-                <div className="grid grid-cols-4 gap-1 mt-2">
-                  {[...Array(8)].map((_, i) => (
-                    <div
-                      key={i}
-                      className={`h-6 rounded-lg transition-all duration-300 ${
-                        i < (checkIn?.water_intake || 0)
-                          ? 'bg-gradient-to-br from-cyan-400 to-blue-500 shadow-sm'
-                          : 'bg-gray-200 dark:bg-gray-700'
-                      }`}
-                    />
-                  ))}
-                </div>
+            </div>
+            <div className="space-y-1">
+              <div className="text-2xl font-bold text-label tabular-nums">
+                {checkIn?.water_intake || 0}
               </div>
-            </CardContent>
-          </Card>
+              <div className="text-footnote text-label-2 break-words">
+                {language === 'ro' ? 'Pahare de apă' : 'Glasses of water'}
+              </div>
+              <div className="grid grid-cols-8 gap-1 pt-2">
+                {[...Array(8)].map((_, i) => (
+                  <div
+                    key={i}
+                    className={`h-1.5 rounded-full transition-colors ${
+                      i < (checkIn?.water_intake || 0) ? 'bg-tint' : 'bg-fill-2'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
 
           {/* Card 4: Exerciții */}
-          <Card className="ios-card border-none ios-shadow-lg rounded-[20px] overflow-hidden relative">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-purple-400/20 to-pink-400/20 rounded-full -mr-16 -mt-16" />
-            <CardContent className="p-4 relative z-10">
-              <div className="flex items-center justify-between mb-2">
-                <div className="w-10 h-10 bg-gradient-to-br from-purple-500 to-pink-500 rounded-[12px] flex items-center justify-center shadow-lg">
-                  <Dumbbell className="w-5 h-5 text-white" />
-                </div>
-                <div className={`text-xs font-bold px-2 py-1 rounded-full flex items-center justify-center ${
-                  checkIn?.exercise_completed 
-                    ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-700 dark:text-purple-300'
-                    : 'bg-gray-100 dark:bg-gray-800 text-gray-500 dark:text-gray-400'
-                }`}>
-                  {checkIn?.exercise_completed ? <Check className="w-3.5 h-3.5" /> : '○'}
-                </div>
+          <div className="bg-cell rounded-[22px] p-4 min-w-0">
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <Dumbbell className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+              <div className={`w-6 h-6 rounded-full flex items-center justify-center ${
+                checkIn?.exercise_completed ? 'bg-tint-soft text-tint' : 'bg-fill text-label-3'
+              }`}>
+                {checkIn?.exercise_completed
+                  ? <Check className="w-3.5 h-3.5" strokeWidth={2} />
+                  : <Circle className="w-3.5 h-3.5" strokeWidth={1.75} />}
               </div>
-              <div className="space-y-1">
-                {checkIn?.exercise_completed ? (
-                  <>
-                    <div className="text-2xl font-bold text-[rgb(var(--ios-text-primary))]">
-                      {checkIn.exercise_duration || 0}
-                    </div>
-                    <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                      {language === 'ro' ? 'Minute active' : 'Active minutes'}
-                    </div>
-                    <div className="text-xs text-orange-600 dark:text-orange-400 font-bold mt-2">
-                      {checkIn.exercise_calories_burned || 0} kcal
-                    </div>
-                  </>
-                ) : (
-                  <>
-                    <div className="text-2xl font-bold text-gray-400 dark:text-gray-600">--</div>
-                    <div className="text-xs text-[rgb(var(--ios-text-secondary))] font-medium">
-                      {language === 'ro' ? 'Niciun exercițiu' : 'No exercise yet'}
-                    </div>
-                  </>
-                )}
-              </div>
-            </CardContent>
-          </Card>
+            </div>
+            <div className="space-y-1">
+              {checkIn?.exercise_completed ? (
+                <>
+                  <div className="text-2xl font-bold text-label tabular-nums">
+                    {checkIn.exercise_duration || 0}
+                  </div>
+                  <div className="text-footnote text-label-2 break-words">
+                    {language === 'ro' ? 'Minute active' : 'Active minutes'}
+                  </div>
+                  <div className="text-footnote font-semibold text-label tabular-nums pt-1">
+                    {checkIn.exercise_calories_burned || 0} kcal
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="text-2xl font-bold text-label-2">--</div>
+                  <div className="text-footnote text-label-2 break-words">
+                    {language === 'ro' ? 'Niciun exercițiu' : 'No exercise yet'}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
         {/* Calorie Tracker - DETAILED */}
-        <Card className="ios-card border-none ios-shadow-lg rounded-[20px]">
-          <CardHeader>
-            <CardTitle className="flex items-center justify-between text-[rgb(var(--ios-text-primary))]">
-              <div className="flex items-center gap-2">
-                <Flame className="w-5 h-5 text-orange-600 dark:text-orange-400" />
-                {language === 'ro' ? 'Bilanț Caloric' : 'Calorie Balance'}
-              </div>
-              <span className="text-sm font-normal text-[rgb(var(--ios-text-secondary))]">
-                {format(selectedDate, 'dd MMM yyyy', { locale: language === 'ro' ? ro : enUS })}
-              </span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+        <section>
+          <div className="flex items-baseline justify-between gap-3">
+            <h2 className="ios-section-header min-w-0 truncate">
+              {language === 'ro' ? 'Bilanț Caloric' : 'Calorie Balance'}
+            </h2>
+            <span className="px-4 pb-1.5 text-footnote text-label-2 shrink-0">
+              {format(selectedDate, 'dd MMM yyyy', { locale: language === 'ro' ? ro : enUS })}
+            </span>
+          </div>
             {(() => {
               // Calculate TDEE (Total Daily Energy Expenditure)
               const calculateTDEE = () => {
@@ -1154,121 +1159,101 @@ export default function DailyPlan() {
               const remaining = tdee - balance;
               
               return (
-                <div className="space-y-4">
-                  {/* Calorie Bars - TOATE 4 PE 1 RÂND */}
-                  <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="space-y-3">
+                  {/* Calorie rows */}
+                  <div className="ios-list">
                     {/* Recommended */}
-                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 rounded-[14px] border border-blue-200 dark:border-blue-800">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Target className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                        <span className="text-xs font-medium text-blue-700 dark:text-blue-300">
-                          {language === 'ro' ? 'Recomandate' : 'Recommended'}
-                        </span>
-                      </div>
-                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{tdee}</p>
-                      <p className="text-xs text-blue-600/70 dark:text-blue-400/70">cal/zi</p>
+                    <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+                      <Target className="w-5 h-5 text-label-2 shrink-0" strokeWidth={1.75} />
+                      <span className="flex-1 min-w-0 text-base text-label truncate">
+                        {language === 'ro' ? 'Recomandate' : 'Recommended'}
+                      </span>
+                      <span className="text-base text-label tabular-nums shrink-0">{tdee} <span className="text-footnote text-label-2">cal/zi</span></span>
                     </div>
                     
                     {/* Consumed */}
-                    <div className="p-4 bg-orange-50 dark:bg-orange-900/20 rounded-[14px] border border-orange-200 dark:border-orange-800">
-                      <div className="flex items-center gap-2 mb-1">
-                        <UtensilsCrossed className="w-4 h-4 text-orange-600 dark:text-orange-400" />
-                        <span className="text-xs font-medium text-orange-700 dark:text-orange-300">
-                          {language === 'ro' ? 'Consumate' : 'Consumed'}
-                        </span>
-                      </div>
-                      <p className="text-2xl font-bold text-orange-600 dark:text-orange-400">{consumed}</p>
-                      <p className="text-xs text-orange-600/70 dark:text-orange-400/70">cal</p>
+                    <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+                      <UtensilsCrossed className="w-5 h-5 text-label-2 shrink-0" strokeWidth={1.75} />
+                      <span className="flex-1 min-w-0 text-base text-label truncate">
+                        {language === 'ro' ? 'Consumate' : 'Consumed'}
+                      </span>
+                      <span className="text-base text-label tabular-nums shrink-0">{consumed} <span className="text-footnote text-label-2">cal</span></span>
                     </div>
                     
                     {/* Burned */}
-                    <div className="p-4 bg-purple-50 dark:bg-purple-900/20 rounded-[14px] border border-purple-200 dark:border-purple-800">
-                      <div className="flex items-center gap-2 mb-1">
-                        <Dumbbell className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                        <span className="text-xs font-medium text-purple-700 dark:text-purple-300">
-                          {language === 'ro' ? 'Arse' : 'Burned'}
-                        </span>
-                      </div>
-                      <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{burned}</p>
-                      <p className="text-xs text-purple-600/70 dark:text-purple-400/70">cal</p>
+                    <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+                      <Dumbbell className="w-5 h-5 text-label-2 shrink-0" strokeWidth={1.75} />
+                      <span className="flex-1 min-w-0 text-base text-label truncate">
+                        {language === 'ro' ? 'Arse' : 'Burned'}
+                      </span>
+                      <span className="text-base text-label tabular-nums shrink-0">{burned} <span className="text-footnote text-label-2">cal</span></span>
                     </div>
                     
                     {/* Balance */}
-                    <div className={`p-4 rounded-[14px] border ${
-                      remaining > 0 
-                        ? 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800'
-                        : 'bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800'
-                    }`}>
-                      <div className="flex items-center gap-2 mb-1">
-                        <Activity className={`w-4 h-4 ${remaining > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`} />
-                        <span className={`text-xs font-medium ${remaining > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-red-700 dark:text-red-300'}`}>
-                          {language === 'ro' ? 'Balanță' : 'Balance'}
-                        </span>
-                      </div>
-                      <p className={`text-2xl font-bold ${remaining > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-                        {remaining > 0 ? '+' : ''}{remaining}
-                      </p>
-                      <p className={`text-xs ${remaining > 0 ? 'text-emerald-600/70 dark:text-emerald-400/70' : 'text-red-600/70 dark:text-red-400/70'}`}>
-                        {language === 'ro' ? 'rămase' : 'remaining'}
-                      </p>
+                    <div className="flex items-center gap-3 min-h-11 px-4 py-3">
+                      <Activity className={`w-5 h-5 shrink-0 ${remaining > 0 ? 'text-tint' : 'text-sys-red'}`} strokeWidth={1.75} />
+                      <span className="flex-1 min-w-0 text-base font-semibold text-label truncate">
+                        {language === 'ro' ? 'Balanță' : 'Balance'}
+                      </span>
+                      <span className={`text-base font-semibold tabular-nums shrink-0 ${remaining > 0 ? 'text-tint-text' : 'text-sys-red'}`}>
+                        {remaining > 0 ? '+' : ''}{remaining} <span className="text-footnote font-normal text-label-2">{language === 'ro' ? 'rămase' : 'remaining'}</span>
+                      </span>
                     </div>
                   </div>
                   
                   {/* Formula */}
-                  <div className="p-3 bg-[rgb(var(--ios-bg-tertiary))] rounded-[12px] border border-[rgb(var(--ios-border))]">
-                    <div className="flex items-center justify-center gap-2 text-xs text-[rgb(var(--ios-text-secondary))]">
-                      <span className="font-semibold text-blue-600">{tdee}</span>
-                      <span>-</span>
-                      <span className="font-semibold text-orange-600">{consumed}</span>
-                      <span>+</span>
-                      <span className="font-semibold text-purple-600">{burned}</span>
-                      <span>=</span>
-                      <span className={`font-bold ${remaining > 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                        {remaining} cal {language === 'ro' ? 'rămase' : 'left'}
-                      </span>
-                    </div>
+                  <div className="px-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-footnote text-label-2 tabular-nums">
+                    <span className="font-semibold text-label">{tdee}</span>
+                    <span>-</span>
+                    <span className="font-semibold text-label">{consumed}</span>
+                    <span>+</span>
+                    <span className="font-semibold text-label">{burned}</span>
+                    <span>=</span>
+                    <span className={`font-semibold ${remaining > 0 ? 'text-tint-text' : 'text-sys-red'}`}>
+                      {remaining} cal {language === 'ro' ? 'rămase' : 'left'}
+                    </span>
                   </div>
 
                   {/* Breakdown detaliat - dacă sunt calorii consumate */}
                   {consumed > 0 && (
-                    <div className="mt-3 p-3 bg-orange-50 dark:bg-orange-900/10 rounded-[12px] border border-orange-200 dark:border-orange-800">
-                      <p className="text-xs font-semibold text-orange-700 dark:text-orange-300 mb-2">
+                    <div className="pt-3">
+                      <h3 className="ios-section-header">
                         {language === 'ro' ? 'Distribuție calorii consumate:' : 'Consumed calories breakdown:'}
-                      </p>
-                      <div className="space-y-1">
+                      </h3>
+                      <div className="ios-list">
                         {checkIn?.breakfast_calories > 0 && (
-                          <div className="flex justify-between text-xs text-orange-600 dark:text-orange-400">
-                            <span>{language === 'ro' ? 'Mic dejun' : 'Breakfast'}:</span>
-                            <span className="font-semibold">{checkIn.breakfast_calories} cal</span>
+                          <div className="flex justify-between gap-3 min-h-11 items-center px-4 py-2 text-base">
+                            <span className="text-label min-w-0 truncate">{language === 'ro' ? 'Mic dejun' : 'Breakfast'}:</span>
+                            <span className="text-label-2 tabular-nums shrink-0">{checkIn.breakfast_calories} cal</span>
                           </div>
                         )}
                         {checkIn?.snack1_calories > 0 && (
-                          <div className="flex justify-between text-xs text-orange-600 dark:text-orange-400">
-                            <span>{language === 'ro' ? 'Gustare 1' : 'Snack 1'}:</span>
-                            <span className="font-semibold">{checkIn.snack1_calories} cal</span>
+                          <div className="flex justify-between gap-3 min-h-11 items-center px-4 py-2 text-base">
+                            <span className="text-label min-w-0 truncate">{language === 'ro' ? 'Gustare 1' : 'Snack 1'}:</span>
+                            <span className="text-label-2 tabular-nums shrink-0">{checkIn.snack1_calories} cal</span>
                           </div>
                         )}
                         {checkIn?.lunch_calories > 0 && (
-                          <div className="flex justify-between text-xs text-orange-600 dark:text-orange-400">
-                            <span>{language === 'ro' ? 'Prânz' : 'Lunch'}:</span>
-                            <span className="font-semibold">{checkIn.lunch_calories} cal</span>
+                          <div className="flex justify-between gap-3 min-h-11 items-center px-4 py-2 text-base">
+                            <span className="text-label min-w-0 truncate">{language === 'ro' ? 'Prânz' : 'Lunch'}:</span>
+                            <span className="text-label-2 tabular-nums shrink-0">{checkIn.lunch_calories} cal</span>
                           </div>
                         )}
                         {checkIn?.snack2_calories > 0 && (
-                          <div className="flex justify-between text-xs text-orange-600 dark:text-orange-400">
-                            <span>{language === 'ro' ? 'Gustare 2' : 'Snack 2'}:</span>
-                            <span className="font-semibold">{checkIn.snack2_calories} cal</span>
+                          <div className="flex justify-between gap-3 min-h-11 items-center px-4 py-2 text-base">
+                            <span className="text-label min-w-0 truncate">{language === 'ro' ? 'Gustare 2' : 'Snack 2'}:</span>
+                            <span className="text-label-2 tabular-nums shrink-0">{checkIn.snack2_calories} cal</span>
                           </div>
                         )}
                         {checkIn?.dinner_calories > 0 && (
-                          <div className="flex justify-between text-xs text-orange-600 dark:text-orange-400">
-                            <span>{language === 'ro' ? 'Cină' : 'Dinner'}:</span>
-                            <span className="font-semibold">{checkIn.dinner_calories} cal</span>
+                          <div className="flex justify-between gap-3 min-h-11 items-center px-4 py-2 text-base">
+                            <span className="text-label min-w-0 truncate">{language === 'ro' ? 'Cină' : 'Dinner'}:</span>
+                            <span className="text-label-2 tabular-nums shrink-0">{checkIn.dinner_calories} cal</span>
                           </div>
                         )}
-                        <div className="pt-1 mt-1 border-t border-orange-300 dark:border-orange-700 flex justify-between text-xs font-bold text-orange-700 dark:text-orange-300">
+                        <div className="flex justify-between gap-3 min-h-11 items-center px-4 py-2 text-base font-semibold text-label">
                           <span>TOTAL:</span>
-                          <span>{consumed} cal</span>
+                          <span className="tabular-nums">{consumed} cal</span>
                         </div>
                       </div>
                     </div>
@@ -1276,8 +1261,7 @@ export default function DailyPlan() {
                 </div>
               );
             })()}
-          </CardContent>
-        </Card>
+        </section>
 
         {/* Meals with Database Options */}
         <div className="space-y-4">
@@ -1317,419 +1301,407 @@ export default function DailyPlan() {
             const selectedCalories = checkIn?.[mealTypeMap[meal.mealType].caloriesKey] || 0;
 
             return (
-              <Card
+              <section
                 key={meal.key}
-                className={`border-2 transition-all duration-300 rounded-[20px] ${
-                  isCompleted
-                    ? 'border-emerald-200 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-900/10'
-                    : 'border-[rgb(var(--ios-border))] ios-card'
-                }`}
+                id={`meal-${meal.mealType}`}
+                className="bg-cell rounded-[22px] p-4 sm:p-5 scroll-mt-20 min-w-0"
               >
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-3 mb-4">
-                    <div className={`w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 ${
-                      isCompleted ? 'bg-emerald-100 dark:bg-emerald-900/50' : 'bg-[rgb(var(--ios-bg-tertiary))]'
-                    }`}>
-                      <MealIcon className={`w-6 h-6 ${isCompleted ? 'text-emerald-600 dark:text-emerald-400' : 'text-[rgb(var(--ios-text-secondary))]'}`} />
-                    </div>
-                    <div className="flex-1">
-                      <div className="flex items-center gap-3">
-                        <h3 className="text-lg font-semibold text-[rgb(var(--ios-text-primary))]">{meal.label}</h3>
-                        {isCompleted && <CheckCircle2 className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />}
-                      </div>
-                      {selectedOptionName ? (
-                        <div className="mt-2">
-                          {/* REȚETA SELECTATĂ - VIZIBILĂ */}
-                          <div className="flex items-center gap-2 mb-2 p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg border border-emerald-200 dark:border-emerald-700">
-                            {selectedOptionImage && (
-                              <img 
-                                src={selectedOptionImage} 
-                                alt={selectedOptionName}
-                                className="w-10 h-10 rounded-lg object-cover"
-                                onError={(e) => e.target.style.display = 'none'}
-                              />
-                            )}
-                            <div className="flex-1">
-                              <p className="text-sm font-bold text-emerald-800 dark:text-emerald-200 line-clamp-1">
-                                {selectedOptionName}
-                              </p>
-                              <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                                {selectedQuantity}x · {Math.round(selectedCalories)} cal
-                              </p>
-                            </div>
-                            {/* Dacă masa E completată ȘI NU e în modul edit → arată Edit icon */}
-                            {isCompleted && editingMeal !== meal.mealType ? (
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 px-2 hover:bg-red-100 dark:hover:bg-red-900/30"
-                                  onClick={(e) => { 
-                                    e.stopPropagation(); 
-                                    handleMealDeselect(meal.mealType);
-                                  }}
-                                >
-                                  <X className="w-4 h-4 text-red-600 dark:text-red-400" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-8 px-2 hover:bg-emerald-100 dark:hover:bg-emerald-800"
-                                  onClick={(e) => { 
-                                    e.stopPropagation(); 
-                                    setEditingMeal(meal.mealType);
-                                  }}
-                                >
-                                  <Pencil className="w-4 h-4 text-emerald-700 dark:text-emerald-300" />
-                                </Button>
-                              </div>
-                            ) : (
-                              /* Dacă masa NU e completată SAU e în modul edit → arată butoane +/- și X */
-                              <div className="flex items-center gap-1">
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-6 w-6 p-0 hover:bg-red-100 dark:hover:bg-red-900/30"
-                                  onClick={(e) => { 
-                                    e.stopPropagation(); 
-                                    handleMealDeselect(meal.mealType);
-                                  }}
-                                >
-                                  <X className="w-4 h-4 text-red-600 dark:text-red-400" />
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-6 w-6 p-0 hover:bg-emerald-100 dark:hover:bg-emerald-800"
-                                  onClick={(e) => { 
-                                    e.stopPropagation(); 
-                                    handleQuantityChange(meal.mealType, -0.5); 
-                                  }}
-                                  disabled={selectedQuantity <= 0.5}
-                                >
-                                  -
-                                </Button>
-                                <Button
-                                  variant="ghost"
-                                  size="sm"
-                                  className="h-6 w-6 p-0 hover:bg-emerald-100 dark:hover:bg-emerald-800"
-                                  onClick={(e) => { 
-                                    e.stopPropagation(); 
-                                    handleQuantityChange(meal.mealType, 0.5); 
-                                  }}
-                                  disabled={selectedQuantity >= 5}
-                                >
-                                  +
-                                </Button>
-                                {/* Dacă e în modul edit, arată buton Done */}
-                                {editingMeal === meal.mealType && (
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    className="h-6 px-2 ml-1 text-xs text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-800"
-                                    onClick={(e) => { 
-                                      e.stopPropagation(); 
-                                      setEditingMeal(null);
-                                    }}
-                                  >
-                                    {language === 'ro' ? 'Gata' : 'Done'}
-                                  </Button>
-                                )}
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-sm text-[rgb(var(--ios-text-tertiary))] mt-1">
-                          {language === 'ro' ? 'Alege o opțiune' : 'Choose an option'}
-                        </p>
-                      )}
-                    </div>
-                    {/* Butonul de "finalizare" manuală nu mai este necesar:
-                        - selectarea unei opțiuni marchează automat masa ca finalizată
-                        - utilizatorul poate deselecta cu X și alege altceva */}
+                <div className="flex items-center gap-3 mb-3">
+                  <div className={`w-10 h-10 rounded-[10px] flex items-center justify-center flex-shrink-0 ${
+                    isCompleted ? 'bg-tint-soft' : 'bg-fill'
+                  }`}>
+                    <MealIcon className={`w-6 h-6 ${isCompleted ? 'text-tint' : 'text-label-2'}`} strokeWidth={1.75} />
                   </div>
+                  <div className="flex-1 min-w-0 flex items-center gap-2">
+                    <h3 className="text-lg font-semibold text-label truncate">{meal.label}</h3>
+                    {isCompleted && <CheckCircle2 className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />}
+                  </div>
+                  {/* Butonul de "finalizare" manuală nu mai este necesar:
+                      - selectarea unei opțiuni marchează automat masa ca finalizată
+                      - utilizatorul poate deselecta cu X și alege altceva */}
+                </div>
 
-                  {/* Meal Options Grid - FROM DATABASE */}
-                  <div className="space-y-3">
-                    {/* 3 TAB-URI + BUTON ADAUGĂ */}
-                    <div className="flex flex-wrap gap-2 mb-3">
-                      <Button
-                        size="sm"
-                        variant={currentTab === 'standard' ? 'default' : 'outline'}
-                        onClick={() => setActiveRecipeTab({ ...activeRecipeTab, [meal.mealType]: 'standard' })}
-                        className={currentTab === 'standard' ? 'bg-emerald-600 hover:bg-emerald-700' : ''}
-                      >
-                        {language === 'ro' ? 'Standard' : 'Standard'} ({standardOptions.length})
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant={currentTab === 'mine' ? 'default' : 'outline'}
-                        onClick={() => {
-                          if (user?.subscription_plan === 'free') {
-                            toast({ title: 'EatnFit Premium', description: language === 'ro' ? 'Rețetele personalizate sunt disponibile în abonamentul Premium.' : 'Custom recipes available in Premium.' });
-                            return;
-                          }
-                          setActiveRecipeTab({ ...activeRecipeTab, [meal.mealType]: 'mine' });
-                        }}
-                        className={currentTab === 'mine' ? 'bg-purple-600 hover:bg-purple-700' : ''}
-                        disabled={user?.subscription_plan === 'free'}
-                      >
-                        {language === 'ro' ? 'Ale Mele' : 'Mine'} ({myFilteredRecipes.length})
-                        {user?.subscription_plan === 'free' && ' (PRO)'}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant={currentTab === 'friends' ? 'default' : 'outline'}
-                        onClick={() => {
-                          if (user?.subscription_plan === 'free') {
-                            toast({ title: 'EatnFit Premium', description: language === 'ro' ? 'Rețetele prietenilor sunt disponibile în abonamentul Premium.' : 'Friends recipes available in Premium.' });
-                            return;
-                          }
-                          setActiveRecipeTab({ ...activeRecipeTab, [meal.mealType]: 'friends' });
-                        }}
-                        className={currentTab === 'friends' ? 'bg-blue-600 hover:bg-blue-700' : ''}
-                        disabled={user?.subscription_plan === 'free'}
-                      >
-                        {language === 'ro' ? 'Prieteni' : 'Friends'} ({friendsFilteredRecipes.length})
-                        {user?.subscription_plan === 'free' && ' (PRO)'}
-                      </Button>
-                      {/* BUTON ADAUGĂ REȚETĂ DIRECT */}
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => handleOpenAddRecipeDialog(meal.mealType)}
-                        className="ml-auto bg-orange-500/10 border-orange-500 text-orange-600 dark:text-orange-400 hover:bg-orange-500/20"
-                      >
-                        {language === 'ro' ? 'Adaugă' : 'Add'}
-                      </Button>
-                    </div>
-                    <div className="grid md:grid-cols-3 gap-3 relative">
-                      {(expandedMeals[meal.mealType] ? options : options.slice(0, 3)).map((option, index) => {
-                      const favoriteScore = scoreMealOption(option);
-                      // FIXAT: Compară AMBELE nume pentru a evita false positive
-                      const currentName = getOptionDisplayName(option);
-                      const isSelected = selectedOptionName === currentName;
-                      
-                      // FREE: vezi doar prima opțiune, restul blur
-                      const isBlurred = user?.subscription_plan === 'free' && index > 0;
-
-                      return (
-                        <div
-                          key={option.id || index}
-                          className={`border-2 rounded-lg overflow-hidden hover:shadow-md transition-all cursor-pointer relative bg-[rgb(var(--ios-bg-primary))] ${
-                            isSelected ? 'border-emerald-500 dark:border-emerald-600 ring-2 ring-emerald-200 dark:ring-emerald-800' : 'border-[rgb(var(--ios-border))]'
-                          } ${isBlurred ? 'opacity-50' : ''}`}
-                          onClick={() => {
-                            if (isBlurred) {
-                              toast({ title: 'EatnFit Premium', description: language === 'ro' ? 'Deblochează toate opțiunile avansate cu Premium.' : 'Unlock all options with Premium.' });
-                              return;
-                            }
-                            handleMealSelection(meal.mealType, option);
-                          }}
-                        >
-                          {isBlurred && (
-                            <div className="absolute inset-0 z-20 bg-white/60 dark:bg-black/60 backdrop-blur-[2px] flex items-center justify-center">
-                              <div className="bg-yellow-500 text-white rounded-full px-3 py-1 text-xs font-bold shadow-lg">
-                                PREMIUM
-                              </div>
-                            </div>
-                          )}
-                          {favoriteScore > 0 && (
-                            <div className="absolute top-2 right-2 z-10">
-                              <div className="bg-pink-500 text-white rounded-full px-2 py-1 text-xs font-bold flex items-center gap-1 shadow-lg">
-                                <Star className="w-3 h-3" fill="white" />
-                                {language === 'ro' ? 'Favorit' : 'Favorite'}
-                              </div>
-                            </div>
-                          )}
-                          {isSelected && (
-                            <div className="absolute top-2 left-2 z-10">
-                              <div className="bg-emerald-500 text-white rounded-full p-1 shadow-lg">
-                                <CheckCircle2 className="w-4 h-4" />
-                              </div>
-                            </div>
-                          )}
-                          {/* IMAGE WITH PROPER ERROR HANDLING AND FALLBACK */}
-                          {option.image_url ? (
-                            <img
-                              src={option.image_url}
-                              alt={currentName}
-                              className="w-full h-32 object-cover"
-                              onError={(e) => {
-                                e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop';
-                              }}
-                            />
-                          ) : (
-                            <div className="w-full h-32 bg-gradient-to-br from-gray-100 to-gray-200 dark:from-gray-800 dark:to-gray-700 flex items-center justify-center">
-                              <ChefHat className="w-12 h-12 text-gray-400" />
-                            </div>
-                          )}
-                          <div className="p-3">
-                            <p className="font-medium text-sm text-[rgb(var(--ios-text-primary))] line-clamp-2 mb-2">
-                              {currentName}
-                            </p>
-                            <div className="flex items-center gap-2 text-xs text-[rgb(var(--ios-text-secondary))] mb-2">
-                              <span className="font-semibold">{option.calories} cal</span>
-                              <span>•</span>
-                              <span>P: {option.protein ?? 0}g</span>
-                              <span>C: {option.carbs ?? 0}g</span>
-                              <span>F: {option.fats ?? option.fat ?? 0}g</span>
-                            </div>
-                            <div className="flex gap-1 flex-wrap">
-                              {Boolean(option.is_vegetarian) && (
-                                <Badge variant="outline" className="text-xs border-[rgb(var(--ios-border))]">
-                                  <Leaf className="w-3 h-3 mr-1 text-green-600 dark:text-green-400" />
-                                  {language === 'ro' ? 'Veg' : 'Veg'}
-                                </Badge>
-                              )}
-                              {Boolean(option.is_vegan) && (
-                                <Badge variant="outline" className="text-xs border-[rgb(var(--ios-border))]">
-                                  <Leaf className="w-3 h-3 mr-1 text-green-600 dark:text-green-400" />
-                                  {language === 'ro' ? 'Vegan' : 'Vegan'}
-                                </Badge>
-                              )}
-                            </div>
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              className="w-full mt-2 text-xs"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // PostgreSQL returnează deja JSONB ca array - nu mai parsăm
-                                const parsedOption = {
-                                  ...option,
-                                  // Ingredients sunt deja array din PostgreSQL
-                                  ingredients_ro: option.ingredients_ro || [],
-                                  ingredients_en: option.ingredients_en || [],
-                                  // Instructions - împarte pe propoziții
-                                  instructions_ro: typeof option.instructions_ro === 'string' 
-                                    ? option.instructions_ro.split('.').filter(s => s.trim()).map(s => s + '.') 
-                                    : (option.instructions_ro || []),
-                                  instructions_en: typeof option.instructions_en === 'string' 
-                                    ? option.instructions_en.split('.').filter(s => s.trim()).map(s => s + '.')
-                                    : (option.instructions_en || []),
-                                };
-                                setSelectedMealDetail(parsedOption);
-                              }}
-                            >
-                              <Info className="w-3 h-3 mr-1" />
-                              {language === 'ro' ? 'Detalii' : 'Details'}
-                            </Button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                    </div>
-                    
-                    {/* Buton "Vezi mai multe" dacă sunt mai mult de 3 opțiuni */}
-                    {options.length > 3 && (
-                      <Button
-                        variant="outline"
-                        className="w-full"
-                        onClick={() => setExpandedMeals(prev => ({
-                          ...prev,
-                          [meal.mealType]: !prev[meal.mealType]
-                        }))}
-                      >
-                        {expandedMeals[meal.mealType] 
-                          ? (language === 'ro' ? 'Mai puține opțiuni' : 'Show less')
-                          : (language === 'ro' ? `Vezi mai multe (${options.length - 3} rămase)` : `Show more (${options.length - 3} more)`)}
-                      </Button>
+                {selectedOptionName ? (
+                  /* REȚETA SELECTATĂ - VIZIBILĂ */
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-4 pl-3 pr-1 py-1.5 bg-fill rounded-[14px]">
+                    {selectedOptionImage && (
+                      <img 
+                        src={selectedOptionImage} 
+                        alt={selectedOptionName}
+                        className="w-10 h-10 rounded-[8px] object-cover shrink-0"
+                        onError={(e) => e.target.style.display = 'none'}
+                      />
                     )}
-                  </div>
-
-                  {options.length === 0 && (
-                    <div className="text-center py-4 text-[rgb(var(--ios-text-tertiary))]">
-                      <p className="text-sm">
-                        {language === 'ro'
-                          ? 'Nu există opțiuni disponibile pentru preferințele tale. Te rugăm să ajustezi filtrele.'
-                          : 'No options available for your preferences. Please adjust your filters.'}
+                    <div className="flex-1 min-w-[7rem]">
+                      <p className="text-base font-semibold text-label truncate">
+                        {selectedOptionName}
+                      </p>
+                      <p className="text-footnote text-label-2 tabular-nums">
+                        {selectedQuantity}x · {Math.round(selectedCalories)} cal
                       </p>
                     </div>
+                    {/* Dacă masa E completată ȘI NU e în modul edit → arată Edit icon */}
+                    {isCompleted && editingMeal !== meal.mealType ? (
+                      <div className="flex items-center ml-auto">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={language === 'ro' ? 'Șterge selecția' : 'Remove selection'}
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            handleMealDeselect(meal.mealType);
+                          }}
+                        >
+                          <X className="text-sys-red" strokeWidth={1.75} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={language === 'ro' ? 'Editează porția' : 'Edit portion'}
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            setEditingMeal(meal.mealType);
+                          }}
+                        >
+                          <Pencil className="text-tint" strokeWidth={1.75} />
+                        </Button>
+                      </div>
+                    ) : (
+                      /* Dacă masa NU e completată SAU e în modul edit → arată butoane +/- și X */
+                      <div className="flex items-center ml-auto">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          aria-label={language === 'ro' ? 'Șterge selecția' : 'Remove selection'}
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            handleMealDeselect(meal.mealType);
+                          }}
+                        >
+                          <X className="text-sys-red" strokeWidth={1.75} />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-lg font-semibold"
+                          aria-label={language === 'ro' ? 'Micșorează porția' : 'Decrease portion'}
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            handleQuantityChange(meal.mealType, -0.5); 
+                          }}
+                          disabled={selectedQuantity <= 0.5}
+                        >
+                          -
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="text-lg font-semibold"
+                          aria-label={language === 'ro' ? 'Mărește porția' : 'Increase portion'}
+                          onClick={(e) => { 
+                            e.stopPropagation(); 
+                            handleQuantityChange(meal.mealType, 0.5); 
+                          }}
+                          disabled={selectedQuantity >= 5}
+                        >
+                          +
+                        </Button>
+                        {/* Dacă e în modul edit, arată buton Done */}
+                        {editingMeal === meal.mealType && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="font-semibold"
+                            onClick={(e) => { 
+                              e.stopPropagation(); 
+                              setEditingMeal(null);
+                            }}
+                          >
+                            {language === 'ro' ? 'Gata' : 'Done'}
+                          </Button>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  <p className="text-sm text-label-2 mb-4">
+                    {language === 'ro' ? 'Alege o opțiune' : 'Choose an option'}
+                  </p>
+                )}
+
+                {/* Meal Options Grid - FROM DATABASE */}
+                <div className="space-y-3">
+                  {/* 3 TAB-URI + BUTON ADAUGĂ */}
+                  <div className="flex flex-wrap gap-2">
+                    <Button
+                      size="sm"
+                      variant={currentTab === 'standard' ? 'default' : 'secondary'}
+                      aria-pressed={currentTab === 'standard'}
+                      onClick={() => setActiveRecipeTab({ ...activeRecipeTab, [meal.mealType]: 'standard' })}
+                      className="tabular-nums"
+                    >
+                      {language === 'ro' ? 'Standard' : 'Standard'} ({standardOptions.length})
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={currentTab === 'mine' ? 'default' : 'secondary'}
+                      aria-pressed={currentTab === 'mine'}
+                      onClick={() => {
+                        if (user?.subscription_plan === 'free') {
+                          toast({ title: 'EatnFit Premium', description: language === 'ro' ? 'Rețetele personalizate sunt disponibile în abonamentul Premium.' : 'Custom recipes available in Premium.' });
+                          return;
+                        }
+                        setActiveRecipeTab({ ...activeRecipeTab, [meal.mealType]: 'mine' });
+                      }}
+                      className="tabular-nums"
+                      disabled={user?.subscription_plan === 'free'}
+                    >
+                      {language === 'ro' ? 'Ale Mele' : 'Mine'} ({myFilteredRecipes.length})
+                      {user?.subscription_plan === 'free' && ' (PRO)'}
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant={currentTab === 'friends' ? 'default' : 'secondary'}
+                      aria-pressed={currentTab === 'friends'}
+                      onClick={() => {
+                        if (user?.subscription_plan === 'free') {
+                          toast({ title: 'EatnFit Premium', description: language === 'ro' ? 'Rețetele prietenilor sunt disponibile în abonamentul Premium.' : 'Friends recipes available in Premium.' });
+                          return;
+                        }
+                        setActiveRecipeTab({ ...activeRecipeTab, [meal.mealType]: 'friends' });
+                      }}
+                      className="tabular-nums"
+                      disabled={user?.subscription_plan === 'free'}
+                    >
+                      {language === 'ro' ? 'Prieteni' : 'Friends'} ({friendsFilteredRecipes.length})
+                      {user?.subscription_plan === 'free' && ' (PRO)'}
+                    </Button>
+                    {/* BUTON ADAUGĂ REȚETĂ DIRECT */}
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => handleOpenAddRecipeDialog(meal.mealType)}
+                      className="ml-auto"
+                    >
+                      {language === 'ro' ? 'Adaugă' : 'Add'}
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                    {(expandedMeals[meal.mealType] ? options : options.slice(0, 3)).map((option, index) => {
+                    const favoriteScore = scoreMealOption(option);
+                    // FIXAT: Compară AMBELE nume pentru a evita false positive
+                    const currentName = getOptionDisplayName(option);
+                    const isSelected = selectedOptionName === currentName;
+                    
+                    // FREE: vezi doar prima opțiune, restul blur
+                    const isBlurred = user?.subscription_plan === 'free' && index > 0;
+
+                    return (
+                      <div
+                        key={option.id || index}
+                        className={`rounded-[14px] overflow-hidden cursor-pointer relative bg-cell-2 min-w-0 transition-shadow ${
+                          isSelected ? 'ring-2 ring-tint' : ''
+                        }`}
+                        onClick={() => {
+                          if (isBlurred) {
+                            toast({ title: 'EatnFit Premium', description: language === 'ro' ? 'Deblochează toate opțiunile avansate cu Premium.' : 'Unlock all options with Premium.' });
+                            return;
+                          }
+                          handleMealSelection(meal.mealType, option);
+                        }}
+                      >
+                        {isBlurred && (
+                          <div className="absolute inset-0 z-20 bg-cell opacity-90 flex items-center justify-center">
+                            <div className="bg-tint-fill text-white rounded-full px-3 py-1 text-footnote font-semibold">
+                              PREMIUM
+                            </div>
+                          </div>
+                        )}
+                        {favoriteScore > 0 && (
+                          <div className="absolute top-2 right-2 z-10">
+                            <div className="bg-cell text-tint-text rounded-full px-2 py-0.5 text-footnote font-semibold flex items-center gap-1">
+                              <Star className="w-3 h-3" fill="currentColor" strokeWidth={1.75} />
+                              {language === 'ro' ? 'Favorit' : 'Favorite'}
+                            </div>
+                          </div>
+                        )}
+                        {isSelected && (
+                          <div className="absolute top-2 left-2 z-10">
+                            <div className="bg-tint-fill text-white rounded-full p-1">
+                              <Check className="w-4 h-4" strokeWidth={2} />
+                            </div>
+                          </div>
+                        )}
+                        {/* IMAGE WITH PROPER ERROR HANDLING AND FALLBACK */}
+                        {option.image_url ? (
+                          <img
+                            src={option.image_url}
+                            alt={currentName}
+                            className="w-full h-32 object-cover"
+                            onError={(e) => {
+                              e.target.src = 'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400&h=300&fit=crop';
+                            }}
+                          />
+                        ) : (
+                          <div className="w-full h-32 bg-fill flex items-center justify-center">
+                            <ChefHat className="w-12 h-12 text-label-3" strokeWidth={1.75} />
+                          </div>
+                        )}
+                        <div className="p-3">
+                          <p className="font-semibold text-base text-label line-clamp-2 break-words mb-1">
+                            {currentName}
+                          </p>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-footnote text-label-2 tabular-nums mb-2">
+                            <span className="font-semibold text-label">{option.calories} cal</span>
+                            <span aria-hidden="true">·</span>
+                            <span>P: {option.protein ?? 0}g</span>
+                            <span>C: {option.carbs ?? 0}g</span>
+                            <span>F: {option.fats ?? option.fat ?? 0}g</span>
+                          </div>
+                          <div className="flex gap-1 flex-wrap">
+                            {Boolean(option.is_vegetarian) && (
+                              <Badge className="border-0 bg-fill text-label-2 text-xs font-medium">
+                                <Leaf className="w-3 h-3 mr-1 text-tint" strokeWidth={1.75} />
+                                {language === 'ro' ? 'Veg' : 'Veg'}
+                              </Badge>
+                            )}
+                            {Boolean(option.is_vegan) && (
+                              <Badge className="border-0 bg-fill text-label-2 text-xs font-medium">
+                                <Leaf className="w-3 h-3 mr-1 text-tint" strokeWidth={1.75} />
+                                {language === 'ro' ? 'Vegan' : 'Vegan'}
+                              </Badge>
+                            )}
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="w-full mt-1"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              // PostgreSQL returnează deja JSONB ca array - nu mai parsăm
+                              const parsedOption = {
+                                ...option,
+                                // Ingredients sunt deja array din PostgreSQL
+                                ingredients_ro: option.ingredients_ro || [],
+                                ingredients_en: option.ingredients_en || [],
+                                // Instructions - împarte pe propoziții
+                                instructions_ro: typeof option.instructions_ro === 'string' 
+                                  ? option.instructions_ro.split('.').filter(s => s.trim()).map(s => s + '.') 
+                                  : (option.instructions_ro || []),
+                                instructions_en: typeof option.instructions_en === 'string' 
+                                  ? option.instructions_en.split('.').filter(s => s.trim()).map(s => s + '.')
+                                  : (option.instructions_en || []),
+                              };
+                              setSelectedMealDetail(parsedOption);
+                            }}
+                          >
+                            <Info strokeWidth={1.75} />
+                            {language === 'ro' ? 'Detalii' : 'Details'}
+                          </Button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  </div>
+                  
+                  {/* Buton "Vezi mai multe" dacă sunt mai mult de 3 opțiuni */}
+                  {options.length > 3 && (
+                    <Button
+                      variant="secondary"
+                      className="w-full whitespace-normal"
+                      onClick={() => setExpandedMeals(prev => ({
+                        ...prev,
+                        [meal.mealType]: !prev[meal.mealType]
+                      }))}
+                    >
+                      {expandedMeals[meal.mealType] 
+                        ? (language === 'ro' ? 'Mai puține opțiuni' : 'Show less')
+                        : (language === 'ro' ? `Vezi mai multe (${options.length - 3} rămase)` : `Show more (${options.length - 3} more)`)}
+                    </Button>
                   )}
-                </CardContent>
-              </Card>
+                </div>
+
+                {options.length === 0 && (
+                  <div className="flex flex-col items-center text-center py-6 gap-2">
+                    <ChefHat className="w-12 h-12 text-label-3" strokeWidth={1.75} />
+                    <p className="text-sm text-label-2 max-w-sm">
+                      {language === 'ro'
+                        ? 'Nu există opțiuni disponibile pentru preferințele tale. Te rugăm să ajustezi filtrele.'
+                        : 'No options available for your preferences. Please adjust your filters.'}
+                    </p>
+                  </div>
+                )}
+              </section>
             );
           })}
         </div>
 
         {/* Water Tracking */}
-        <Card className="ios-card border-none ios-shadow-lg rounded-[20px]">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Droplets className="w-5 h-5 text-blue-500 dark:text-blue-400" />
-              <span className="text-[rgb(var(--ios-text-primary))]">{language === 'ro' ? 'Hidratare' : 'Hydration'}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between mb-4">
-              <span className="text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Pahare de apă' : 'Water glasses'}</span>
-              <span className="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                {checkIn?.water_intake || 0}/8
-              </span>
-            </div>
-            <div className="flex gap-2 mb-4">
-              {[...Array(8)].map((_, i) => (
-                <div
-                  key={i}
-                  className={`flex-1 h-8 rounded-lg transition-colors ${
-                    i < (checkIn?.water_intake || 0)
-                      ? 'bg-blue-500'
-                      : 'bg-[rgb(var(--ios-bg-tertiary))]'
-                  }`}
-                />
-              ))}
-            </div>
-            <div className="flex gap-2">
-              <Button
-                variant="outline"
-                onClick={() => handleWaterUpdate(-1)}
-                disabled={!checkIn?.water_intake}
-                className="border-[rgb(var(--ios-border))]"
-              >
-                -
-              </Button>
-              <Button
-                className="flex-1"
-                onClick={() => handleWaterUpdate(1)}
-              >
-                {language === 'ro' ? 'Adaugă un pahar' : 'Add a glass'}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+        <section className="bg-cell rounded-[22px] p-4 sm:p-5">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-label mb-3">
+            <Droplets className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+            <span className="min-w-0 truncate">{language === 'ro' ? 'Hidratare' : 'Hydration'}</span>
+          </h2>
+          <div className="flex items-center justify-between gap-3 mb-3">
+            <span className="text-base text-label-2 min-w-0 truncate">{language === 'ro' ? 'Pahare de apă' : 'Water glasses'}</span>
+            <span className="text-2xl font-bold text-label tabular-nums shrink-0">
+              {checkIn?.water_intake || 0}/8
+            </span>
+          </div>
+          <div className="flex gap-1.5 mb-4" aria-hidden="true">
+            {[...Array(8)].map((_, i) => (
+              <div
+                key={i}
+                className={`flex-1 h-2 rounded-full transition-colors ${
+                  i < (checkIn?.water_intake || 0) ? 'bg-tint' : 'bg-fill-2'
+                }`}
+              />
+            ))}
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="secondary"
+              size="icon"
+              className="text-lg font-semibold"
+              aria-label={language === 'ro' ? 'Scade un pahar' : 'Remove a glass'}
+              onClick={() => handleWaterUpdate(-1)}
+              disabled={!checkIn?.water_intake}
+            >
+              -
+            </Button>
+            <Button
+              className="flex-1 whitespace-normal"
+              onClick={() => handleWaterUpdate(1)}
+            >
+              {language === 'ro' ? 'Adaugă un pahar' : 'Add a glass'}
+            </Button>
+          </div>
+        </section>
 
         {/* Exercise - Enhanced with types and duration */}
-        <Card className="ios-card border-none ios-shadow-lg rounded-[20px]">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Dumbbell className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-              <span className="text-[rgb(var(--ios-text-primary))]">{language === 'ro' ? 'Exercițiu fizic' : 'Exercise'}</span>
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <section className="bg-cell rounded-[22px] p-4 sm:p-5 space-y-4">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-label">
+            <Dumbbell className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+            <span className="min-w-0 truncate">{language === 'ro' ? 'Exercițiu fizic' : 'Exercise'}</span>
+          </h2>
             {checkIn?.exercise_completed && exercises.length > 0 ? (
-              <div className="space-y-3">
+              <div className="ios-list bg-cell-2">
                 {/* LISTĂ EXERCIȚII ADĂUGATE */}
                 {exercises.map((exercise, index) => (
-                  <div key={index} className="flex items-center justify-between p-4 bg-purple-50 dark:bg-purple-900/20 border border-purple-200 dark:border-purple-800 rounded-xl">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/50 rounded-xl flex items-center justify-center">
-                      <Dumbbell className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <div>
-                      <div className="font-semibold text-[rgb(var(--ios-text-primary))]">
+                  <div key={index} className="flex items-center gap-3 min-h-11 pl-4 pr-1 py-2">
+                    <Dumbbell className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-base text-label truncate">
                           {exerciseTypes[exercise.type]?.name[language] || exerciseTypes.walking.name[language]}
                       </div>
-                      <div className="text-sm text-[rgb(var(--ios-text-secondary))]">
+                      <div className="text-footnote text-label-2 tabular-nums break-words">
                           {exercise.duration} {language === 'ro' ? 'minute' : 'minutes'} • {exercise.calories} {language === 'ro' ? 'calorii arse' : 'calories burned'}
                       </div>
                     </div>
-                  </div>
                   <Button
                     variant="ghost"
-                    size="sm"
+                    size="icon"
+                    aria-label={language === 'ro' ? 'Șterge exercițiul' : 'Remove exercise'}
                       onClick={() => {
                         const updatedExercises = exercises.filter((_, i) => i !== index);
                         const totalCaloriesBurned = updatedExercises.reduce((sum, ex) => sum + ex.calories, 0);
@@ -1743,23 +1715,20 @@ export default function DailyPlan() {
                           exercise_type: updatedExercises[0]?.type || null
                         });
                       }}
-                      className="text-red-600 dark:text-red-400"
                   >
-                      <X className="w-4 h-4" />
+                      <X className="text-sys-red" strokeWidth={1.75} />
                   </Button>
                 </div>
                 ))}
                 
                 {/* TOTAL */}
-                <div className="p-3 bg-gradient-to-r from-purple-100 to-pink-100 dark:from-purple-900/30 dark:to-pink-900/30 rounded-xl border border-purple-300 dark:border-purple-700">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-[rgb(var(--ios-text-primary))]">
-                      {language === 'ro' ? 'TOTAL' : 'TOTAL'}:
-                    </span>
-                    <span className="text-sm font-bold text-purple-700 dark:text-purple-300">
-                      {checkIn.exercise_duration || 0} {language === 'ro' ? 'min' : 'min'} • {checkIn.exercise_calories_burned || 0} kcal
-                    </span>
-              </div>
+                <div className="flex items-center justify-between gap-3 min-h-11 px-4 py-2">
+                  <span className="text-base font-semibold text-label">
+                    {language === 'ro' ? 'TOTAL' : 'TOTAL'}:
+                  </span>
+                  <span className="text-base font-semibold text-label tabular-nums">
+                    {checkIn.exercise_duration || 0} {language === 'ro' ? 'min' : 'min'} • {checkIn.exercise_calories_burned || 0} kcal
+                  </span>
                 </div>
               </div>
             ) : null}
@@ -1768,11 +1737,11 @@ export default function DailyPlan() {
             {(
               <div className="space-y-4">
                 <div>
-                  <Label className="text-[rgb(var(--ios-text-primary))] mb-2 block">
+                  <Label className="text-sm text-label-2 mb-2 block">
                     {language === 'ro' ? 'Tip exercițiu' : 'Exercise type'}
                   </Label>
                   <Select value={exerciseType} onValueChange={setExerciseType}>
-                    <SelectTrigger className="border-[rgb(var(--ios-border))]">
+                    <SelectTrigger aria-label={language === 'ro' ? 'Tip exercițiu' : 'Exercise type'}>
                       <SelectValue placeholder={language === 'ro' ? 'Selectează tipul' : 'Select a type'} />
                     </SelectTrigger>
                     <SelectContent>
@@ -1786,55 +1755,56 @@ export default function DailyPlan() {
                 </div>
 
                 <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <Label className="text-[rgb(var(--ios-text-primary))]">
+                  <div className="flex items-center justify-between gap-3 mb-2">
+                    <Label htmlFor="exercise-duration" className="text-sm text-label-2 min-w-0">
                       {language === 'ro' ? 'Durată (minute)' : 'Duration (minutes)'}
                     </Label>
-                    <span className="text-sm font-semibold text-purple-600 dark:text-purple-400">
+                    <span className="text-sm font-semibold text-label tabular-nums shrink-0">
                       {exerciseDuration} min
                     </span>
                   </div>
-                  <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
+                      className="tabular-nums shrink-0"
                       onClick={() => setExerciseDuration(Math.max(5, exerciseDuration - 5))}
-                      className="border-[rgb(var(--ios-border))]"
                     >
                       -5
                     </Button>
                     <Input
+                      id="exercise-duration"
                       type="number"
                       value={exerciseDuration}
                       onChange={(e) => setExerciseDuration(Math.max(5, Math.min(120, parseInt(e.target.value) || 30)))}
-                      className="text-center border-[rgb(var(--ios-border))]"
+                      className="text-center tabular-nums min-w-0"
                       min="5"
                       max="120"
                     />
                     <Button
-                      variant="outline"
+                      variant="secondary"
                       size="sm"
+                      className="tabular-nums shrink-0"
                       onClick={() => setExerciseDuration(Math.min(120, exerciseDuration + 5))}
-                      className="border-[rgb(var(--ios-border))]"
                     >
                       +5
                     </Button>
                   </div>
-                  <div className="mt-2 text-center">
-                    <span className="text-xs text-[rgb(var(--ios-text-secondary))]">
+                  <div className="mt-2 text-center text-footnote">
+                    <span className="text-label-2">
                       {language === 'ro' ? 'Estimare' : 'Estimated'}:
                     </span>
-                    <span className="text-sm font-bold text-orange-600 dark:text-orange-400 ml-1">
+                    <span className="font-semibold text-label tabular-nums ml-1">
                       ~{calculateCaloriesBurned(exerciseType, exerciseDuration)} {language === 'ro' ? 'calorii arse' : 'calories burned'}
                     </span>
                   </div>
                 </div>
 
                 <Button
-                  className="w-full bg-gradient-to-r from-purple-500 to-purple-600 hover:opacity-90 rounded-[12px]"
+                  className="w-full whitespace-normal"
                   onClick={handleExerciseUpdate}
                 >
-                  <Flame className="w-4 h-4 mr-2" />
+                  <Flame strokeWidth={1.75} />
                   {exercises.length > 0 
                     ? (language === 'ro' ? 'Adaugă alt exercițiu' : 'Add another exercise')
                     : (language === 'ro' ? 'Adaugă exercițiu' : 'Add exercise')
@@ -1842,16 +1812,15 @@ export default function DailyPlan() {
                 </Button>
               </div>
             )}
-          </CardContent>
-        </Card>
+        </section>
 
         {/* Notes */}
-        <Card className="ios-card border-none ios-shadow-lg rounded-[20px]">
-          <CardHeader>
-            <CardTitle className="text-[rgb(var(--ios-text-primary))]">{language === 'ro' ? 'Notițe zilnice' : 'Daily notes'}</CardTitle>
-          </CardHeader>
-          <CardContent>
+        <section className="bg-cell rounded-[22px] p-4 sm:p-5">
+          <h2 className="text-lg font-semibold text-label mb-3">
+            <label htmlFor="daily-notes">{language === 'ro' ? 'Notițe zilnice' : 'Daily notes'}</label>
+          </h2>
             <Textarea
+              id="daily-notes"
               placeholder={language === 'ro' ? "Cum te simți astăzi? Notează orice observații..." : "How do you feel today? Note any observations..."}
               value={checkIn?.notes || notes} // Use checkIn.notes if available, otherwise local state
               onChange={(e) => {
@@ -1860,52 +1829,43 @@ export default function DailyPlan() {
                 updateCheckInMutation.mutate({ ...checkIn, notes: e.target.value });
               }}
               rows={4}
-              className="border-[rgb(var(--ios-border))]"
             />
-          </CardContent>
-        </Card>
+        </section>
 
         {/* Calendar with 28 Days */}
         {user?.start_date && ( // Only render if user.start_date is available
-          <Card className="ios-card border-none ios-shadow-lg rounded-[20px]">
-            <CardHeader>
-              <CardTitle className="text-[rgb(var(--ios-text-primary))]">
-                {language === 'ro' ? 'Calendar Program (28 Zile)' : 'Program Calendar (28 Days)'}
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3 mb-4">
-                <div className="flex items-center gap-4 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-emerald-100 dark:bg-emerald-900/30 border-2 border-emerald-500 dark:border-emerald-600 rounded-lg"></div>
-                    <span className="text-xs text-[rgb(var(--ios-text-secondary))]">
-                      {language === 'ro' ? 'Complet (toate mesele și exercițiul)' : 'Complete (all meals & exercise)'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-red-100 dark:bg-red-900/30 border-2 border-red-500 dark:border-red-600 rounded-lg"></div>
-                    <span className="text-xs text-[rgb(var(--ios-text-secondary))]">
-                      {language === 'ro' ? 'Necomplet (zi trecută)' : 'Incomplete (past day)'}
-                    </span>
-                  </div>
+          <section className="bg-cell rounded-[22px] p-4 sm:p-5">
+            <h2 className="text-lg font-semibold text-label mb-3 break-words">
+              {language === 'ro' ? 'Calendar Program (28 Zile)' : 'Program Calendar (28 Days)'}
+            </h2>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 mb-4">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-3 h-3 rounded-full bg-tint shrink-0" aria-hidden="true" />
+                  <span className="text-footnote text-label-2 min-w-0">
+                    {language === 'ro' ? 'Complet (toate mesele și exercițiul)' : 'Complete (all meals & exercise)'}
+                  </span>
                 </div>
-                <div className="flex items-center gap-4 flex-wrap">
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-white dark:bg-[rgb(var(--ios-bg-tertiary))] border-2 border-gray-300 dark:border-gray-600 rounded-lg"></div>
-                    <span className="text-xs text-[rgb(var(--ios-text-secondary))]">
-                      {language === 'ro' ? 'Zi viitoare' : 'Future day'}
-                    </span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-blue-100 dark:bg-blue-900/30 border-2 border-blue-500 dark:border-blue-600 rounded-lg"></div>
-                    <span className="text-xs text-[rgb(var(--ios-text-secondary))]">
-                      {language === 'ro' ? 'Ziua Selectată' : 'Selected Day'}
-                    </span>
-                  </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-3 h-3 rounded-full bg-sys-red shrink-0" aria-hidden="true" />
+                  <span className="text-footnote text-label-2 min-w-0">
+                    {language === 'ro' ? 'Necomplet (zi trecută)' : 'Incomplete (past day)'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-3 h-3 rounded-full bg-fill-2 shrink-0" aria-hidden="true" />
+                  <span className="text-footnote text-label-2 min-w-0">
+                    {language === 'ro' ? 'Zi viitoare' : 'Future day'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-3 h-3 rounded-full ring-2 ring-tint shrink-0" aria-hidden="true" />
+                  <span className="text-footnote text-label-2 min-w-0">
+                    {language === 'ro' ? 'Ziua Selectată' : 'Selected Day'}
+                  </span>
                 </div>
               </div>
 
-              <div className="grid grid-cols-4 sm:grid-cols-5 md:grid-cols-7 gap-2">
+              <div className="grid grid-cols-4 sm:grid-cols-7 gap-2">
                 {Array.from({ length: 28 }, (_, i) => {
                   const dayNumber = i + 1;
                   const startDateObj = new Date(user.start_date);
@@ -1936,69 +1896,60 @@ export default function DailyPlan() {
                         }
                       }}
                       disabled={isFuture}
+                      aria-pressed={isSelectedDay}
                       className={`
-                        aspect-square rounded-lg border-2 transition-all duration-200 flex flex-col items-center justify-center p-2
+                        min-h-[72px] min-w-0 rounded-[12px] transition-colors flex flex-col items-center justify-center px-1 py-2
                         ${isSelectedDay
-                          ? 'bg-blue-100 dark:bg-blue-900/30 border-blue-500 dark:border-blue-600 shadow-md' 
+                          ? 'bg-cell ring-2 ring-tint ring-inset' 
                           : isComplete 
-                            ? 'bg-emerald-100 dark:bg-emerald-900/30 border-emerald-500 dark:border-emerald-600' 
-                            : isIncomplete
-                              ? 'bg-red-100 dark:bg-red-900/30 border-red-500 dark:border-red-600'
-                              : isFuture
-                                ? 'bg-white dark:bg-[rgb(var(--ios-bg-tertiary))] border-gray-200 dark:border-gray-700 opacity-50'
-                                : 'bg-white dark:bg-[rgb(var(--ios-bg-tertiary))] border-gray-300 dark:border-gray-600'
+                            ? 'bg-tint-soft' 
+                            : isFuture
+                              ? 'bg-fill opacity-50'
+                              : 'bg-fill'
                         }
-                        ${!isFuture ? 'hover:scale-105 hover:shadow-lg cursor-pointer' : 'cursor-not-allowed'}
+                        ${!isFuture ? 'cursor-pointer active:opacity-70' : 'cursor-not-allowed'}
                       `}
                     >
-                      <div className={`text-[10px] ${
-                        isSelectedDay ? 'text-blue-600 dark:text-blue-400' :
-                        isComplete ? 'text-emerald-600 dark:text-emerald-400' :
-                        isIncomplete ? 'text-red-600 dark:text-red-400' :
-                        isFuture ? 'text-gray-400 dark:text-gray-600' :
-                        'text-[rgb(var(--ios-text-tertiary))]'
+                      <div className={`text-xs truncate max-w-full ${
+                        isIncomplete ? 'text-sys-red' : 'text-label-2'
                       }`}>
                         {format(dayDate, 'd MMM', { locale: language === 'ro' ? ro : enUS })}
                       </div>
-                      <div className={`text-2xl font-bold ${
-                        isSelectedDay ? 'text-blue-700 dark:text-blue-300' :
-                        isComplete ? 'text-emerald-700 dark:text-emerald-300' :
-                        isIncomplete ? 'text-red-700 dark:text-red-300' :
-                        isFuture ? 'text-gray-400 dark:text-gray-600' :
-                        'text-[rgb(var(--ios-text-primary))]'
+                      <div className={`text-lg font-bold tabular-nums leading-tight ${
+                        isSelectedDay ? 'text-tint-text' :
+                        isComplete ? 'text-tint-text' :
+                        isIncomplete ? 'text-sys-red' :
+                        'text-label'
                       }`}>
                         {dayNumber}
                       </div>
                       {isSelectedDay && (
-                        <div className="text-[9px] font-bold text-blue-600 dark:text-blue-400 uppercase mt-0.5">
+                        <div className="text-caption-2 font-semibold text-tint-text truncate max-w-full">
                           {language === 'ro' ? 'SELECTAT' : 'SELECTED'}
                         </div>
                       )}
                       {isActualToday && !isSelectedDay && ( // Only show TODAY if it's not the selected day
-                          <div className="text-[9px] font-bold text-gray-500 dark:text-gray-400 uppercase mt-0.5">
+                          <div className="text-caption-2 font-semibold text-label-2 truncate max-w-full">
                             {language === 'ro' ? 'AZI' : 'TODAY'}
                           </div>
                       )}
                       {isComplete && !isSelectedDay && (
-                        <div className="mt-1">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                        </div>
+                        <CheckCircle2 className="w-4 h-4 text-tint mt-0.5" strokeWidth={1.75} />
                       )}
                       {isIncomplete && (
-                        <div className="text-[9px] text-red-600 dark:text-red-400 mt-0.5">!</div>
+                        <div className="text-caption-2 font-semibold text-sys-red">!</div>
                       )}
                     </button>
                   );
                 })}
               </div>
 
-              <p className="text-xs text-[rgb(var(--ios-text-tertiary))] mt-4 text-center">
+              <p className="text-footnote text-label-2 mt-4 text-center">
                 {language === 'ro' 
                   ? 'Calendarul afișează progresul pe întregul ciclu de 28 de zile. Click pe o zi pentru a o vizualiza.'
                   : 'The calendar shows progress across the entire 28-day cycle. Click on a day to view it.'}
               </p>
-            </CardContent>
-          </Card>
+          </section>
         )}
       </div>
 
@@ -2014,59 +1965,55 @@ export default function DailyPlan() {
 
       {/* Meal Detail Modal */}
       <Dialog open={!!selectedMealDetail} onOpenChange={() => setSelectedMealDetail(null)}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto bg-[rgb(var(--ios-bg-primary))] border-[rgb(var(--ios-border))]">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           {selectedMealDetail && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-2xl text-[rgb(var(--ios-text-primary))]">
+                <DialogTitle className="text-xl font-bold text-label break-words">
                   {language === 'ro' ? selectedMealDetail.name_ro : selectedMealDetail.name_en}
                 </DialogTitle>
-                <DialogDescription>
+                <DialogDescription className="text-sm text-label-2">
                   {language === 'ro' ? 'Detalii complete rețetă și valori nutriționale' : 'Complete recipe details and nutritional values'}
                 </DialogDescription>
               </DialogHeader>
-              <div className="space-y-4">
+              <div className="space-y-5 min-w-0">
                 <img
                   src={selectedMealDetail.image_url}
                   alt={language === 'ro' ? selectedMealDetail.name_ro : selectedMealDetail.name_en}
-                  className="w-full h-64 object-cover rounded-xl"
+                  className="w-full h-48 sm:h-64 object-cover rounded-[14px]"
                 />
 
                 {/* Macros */}
-                <Card className="bg-gradient-to-r from-blue-50 to-purple-50 dark:from-blue-900/30 dark:to-purple-900/30 border-[rgb(var(--ios-border))]">
-                  <CardContent className="p-4">
-                    <div className="grid grid-cols-4 gap-4 text-center">
-                      <div>
-                        <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{selectedMealDetail.calories}</div>
-                        <div className="text-xs text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Calorii' : 'Calories'}</div>
-                      </div>
-                      <div>
-                        <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{selectedMealDetail.protein}g</div>
-                        <div className="text-xs text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Proteine' : 'Protein'}</div>
-                      </div>
-                      <div>
-                        <div className="text-2xl font-bold text-yellow-600 dark:text-yellow-400">{selectedMealDetail.carbs}g</div>
-                        <div className="text-xs text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Carbohidrați' : 'Carbs'}</div>
-                      </div>
-                      <div>
-                        <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{selectedMealDetail.fats ?? selectedMealDetail.fat ?? 0}g</div>
-                        <div className="text-xs text-[rgb(var(--ios-text-secondary))]">{language === 'ro' ? 'Grăsimi' : 'Fat'}</div>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                  <div className="bg-fill rounded-[14px] p-3 min-w-0">
+                    <div className="text-xl font-bold text-label tabular-nums">{selectedMealDetail.calories}</div>
+                    <div className="text-footnote text-label-2 truncate">{language === 'ro' ? 'Calorii' : 'Calories'}</div>
+                  </div>
+                  <div className="bg-fill rounded-[14px] p-3 min-w-0">
+                    <div className="text-xl font-bold text-label tabular-nums">{selectedMealDetail.protein}g</div>
+                    <div className="text-footnote text-label-2 truncate">{language === 'ro' ? 'Proteine' : 'Protein'}</div>
+                  </div>
+                  <div className="bg-fill rounded-[14px] p-3 min-w-0">
+                    <div className="text-xl font-bold text-label tabular-nums">{selectedMealDetail.carbs}g</div>
+                    <div className="text-footnote text-label-2 truncate">{language === 'ro' ? 'Carbohidrați' : 'Carbs'}</div>
+                  </div>
+                  <div className="bg-fill rounded-[14px] p-3 min-w-0">
+                    <div className="text-xl font-bold text-label tabular-nums">{selectedMealDetail.fats ?? selectedMealDetail.fat ?? 0}g</div>
+                    <div className="text-footnote text-label-2 truncate">{language === 'ro' ? 'Grăsimi' : 'Fat'}</div>
+                  </div>
+                </div>
 
                 {/* Ingredients */}
                 <div>
-                  <h3 className="font-bold text-lg mb-2 flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-                    <UtensilsCrossed className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                  <h3 className="font-semibold text-lg mb-2 flex items-center gap-2 text-label">
+                    <UtensilsCrossed className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
                     {language === 'ro' ? 'Ingrediente & Gramaje' : 'Ingredients & Portions'}
                   </h3>
-                  <ul className="space-y-1">
+                  <ul className="space-y-1.5">
                     {selectedMealDetail[language === 'ro' ? 'ingredients_ro' : 'ingredients_en']?.map((ingredient, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm">
-                        <span className="text-emerald-500 mt-1">•</span>
-                        <span className="text-[rgb(var(--ios-text-secondary))]">{ingredient}</span>
+                      <li key={i} className="flex items-start gap-2 text-base min-w-0">
+                        <span className="w-1.5 h-1.5 rounded-full bg-tint mt-2.5 shrink-0" aria-hidden="true" />
+                        <span className="text-label min-w-0 break-words">{ingredient}</span>
                       </li>
                     ))}
                   </ul>
@@ -2074,29 +2021,29 @@ export default function DailyPlan() {
 
                 {/* Instructions */}
                 <div>
-                  <h3 className="font-bold text-lg mb-2 flex items-center gap-2 text-[rgb(var(--ios-text-primary))]">
-                    <Star className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                  <h3 className="font-semibold text-lg mb-2 flex items-center gap-2 text-label">
+                    <Star className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
                     {language === 'ro' ? 'Instrucțiuni' : 'Instructions'}
                   </h3>
                   <ol className="space-y-2">
                     {selectedMealDetail[language === 'ro' ? 'instructions_ro' : 'instructions_en']?.map((instruction, i) => (
-                      <li key={i} className="flex items-start gap-3 text-sm">
-                        <span className="flex-shrink-0 w-6 h-6 bg-emerald-100 dark:bg-emerald-900/50 rounded-full flex items-center justify-center text-emerald-700 dark:text-emerald-300 font-bold text-xs">
+                      <li key={i} className="flex items-start gap-3 text-base min-w-0">
+                        <span className="flex-shrink-0 w-6 h-6 bg-tint-soft rounded-full flex items-center justify-center text-tint-text font-semibold text-footnote tabular-nums">
                           {i + 1}
                         </span>
-                        <span className="text-[rgb(var(--ios-text-secondary))]">{instruction}</span>
+                        <span className="text-label min-w-0 break-words">{instruction}</span>
                       </li>
                     ))}
                   </ol>
                 </div>
 
                 {/* Benefits */}
-                <div className="bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 rounded-lg p-4">
-                  <h3 className="font-bold text-emerald-800 dark:text-emerald-200 mb-2 flex items-center gap-2">
-                    <Heart className="w-5 h-5" />
+                <div className="bg-fill rounded-[14px] p-4">
+                  <h3 className="font-semibold text-base text-label mb-1 flex items-center gap-2">
+                    <Heart className="w-5 h-5 text-tint shrink-0" strokeWidth={1.75} />
                     {language === 'ro' ? 'Beneficii' : 'Benefits'}
                   </h3>
-                  <p className="text-sm text-emerald-900 dark:text-emerald-100">
+                  <p className="text-sm text-label-2 break-words">
                     {selectedMealDetail[language === 'ro' ? 'benefits_ro' : 'benefits_en']}
                   </p>
                 </div>
@@ -2104,26 +2051,26 @@ export default function DailyPlan() {
                 {/* Tags */}
                 <div className="flex gap-2 flex-wrap">
                   {Boolean(selectedMealDetail.is_vegetarian) && (
-                    <Badge className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200">
-                      <Leaf className="w-3 h-3 mr-1" />
+                    <Badge className="border-0 bg-tint-soft text-tint-text text-footnote font-medium">
+                      <Leaf className="w-3 h-3 mr-1" strokeWidth={1.75} />
                       {language === 'ro' ? 'Vegetarian' : 'Vegetarian'}
                     </Badge>
                   )}
                   {Boolean(selectedMealDetail.is_vegan) && (
-                    <Badge className="bg-green-100 dark:bg-green-900/50 text-green-800 dark:text-green-200">
-                      <Leaf className="w-3 h-3 mr-1" />
+                    <Badge className="border-0 bg-tint-soft text-tint-text text-footnote font-medium">
+                      <Leaf className="w-3 h-3 mr-1" strokeWidth={1.75} />
                       {language === 'ro' ? 'Vegan' : 'Vegan'}
                     </Badge>
                   )}
                   {selectedMealDetail.allergens && selectedMealDetail.allergens.length === 0 && (
-                    <Badge className="bg-blue-100 dark:bg-blue-900/50 text-blue-800 dark:text-blue-200">
+                    <Badge className="border-0 bg-fill text-label text-footnote font-medium">
                       {language === 'ro' ? 'Fără alergeni comuni' : 'No common allergens'}
                     </Badge>
                   )}
                 </div>
 
                 <Button
-                  className="w-full bg-emerald-600 hover:bg-emerald-700"
+                  className="w-full"
                   onClick={() => setSelectedMealDetail(null)}
                 >
                   {language === 'ro' ? 'Închide' : 'Close'}
@@ -2138,33 +2085,34 @@ export default function DailyPlan() {
       <Dialog open={showAddRecipeDialog} onOpenChange={setShowAddRecipeDialog}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="text-xl font-bold text-label">
               {language === 'ro' ? 'Adaugă Rețetă Nouă' : 'Add New Recipe'}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-sm text-label-2">
               {language === 'ro' 
                 ? `Pentru: ${newRecipeForMealType === 'breakfast' ? 'Mic Dejun' : newRecipeForMealType === 'lunch' ? 'Prânz' : newRecipeForMealType === 'dinner' ? 'Cină' : newRecipeForMealType === 'snack1' ? 'Gustare Dimineață' : 'Gustare După-Amiază'}`
                 : `For: ${newRecipeForMealType}`}
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4">
+          <div className="space-y-5 min-w-0">
             {/* Nume + Buton Caută Online */}
             <div>
-              <Label>{language === 'ro' ? 'Nume Rețetă *' : 'Recipe Name *'}</Label>
-              <div className="flex gap-2">
+              <Label htmlFor="new-recipe-name" className="text-sm text-label-2 mb-2 block">{language === 'ro' ? 'Nume Rețetă *' : 'Recipe Name *'}</Label>
+              <div className="flex flex-col sm:flex-row gap-2">
                 <Input
+                  id="new-recipe-name"
                   value={newRecipeData.name}
                   onChange={(e) => setNewRecipeData({ ...newRecipeData, name: e.target.value })}
                   placeholder={language === 'ro' ? 'Ex: Salată cu pui' : 'Ex: Chicken Salad'}
-                  className="flex-1"
+                  className="flex-1 min-w-0"
                 />
                 <Button
                   type="button"
                   variant="outline"
                   onClick={handleSearchOnline}
                   disabled={isSearchingOnline || !newRecipeData.name.trim()}
-                  className="bg-cyan-500/10 border-cyan-500 text-cyan-600 dark:text-cyan-400"
+                  className="shrink-0"
                 >
                   {isSearchingOnline ? (
                     <>
@@ -2178,7 +2126,7 @@ export default function DailyPlan() {
                   )}
                 </Button>
               </div>
-              <p className="text-xs text-[rgb(var(--ios-text-tertiary))] mt-1">
+              <p className="text-footnote text-label-2 mt-1.5">
                 {language === 'ro' 
                   ? 'Scrie numele și apasă "Caută Online" pentru macros + imagine automate' 
                   : 'Type name and click "Search Online" for auto macros + image'}
@@ -2186,102 +2134,108 @@ export default function DailyPlan() {
             </div>
 
             {/* FOOD INGREDIENT PICKER - 200 ALIMENTE ROMÂNEȘTI */}
-            <div className="border border-[rgb(var(--ios-border))] rounded-lg p-4 bg-[rgb(var(--ios-bg-tertiary))]">
-              <h3 className="font-semibold mb-3 text-[rgb(var(--ios-text-primary))]">
+            <div className="rounded-[14px] p-4 bg-fill min-w-0">
+              <h3 className="text-base font-semibold mb-3 text-label">
                 {language === 'ro' ? 'Adaugă Ingrediente (200+ alimente)' : 'Add Ingredients (200+ foods)'}
               </h3>
               <FoodIngredientPicker onAddIngredient={handleAddIngredient} />
               
               {/* Lista ingrediente adăugate */}
               {recipeIngredients.length > 0 && (
-                <div className="mt-4 space-y-2">
-                  <p className="text-sm font-semibold text-[rgb(var(--ios-text-primary))]">
+                <div className="mt-4">
+                  <p className="text-sm font-semibold text-label mb-2">
                     {language === 'ro' ? 'Ingrediente adăugate:' : 'Added ingredients:'}
                   </p>
-                  {recipeIngredients.map((ing, idx) => (
-                    <div key={idx} className="flex items-center justify-between bg-[rgb(var(--ios-bg-secondary))] p-2 rounded-lg">
-                      <span className="text-sm text-[rgb(var(--ios-text-primary))]">
-                        {ing.name} - {ing.quantity}{ing.unit} ({ing.calories} kcal)
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => handleRemoveIngredient(idx)}
-                      >
-                        <X className="w-4 h-4 text-red-500" />
-                      </Button>
-                    </div>
-                  ))}
+                  <div className="ios-list">
+                    {recipeIngredients.map((ing, idx) => (
+                      <div key={idx} className="flex items-center justify-between gap-2 min-h-11 pl-4 pr-1 py-1">
+                        <span className="text-sm text-label min-w-0 break-words tabular-nums">
+                          {ing.name} - {ing.quantity}{ing.unit} ({ing.calories} kcal)
+                        </span>
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          aria-label={language === 'ro' ? 'Șterge ingredientul' : 'Remove ingredient'}
+                          onClick={() => handleRemoveIngredient(idx)}
+                        >
+                          <X className="text-sys-red" strokeWidth={1.75} />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
 
             {/* Macronutrienți - AUTO-CALCULATE */}
             <div>
-              <Label>{language === 'ro' ? 'Macronutrienți (Auto-calculate din ingrediente)' : 'Macros (Auto-calculated from ingredients)'}</Label>
-              <div className="grid grid-cols-4 gap-3 mt-2">
-                <div className="bg-orange-500/10 border border-orange-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-orange-600 dark:text-orange-400">{newRecipeData.calories}</div>
-                  <div className="text-xs text-[rgb(var(--ios-text-secondary))]">Calorii</div>
+              <Label className="text-sm text-label-2 block">{language === 'ro' ? 'Macronutrienți (Auto-calculate din ingrediente)' : 'Macros (Auto-calculated from ingredients)'}</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2">
+                <div className="bg-fill rounded-[14px] p-3 text-center min-w-0">
+                  <div className="text-xl font-bold text-label tabular-nums">{newRecipeData.calories}</div>
+                  <div className="text-footnote text-label-2 truncate">Calorii</div>
                 </div>
-                <div className="bg-blue-500/10 border border-blue-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-blue-600 dark:text-blue-400">{newRecipeData.protein}g</div>
-                  <div className="text-xs text-[rgb(var(--ios-text-secondary))]">Proteine</div>
+                <div className="bg-fill rounded-[14px] p-3 text-center min-w-0">
+                  <div className="text-xl font-bold text-label tabular-nums">{newRecipeData.protein}g</div>
+                  <div className="text-footnote text-label-2 truncate">Proteine</div>
                 </div>
-                <div className="bg-purple-500/10 border border-purple-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-purple-600 dark:text-purple-400">{newRecipeData.carbs}g</div>
-                  <div className="text-xs text-[rgb(var(--ios-text-secondary))]">Carbohidrați</div>
+                <div className="bg-fill rounded-[14px] p-3 text-center min-w-0">
+                  <div className="text-xl font-bold text-label tabular-nums">{newRecipeData.carbs}g</div>
+                  <div className="text-footnote text-label-2 truncate">Carbohidrați</div>
                 </div>
-                <div className="bg-green-500/10 border border-green-500/20 rounded-lg p-3 text-center">
-                  <div className="text-2xl font-bold text-green-600 dark:text-green-400">{newRecipeData.fat}g</div>
-                  <div className="text-xs text-[rgb(var(--ios-text-secondary))]">Grăsimi</div>
+                <div className="bg-fill rounded-[14px] p-3 text-center min-w-0">
+                  <div className="text-xl font-bold text-label tabular-nums">{newRecipeData.fat}g</div>
+                  <div className="text-footnote text-label-2 truncate">Grăsimi</div>
                 </div>
               </div>
             </div>
 
             {/* Instrucțiuni (pași preparare) */}
             <div>
-              <Label>{language === 'ro' ? 'Instrucțiuni de preparare' : 'Preparation Instructions'}</Label>
+              <Label htmlFor="new-recipe-instructions" className="text-sm text-label-2 mb-2 block">{language === 'ro' ? 'Instrucțiuni de preparare' : 'Preparation Instructions'}</Label>
               <Textarea
+                id="new-recipe-instructions"
                 value={newRecipeData.description}
                 onChange={(e) => setNewRecipeData({ ...newRecipeData, description: e.target.value })}
                 placeholder={language === 'ro' ? '1. Fierbe apa și orezul\n2. Gătește puiul la tigaie\n3. Amestecă și servește' : '1. Boil water and rice\n2. Cook chicken in pan\n3. Mix and serve'}
                 rows={4}
-                className="font-mono text-sm"
               />
             </div>
 
             {/* Faze compatibile */}
             <div>
-              <Label>{language === 'ro' ? 'Faze compatibile *' : 'Compatible Phases *'}</Label>
-              <div className="flex gap-4 mt-2">
-                <div className="flex items-center gap-2">
+              <Label className="text-sm text-label-2 block">{language === 'ro' ? 'Faze compatibile *' : 'Compatible Phases *'}</Label>
+              <div className="flex flex-wrap gap-x-5 gap-y-1 mt-1">
+                <div className="flex items-center gap-2 min-h-11">
                   <Checkbox
                     id="phase1"
                     checked={newRecipeData.phases.includes(1)}
                     onCheckedChange={() => togglePhaseForNewRecipe(1)}
                   />
-                  <label htmlFor="phase1" className="text-sm cursor-pointer">
+                  <label htmlFor="phase1" className="flex items-center gap-1.5 text-base text-label cursor-pointer min-h-11">
+                    <span className="w-2 h-2 rounded-full bg-sys-orange" aria-hidden="true" />
                     {language === 'ro' ? 'Faza 1' : 'Phase 1'}
                   </label>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-h-11">
                   <Checkbox
                     id="phase2"
                     checked={newRecipeData.phases.includes(2)}
                     onCheckedChange={() => togglePhaseForNewRecipe(2)}
                   />
-                  <label htmlFor="phase2" className="text-sm cursor-pointer">
+                  <label htmlFor="phase2" className="flex items-center gap-1.5 text-base text-label cursor-pointer min-h-11">
+                    <span className="w-2 h-2 rounded-full bg-tint" aria-hidden="true" />
                     {language === 'ro' ? 'Faza 2' : 'Phase 2'}
                   </label>
                 </div>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-h-11">
                   <Checkbox
                     id="phase3"
                     checked={newRecipeData.phases.includes(3)}
                     onCheckedChange={() => togglePhaseForNewRecipe(3)}
                   />
-                  <label htmlFor="phase3" className="text-sm cursor-pointer">
+                  <label htmlFor="phase3" className="flex items-center gap-1.5 text-base text-label cursor-pointer min-h-11">
+                    <span className="w-2 h-2 rounded-full bg-sys-purple" aria-hidden="true" />
                     {language === 'ro' ? 'Faza 3' : 'Phase 3'}
                   </label>
                 </div>
@@ -2289,9 +2243,9 @@ export default function DailyPlan() {
             </div>
 
             {/* Save Button */}
-            <div className="flex gap-3 pt-4">
+            <div className="flex gap-3 pt-2">
               <Button
-                variant="outline"
+                variant="secondary"
                 onClick={() => {
                   setShowAddRecipeDialog(false);
                   setNewRecipeData({ name: '', description: '', calories: 0, protein: 0, carbs: 0, fat: 0, phases: [] });
@@ -2304,7 +2258,7 @@ export default function DailyPlan() {
               <Button
                 onClick={handleSaveNewRecipe}
                 disabled={createRecipeMutation.isPending}
-                className="flex-1 bg-emerald-600 hover:bg-emerald-700"
+                className="flex-1"
               >
                 {createRecipeMutation.isPending 
                   ? (language === 'ro' ? 'Se salvează...' : 'Saving...') 

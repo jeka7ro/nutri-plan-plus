@@ -121,15 +121,15 @@ export default function NotificationBell() {
   const getNotificationIcon = (type) => {
     switch (type) {
       case 'friend_request':
-        return <UserPlus className="w-4 h-4 text-blue-600 dark:text-blue-400" />;
+        return <UserPlus className="w-5 h-5 text-tint" strokeWidth={1.75} />;
       case 'friend_accepted':
-        return <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />;
+        return <Check className="w-5 h-5 text-sys-green" strokeWidth={1.75} />;
       case 'friend_rejected':
-        return <X className="w-4 h-4 text-red-600 dark:text-red-400" />;
+        return <X className="w-5 h-5 text-sys-red" strokeWidth={1.75} />;
       case 'recipe_shared':
-        return <ChefHat className="w-4 h-4 text-purple-600 dark:text-purple-400" />;
+        return <ChefHat className="w-5 h-5 text-tint" strokeWidth={1.75} />;
       default:
-        return <Bell className="w-4 h-4" />;
+        return <Bell className="w-5 h-5 text-label-2" strokeWidth={1.75} />;
     }
   };
 
@@ -159,13 +159,13 @@ export default function NotificationBell() {
     <>
       {/* BELL BUTTON - MOBIL FRIENDLY! */}
       <button
-        className="relative inline-flex items-center justify-center p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
+        className="relative inline-flex items-center justify-center w-11 h-11 rounded-full text-tint hover:bg-fill transition-colors"
         onClick={handleBellClick}
-        aria-label="Notifications"
+        aria-label={language === 'ro' ? 'Notificări' : 'Notifications'}
       >
-        <Bell className="w-5 h-5 text-[rgb(var(--ios-text-primary))]" />
+        <Bell className="w-[22px] h-[22px]" strokeWidth={1.75} />
         {unreadCount.count > 0 && (
-          <span className="absolute -top-1 -right-1 h-5 w-5 flex items-center justify-center bg-red-500 text-white text-xs font-bold rounded-full animate-pulse">
+          <span className="absolute top-1 right-1 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-sys-red text-white text-[11px] font-semibold rounded-full">
             {unreadCount.count > 9 ? '9+' : unreadCount.count}
           </span>
         )}
@@ -173,13 +173,13 @@ export default function NotificationBell() {
 
       {/* NOTIFICATIONS DIALOG - MOBIL PERFECT! */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <DialogContent className="max-w-md max-h-[80vh] overflow-hidden p-0">
-          <DialogHeader className="p-4 border-b">
-            <DialogTitle className="flex items-center justify-between">
-              <span className="flex items-center gap-2">
+        <DialogContent className="sm:max-w-md p-0 sm:p-0 gap-0 overflow-hidden flex flex-col">
+          <DialogHeader className="px-4 pt-5 pb-3 pr-14 text-left">
+            <DialogTitle className="flex items-center justify-between gap-2 pr-0 min-w-0">
+              <span className="flex items-center gap-2 min-w-0 truncate">
                 {language === 'ro' ? 'Notificări' : 'Notifications'}
                 {unreadCount.count > 0 && (
-                  <Badge className="bg-red-500 text-white">{unreadCount.count}</Badge>
+                  <Badge className="bg-sys-red text-white shrink-0">{unreadCount.count}</Badge>
                 )}
               </span>
               {unreadCount.count > 0 && (
@@ -187,7 +187,7 @@ export default function NotificationBell() {
                   size="sm"
                   variant="ghost"
                   onClick={() => markAllAsReadMutation.mutate()}
-                  className="text-xs"
+                  className="shrink-0 font-normal"
                 >
                   {language === 'ro' ? 'Citește toate' : 'Mark all'}
                 </Button>
@@ -195,27 +195,26 @@ export default function NotificationBell() {
             </DialogTitle>
           </DialogHeader>
 
-          <div className="overflow-y-auto max-h-[60vh] p-4 space-y-3">
+          <div className="overflow-y-auto overscroll-contain max-h-[70dvh] sm:max-h-[60vh] px-4 pb-[max(20px,env(safe-area-inset-bottom))]">
             {notifications.length > 0 ? (
-              notifications.map((notification) => (
+              <div className="ios-list bg-cell-2">
+              {notifications.map((notification) => (
                 <div 
                   key={notification.id}
-                  className={`p-4 rounded-xl border transition-all cursor-pointer hover:shadow-md ${
-                    !notification.is_read 
-                      ? 'bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800' 
-                      : 'bg-[rgb(var(--ios-bg-tertiary))] border-[rgb(var(--ios-border))]'
+                  className={`min-h-11 px-4 py-3 transition-colors cursor-pointer hover:bg-fill ${
+                    !notification.is_read ? 'bg-tint-soft' : ''
                   }`}
                   onClick={() => handleNotificationClick(notification)}
                 >
                 <div className="flex gap-3 w-full">
-                  <div className="flex-shrink-0 mt-1">
+                  <div className="flex-shrink-0 mt-0.5">
                     {getNotificationIcon(notification.type)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm text-[rgb(var(--ios-text-primary))] mb-1 font-medium">
+                    <p className="text-sm text-label mb-0.5 font-medium break-words">
                       {notification.message}
                     </p>
-                    <p className="text-xs text-[rgb(var(--ios-text-tertiary))]">
+                    <p className="text-footnote text-label-2">
                       {formatDistanceToNow(new Date(notification.created_at), { 
                         addSuffix: true, 
                         locale: language === 'ro' ? ro : enUS 
@@ -224,7 +223,7 @@ export default function NotificationBell() {
                     
                     {/* FRIEND REQUEST - Accept/Decline buttons MOBIL OPTIMIZAT */}
                     {notification.type === 'friend_request' && notification.related_recipe_id && (
-                      <div className="flex gap-3 mt-4">
+                      <div className="flex gap-2 mt-3">
                         <button
                           onClick={(e) => {
                             e.preventDefault();
@@ -236,10 +235,10 @@ export default function NotificationBell() {
                             });
                           }}
                           disabled={acceptRequestMutation.isPending || rejectRequestMutation.isPending}
-                          className="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-medium py-3 px-4 rounded-xl text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95 flex items-center justify-center gap-2"
+                          className="flex-1 min-w-0 min-h-11 bg-tint-fill text-white font-semibold px-4 rounded-full text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-[transform,opacity] active:scale-[0.97] flex items-center justify-center gap-2"
                         >
-                          <Check className="w-4 h-4" />
-                          {language === 'ro' ? 'Acceptă' : 'Accept'}
+                          <Check className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
+                          <span className="truncate">{language === 'ro' ? 'Acceptă' : 'Accept'}</span>
                         </button>
                         <button
                           onClick={(e) => {
@@ -252,24 +251,25 @@ export default function NotificationBell() {
                             });
                           }}
                           disabled={acceptRequestMutation.isPending || rejectRequestMutation.isPending}
-                          className="flex-1 bg-red-50 dark:bg-red-900/30 border-2 border-red-300 dark:border-red-700 text-red-600 dark:text-red-400 font-medium py-3 px-4 rounded-xl text-sm disabled:opacity-50 disabled:cursor-not-allowed transition-all active:scale-95 hover:bg-red-100 dark:hover:bg-red-900/50 flex items-center justify-center gap-2"
+                          className="flex-1 min-w-0 min-h-11 bg-fill text-sys-red font-semibold px-4 rounded-full text-sm disabled:opacity-40 disabled:cursor-not-allowed transition-[transform,opacity] active:scale-[0.97] hover:bg-fill-2 flex items-center justify-center gap-2"
                         >
-                          <X className="w-4 h-4" />
-                          {language === 'ro' ? 'Refuză' : 'Decline'}
+                          <X className="w-[18px] h-[18px] shrink-0" strokeWidth={1.75} />
+                          <span className="truncate">{language === 'ro' ? 'Refuză' : 'Decline'}</span>
                         </button>
                       </div>
                     )}
                   </div>
                   {!notification.is_read && (
-                    <div className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-2" />
+                    <div className="w-2.5 h-2.5 bg-tint rounded-full flex-shrink-0 mt-1.5" aria-hidden="true" />
                   )}
                 </div>
                 </div>
-              ))
+              ))}
+              </div>
             ) : (
-              <div className="py-12 text-center text-[rgb(var(--ios-text-tertiary))]">
-                <Bell className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p className="text-sm font-medium">
+              <div className="py-12 text-center">
+                <Bell className="w-12 h-12 mx-auto mb-3 text-label-3" strokeWidth={1.75} />
+                <p className="text-lg font-semibold text-label">
                   {language === 'ro' ? 'Nicio notificare' : 'No notifications'}
                 </p>
               </div>

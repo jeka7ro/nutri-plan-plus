@@ -3,7 +3,6 @@ import localApi from "@/api/localClient";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { 
   Crown, 
   Check, 
@@ -32,21 +31,21 @@ export default function Upgrade() {
   // Dacă e deja Premium, redirect
   if (user && user.subscription_plan === 'premium') {
     return (
-      <div className="p-4 md:p-8 min-h-screen flex items-center justify-center">
-        <Card className="max-w-2xl w-full bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-950/20 dark:to-orange-950/20 border-2 border-yellow-500">
-          <CardContent className="p-12 text-center">
-            <div className="w-24 h-24 bg-gradient-to-br from-yellow-400 to-orange-500 rounded-full flex items-center justify-center mx-auto mb-6 shadow-2xl">
-              <Crown className="w-12 h-12 text-white" />
+      <div className="px-4 sm:px-6 py-6 min-h-screen flex items-center justify-center">
+        <Card className="max-w-lg w-full">
+          <CardContent className="p-8 text-center">
+            <div className="w-16 h-16 bg-tint-soft rounded-full flex items-center justify-center mx-auto mb-5">
+              <Crown className="w-8 h-8 text-tint" strokeWidth={1.75} />
             </div>
-            <h2 className="text-3xl font-bold text-[rgb(var(--ios-text-primary))] mb-4">
-              ⭐ {language === 'ro' ? 'Ești deja Premium!' : 'You are already Premium!'}
+            <h2 className="text-2xl font-bold text-label mb-2 break-words">
+              {language === 'ro' ? 'Ești deja Premium!' : 'You are already Premium!'}
             </h2>
-            <p className="text-[rgb(var(--ios-text-secondary))] mb-6">
+            <p className="text-base text-label-2 mb-6">
               {language === 'ro' 
                 ? 'Profilul tău are acces complet la toate funcțiile EatnFit.' 
                 : 'Your profile has full access to all EatnFit features.'}
             </p>
-            <Button onClick={() => navigate('/dashboard')} className="bg-emerald-600">
+            <Button onClick={() => navigate('/dashboard')}>
               {language === 'ro' ? 'Înapoi la Dashboard' : 'Back to Dashboard'}
             </Button>
           </CardContent>
@@ -61,64 +60,61 @@ export default function Upgrade() {
       title: language === 'ro' ? 'Rețete Nelimitate' : 'Unlimited Recipes',
       free: '1 rețetă',
       premium: 'Nelimitat',
-      color: 'text-purple-600 dark:text-purple-400'
+      color: 'text-tint'
     },
     {
       icon: Users,
       title: language === 'ro' ? 'Prieteni' : 'Friends',
       free: language === 'ro' ? 'Blocat' : 'Locked',
       premium: 'Nelimitați',
-      color: 'text-blue-600 dark:text-blue-400'
+      color: 'text-tint'
     },
     {
       icon: Database,
       title: language === 'ro' ? 'Food Database' : 'Food Database',
       free: language === 'ro' ? 'Blocat' : 'Locked',
       premium: '200+ ingrediente',
-      color: 'text-green-600 dark:text-green-400'
+      color: 'text-tint'
     },
     {
       icon: Sparkles,
       title: language === 'ro' ? 'AI Analyzer' : 'AI Analyzer',
       free: language === 'ro' ? 'Blocat' : 'Locked',
       premium: 'Scor & Feedback',
-      color: 'text-pink-600 dark:text-pink-400'
+      color: 'text-tint'
     },
     {
       icon: Calendar,
       title: language === 'ro' ? 'Calendar' : 'Calendar',
       free: 'Doar ziua curentă',
       premium: '28 zile complet',
-      color: 'text-emerald-600 dark:text-emerald-400'
+      color: 'text-tint'
     },
     {
       icon: Bell,
       title: language === 'ro' ? 'Notificări' : 'Notifications',
       free: language === 'ro' ? 'Blocat' : 'Locked',
       premium: 'Notificări instant',
-      color: 'text-orange-600 dark:text-orange-400'
+      color: 'text-tint'
     },
     {
       icon: BarChart3,
       title: language === 'ro' ? 'Statistici' : 'Statistics',
       free: '7 zile',
       premium: 'Istoric complet',
-      color: 'text-cyan-600 dark:text-cyan-400'
+      color: 'text-tint'
     },
   ];
 
   return (
-    <div className="p-4 md:p-8 min-h-screen max-w-full overflow-x-hidden">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="px-4 sm:px-6 lg:px-8 py-6 min-h-screen max-w-full overflow-x-hidden">
+      <div className="max-w-5xl w-full space-y-6">
         {/* Header */}
-        <div className="text-center">
-          <div className="flex items-center justify-center gap-3 mb-4">
-            <Crown className="w-12 h-12 text-yellow-500" />
-            <h1 className="text-4xl md:text-5xl font-bold text-[rgb(var(--ios-text-primary))]">
-              {language === 'ro' ? 'Upgrade la Premium' : 'Upgrade to Premium'}
-            </h1>
-          </div>
-          <p className="text-xl text-[rgb(var(--ios-text-secondary))] max-w-2xl mx-auto">
+        <div className="min-w-0">
+          <h1 className="text-3xl font-bold text-label break-words">
+            {language === 'ro' ? 'Upgrade la Premium' : 'Upgrade to Premium'}
+          </h1>
+          <p className="text-base text-label-2 max-w-xl mt-2">
             {language === 'ro' 
               ? 'Deblochează toate funcțiile și accelerează-ți metabolismul!' 
               : 'Unlock all features and boost your metabolism!'}
@@ -126,107 +122,97 @@ export default function Upgrade() {
         </div>
 
         {/* Pricing Cards */}
-        <div className="grid md:grid-cols-2 gap-6">
+        <div className="grid md:grid-cols-2 gap-6 items-start">
           {/* FREE Card */}
-          <Card className="border-2 border-gray-300 dark:border-gray-700">
-            <CardHeader className="text-center pb-4">
-              <div className="mx-auto mb-2">
-                <Badge className="bg-gray-500 text-white text-sm px-3 py-1">FREE</Badge>
-              </div>
-              <CardTitle className="text-2xl">{language === 'ro' ? 'Gratis' : 'Free'}</CardTitle>
-              <p className="text-sm text-[rgb(var(--ios-text-tertiary))]">
-                {language === 'ro' ? 'Plan de bază' : 'Basic plan'}
-              </p>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-3">
+          <section className="min-w-0">
+            <h2 className="ios-section-header">FREE</h2>
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-xl font-bold text-label">{language === 'ro' ? 'Gratis' : 'Free'}</CardTitle>
+                <p className="text-sm text-label-2">
+                  {language === 'ro' ? 'Plan de bază' : 'Basic plan'}
+                </p>
+              </CardHeader>
+              <ul className="divide-y divide-separator px-4 sm:px-5 pb-2">
                 {features.map((feature, idx) => (
-                  <div key={idx} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <feature.icon className={`w-4 h-4 ${feature.color}`} />
-                      <span className="text-sm text-[rgb(var(--ios-text-secondary))]">{feature.title}</span>
+                  <li key={idx} className="flex items-center justify-between gap-3 min-h-11 py-2.5">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <feature.icon className="w-5 h-5 shrink-0 text-label-2" strokeWidth={1.75} />
+                      <span className="text-base text-label min-w-0 break-words">{feature.title}</span>
                     </div>
-                    <span className="text-sm font-medium text-[rgb(var(--ios-text-tertiary))]">
+                    <span className="text-sm text-label-2 text-right shrink-0 max-w-[45%] break-words">
                       {feature.free}
                     </span>
-                  </div>
+                  </li>
                 ))}
-              </div>
-            </CardContent>
-          </Card>
+              </ul>
+            </Card>
+          </section>
 
           {/* PREMIUM Card */}
-          <Card className="border-4 border-yellow-500 bg-gradient-to-br from-yellow-50 to-orange-50 dark:from-yellow-950/30 dark:to-orange-950/30 relative overflow-hidden shadow-2xl">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-yellow-400/30 to-orange-400/30 rounded-full -mr-16 -mt-16"></div>
-            <CardHeader className="text-center pb-4 relative z-10">
-              <div className="mx-auto mb-2">
-                <Badge className="bg-gradient-to-r from-yellow-400 to-orange-500 text-white text-sm px-3 py-1 font-bold">
-                  <Crown className="w-3 h-3 mr-1" />
-                  PREMIUM
-                </Badge>
-              </div>
-              <div className="mb-4">
-                <div className="flex items-baseline justify-center gap-2 mb-1">
-                  <span className="text-5xl font-bold text-yellow-600 dark:text-yellow-400">200</span>
-                  <span className="text-xl text-[rgb(var(--ios-text-secondary))]">RON</span>
+          <section className="min-w-0">
+            <h2 className="ios-section-header">PREMIUM</h2>
+            <Card>
+              <CardHeader className="pb-2">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-3xl font-bold text-label">200</span>
+                  <span className="text-lg text-label-2">RON</span>
                 </div>
-                <p className="text-sm text-[rgb(var(--ios-text-tertiary))] mb-1">
+                <p className="text-sm text-label-2">
                   {language === 'ro' ? 'Prima lună' : 'First month'}
-                </p>
-                <p className="text-xs text-[rgb(var(--ios-text-tertiary))]">
+                  {' · '}
                   {language === 'ro' ? 'Apoi 20 RON/lună' : 'Then 20 RON/month'}
                 </p>
-              </div>
-            </CardHeader>
-            <CardContent className="relative z-10">
-              <div className="space-y-3 mb-6">
-                {features.map((feature, idx) => (
-                  <div key={idx} className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <feature.icon className={`w-4 h-4 ${feature.color}`} />
-                      <span className="text-sm font-medium text-[rgb(var(--ios-text-primary))]">{feature.title}</span>
-                    </div>
-                    <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
-                      {feature.premium}
-                    </span>
-                  </div>
-                ))}
-              </div>
+              </CardHeader>
+              <CardContent>
+                <ul className="divide-y divide-separator mb-5">
+                  {features.map((feature, idx) => (
+                    <li key={idx} className="flex items-center justify-between gap-3 min-h-11 py-2.5">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <feature.icon className={`w-5 h-5 shrink-0 ${feature.color}`} strokeWidth={1.75} />
+                        <span className="text-base text-label min-w-0 break-words">{feature.title}</span>
+                      </div>
+                      <span className="text-sm font-semibold text-tint-text text-right shrink-0 max-w-[45%] break-words">
+                        {feature.premium}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
 
-              <Button
-                className="w-full h-14 text-lg bg-gradient-to-r from-yellow-500 via-orange-500 to-red-500 hover:from-yellow-600 hover:via-orange-600 hover:to-red-600 text-white font-bold shadow-2xl flex items-center justify-center gap-2"
-                onClick={() => {
-                  // TODO: Integrate Netopia Payments
-                  alert(language === 'ro' 
-                    ? 'Integrare plată în curând! Contactează admin pentru activare Premium.' 
-                    : 'Payment integration coming soon! Contact admin to activate Premium.');
-                }}
-              >
-                <Zap className="w-5 h-5" />
-                <span>{language === 'ro' ? 'Activează Premium Acum!' : 'Activate Premium Now!'}</span>
-              </Button>
+                <Button
+                  size="lg"
+                  className="w-full whitespace-normal"
+                  onClick={() => {
+                    // TODO: Integrate Netopia Payments
+                    alert(language === 'ro' 
+                      ? 'Integrare plată în curând! Contactează admin pentru activare Premium.' 
+                      : 'Payment integration coming soon! Contact admin to activate Premium.');
+                  }}
+                >
+                  <Zap strokeWidth={1.75} />
+                  <span>{language === 'ro' ? 'Activează Premium Acum!' : 'Activate Premium Now!'}</span>
+                </Button>
 
-              <p className="text-xs text-center text-[rgb(var(--ios-text-tertiary))] mt-4">
-                {language === 'ro' 
-                  ? 'Activare instant • Anulare oricând • Suport prioritar' 
-                  : 'Instant activation • Cancel anytime • Priority support'}
-              </p>
-            </CardContent>
-          </Card>
+                <p className="text-footnote text-center text-label-2 mt-3">
+                  {language === 'ro' 
+                    ? 'Activare instant • Anulare oricând • Suport prioritar' 
+                    : 'Instant activation • Cancel anytime • Priority support'}
+                </p>
+              </CardContent>
+            </Card>
+          </section>
         </div>
 
         {/* Additional Info */}
-        <Card className="bg-gradient-to-r from-emerald-50 to-cyan-50 dark:from-emerald-950/20 dark:to-cyan-950/20 border-emerald-300 dark:border-emerald-700">
-          <CardContent className="p-6">
-            <div className="flex items-start gap-4">
-              <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center flex-shrink-0">
-                <Sparkles className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h3 className="font-bold text-lg text-[rgb(var(--ios-text-primary))] mb-2">
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-start gap-3">
+              <Sparkles className="w-6 h-6 text-tint shrink-0" strokeWidth={1.75} />
+              <div className="min-w-0">
+                <h3 className="text-lg font-semibold text-label mb-1">
                   {language === 'ro' ? 'De ce Premium?' : 'Why Premium?'}
                 </h3>
-                <p className="text-[rgb(var(--ios-text-secondary))]">
+                <p className="text-base text-label-2">
                   {language === 'ro' 
                     ? 'Premium îți oferă acces complet la toate instrumentele necesare pentru a-ți accelera metabolismul: rețete personalizate nelimitate, conectare cu prieteni, food database cu 200+ ingrediente, AI analyzer pentru feedback instant, și multe altele!' 
                     : 'Premium gives you full access to all the tools you need to boost your metabolism: unlimited custom recipes, friend connections, food database with 200+ ingredients, AI analyzer for instant feedback, and much more!'}
@@ -239,4 +225,3 @@ export default function Upgrade() {
     </div>
   );
 }
-

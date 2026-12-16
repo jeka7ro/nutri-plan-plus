@@ -74,21 +74,22 @@ export default function ResetPassword() {
 
   if (!token) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/20">
-        <div className="bg-white dark:bg-gray-800 rounded-[28px] shadow-2xl p-8 max-w-md w-full mx-4 border border-gray-200 dark:border-gray-700">
+      <div className="min-h-screen flex items-center justify-center bg-grouped px-4 py-8">
+        <div className="bg-cell rounded-[22px] p-6 sm:p-8 max-w-md w-full">
           <div className="text-center">
-            <XCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <XCircle className="w-12 h-12 text-sys-red mx-auto mb-4" strokeWidth={1.75} />
+            <h1 className="text-2xl font-bold text-label mb-2 break-words">
               {language === 'ro' ? 'Token Invalid' : 'Invalid Token'}
             </h1>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
+            <p className="text-base text-label-2 mb-6">
               {language === 'ro' 
                 ? 'Link-ul de resetare este invalid sau a expirat. Te rugăm să soliciți un link nou.' 
                 : 'The reset link is invalid or expired. Please request a new link.'}
             </p>
             <Button 
+              size="lg"
               onClick={() => navigate('/login')}
-              className="bg-emerald-600 hover:bg-emerald-700"
+              className="w-full sm:w-auto"
             >
               {language === 'ro' ? 'Înapoi la Login' : 'Back to Login'}
             </Button>
@@ -100,19 +101,19 @@ export default function ResetPassword() {
 
   if (success) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/20">
-        <div className="bg-white dark:bg-gray-800 rounded-[28px] shadow-2xl p-8 max-w-md w-full mx-4 border border-gray-200 dark:border-gray-700">
+      <div className="min-h-screen flex items-center justify-center bg-grouped px-4 py-8">
+        <div className="bg-cell rounded-[22px] p-6 sm:p-8 max-w-md w-full">
           <div className="text-center">
-            <CheckCircle className="w-16 h-16 text-emerald-500 mx-auto mb-4" />
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <CheckCircle className="w-12 h-12 text-tint mx-auto mb-4" strokeWidth={1.75} />
+            <h1 className="text-2xl font-bold text-label mb-2 break-words">
               {language === 'ro' ? 'Parolă Resetată!' : 'Password Reset!'}
             </h1>
-            <p className="text-gray-600 dark:text-gray-300 mb-6">
+            <p className="text-base text-label-2 mb-6">
               {language === 'ro' 
                 ? 'Parola ta a fost resetată cu succes. Vei fi redirecționat la pagina de login...' 
                 : 'Your password has been reset successfully. You will be redirected to the login page...'}
             </p>
-            <Loader2 className="w-8 h-8 text-emerald-600 animate-spin mx-auto" />
+            <Loader2 className="w-6 h-6 text-tint animate-spin mx-auto" strokeWidth={1.75} />
           </div>
         </div>
       </div>
@@ -120,76 +121,84 @@ export default function ResetPassword() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-emerald-50 via-white to-blue-50 dark:from-gray-900 dark:via-gray-900 dark:to-emerald-900/20 py-8 px-4">
-      <div className="bg-white dark:bg-gray-800 rounded-[28px] shadow-2xl p-8 max-w-md w-full border border-gray-200 dark:border-gray-700">
-        <div className="text-center mb-6">
+    <div className="min-h-screen bg-grouped px-4 pt-[max(2rem,env(safe-area-inset-top))] pb-8 flex items-center justify-center">
+      <div className="max-w-md w-full space-y-6">
+        <div className="text-center">
           <img 
             src={theme === 'dark' ? '/logodark.png' : '/logolight.png'}
             alt="EatnFit Logo" 
-            className="w-32 h-32 object-contain mx-auto mb-4"
+            className="w-28 h-28 object-contain mx-auto"
           />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <h1 className="text-2xl font-bold text-label mb-1 break-words">
             {language === 'ro' ? 'Resetează Parola' : 'Reset Password'}
           </h1>
-          <p className="text-gray-600 dark:text-gray-300">
+          <p className="text-base text-label-2">
             {language === 'ro' 
               ? 'Introdu parola nouă pentru contul tău' 
               : 'Enter your new password'}
           </p>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
-            <div className="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg p-3">
-              <p className="text-sm text-red-800 dark:text-red-200">{error}</p>
+            <div role="alert" className="bg-cell rounded-[14px] px-4 py-3 flex items-start gap-2">
+              <XCircle className="w-5 h-5 mt-px text-sys-red shrink-0" strokeWidth={1.75} />
+              <p className="text-sm text-label min-w-0">{error}</p>
             </div>
           )}
 
-          <div className="space-y-2">
-            <Label htmlFor="password" className="text-[rgb(var(--ios-text-primary))] font-semibold">
-              {language === 'ro' ? 'Parolă Nouă' : 'New Password'}
-            </Label>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="h-12 rounded-[12px] text-base"
-              required
-              minLength={6}
-              disabled={submitting}
-            />
-            <p className="text-xs text-gray-500 dark:text-gray-400">
+          <div>
+            <div className="ios-list">
+              <div className="px-4 pt-2 pb-1 focus-within:ring-2 focus-within:ring-inset focus-within:ring-tint">
+                <Label htmlFor="password" className="block text-footnote font-normal text-label-2">
+                  {language === 'ro' ? 'Parolă Nouă' : 'New Password'}
+                </Label>
+                <Input
+                  id="password"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="••••••••"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="bg-transparent rounded-none px-0 py-1 focus-visible:ring-0"
+                  required
+                  minLength={6}
+                  disabled={submitting}
+                />
+              </div>
+
+              <div className="px-4 pt-2 pb-1 focus-within:ring-2 focus-within:ring-inset focus-within:ring-tint">
+                <Label htmlFor="confirmPassword" className="block text-footnote font-normal text-label-2">
+                  {language === 'ro' ? 'Confirmă Parola' : 'Confirm Password'}
+                </Label>
+                <Input
+                  id="confirmPassword"
+                  type="password"
+                  autoComplete="new-password"
+                  placeholder="••••••••"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  className="bg-transparent rounded-none px-0 py-1 focus-visible:ring-0"
+                  required
+                  minLength={6}
+                  disabled={submitting}
+                />
+              </div>
+            </div>
+            <p className="px-4 pt-1.5 text-footnote text-label-2">
               {language === 'ro' ? 'Minim 6 caractere' : 'Minimum 6 characters'}
             </p>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="confirmPassword" className="text-[rgb(var(--ios-text-primary))] font-semibold">
-              {language === 'ro' ? 'Confirmă Parola' : 'Confirm Password'}
-            </Label>
-            <Input
-              id="confirmPassword"
-              type="password"
-              placeholder="••••••••"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              className="h-12 rounded-[12px] text-base"
-              required
-              minLength={6}
-              disabled={submitting}
-            />
-          </div>
-
           <Button 
             type="submit"
+            size="lg"
             disabled={submitting || !password || !confirmPassword}
-            className="w-full bg-gradient-to-r from-emerald-500 to-cyan-500 hover:from-emerald-600 hover:to-cyan-600 text-white h-14 text-lg font-bold rounded-[14px] shadow-xl"
+            className="w-full"
           >
             {submitting ? (
               <>
-                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                <Loader2 className="animate-spin" />
                 {language === 'ro' ? 'Se resetează...' : 'Resetting...'}
               </>
             ) : (
@@ -198,17 +207,16 @@ export default function ResetPassword() {
           </Button>
 
           <div className="text-center">
-            <button
+            <Button
               type="button"
+              variant="ghost"
               onClick={() => navigate('/login')}
-              className="text-sm text-emerald-600 dark:text-emerald-400 hover:underline"
             >
               {language === 'ro' ? 'Înapoi la Login' : 'Back to Login'}
-            </button>
+            </Button>
           </div>
         </form>
       </div>
     </div>
   );
 }
-
